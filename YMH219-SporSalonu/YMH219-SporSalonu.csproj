@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -12,11 +11,15 @@
   <ItemGroup>
     <PackageReference Include="DevExpress.Win.Grid" Version="26.1.5" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="appsettings.ornek.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.json')" />
+    <None
+      Update="appsettings.json"
+      CopyToOutputDirectory="PreserveNewest"
+      Condition="Exists('appsettings.json')"
+    />
   </ItemGroup>
-
 </Project>
