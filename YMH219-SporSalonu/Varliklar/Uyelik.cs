@@ -47,4 +47,5 @@ public class Uyelik
     public decimal Fiyat { get; set; }
 
     public List<Odeme> Odemeler { get; set; } = new List<Odeme>();
+    public List<Dondurma> Dondurmalar { get; set; } = new List<Dondurma>();
 }
