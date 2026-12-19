@@ -45,4 +45,6 @@ public class Uyelik
 
     [Comment("Satış anındaki fiyat (TL); paketin fiyatı sonradan değişebilir")]
     public decimal Fiyat { get; set; }
+
+    public List<Odeme> Odemeler { get; set; } = new List<Odeme>();
 }
