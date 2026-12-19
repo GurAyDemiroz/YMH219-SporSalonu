@@ -38,4 +38,6 @@ public class AntrenmanProgrami
 
     [Comment("Antrenör programı onayladı mı")]
     public bool Onaylandi { get; set; }
+
+    public List<ProgramSatiri> Satirlar { get; set; } = new List<ProgramSatiri>();
 }
