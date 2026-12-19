@@ -29,6 +29,8 @@ public class Paket
     [Comment("Satışta mı; satıştan kalkan paket eski üyeliklerde görünmeye devam eder")]
     public bool Aktif { get; set; } = true;
 
+    public List<Uyelik> Uyelikler { get; set; } = new List<Uyelik>();
+
     public override string ToString()
     {
         return Ad;
