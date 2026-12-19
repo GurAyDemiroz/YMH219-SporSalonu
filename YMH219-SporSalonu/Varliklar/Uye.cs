@@ -37,6 +37,7 @@ public class Uye : Kisi
     public Antrenor? Antrenor { get; set; }
 
     public List<Uyelik> Uyelikler { get; set; } = new List<Uyelik>();
+    public List<Giris> Girisler { get; set; } = new List<Giris>();
 
     public override string Rol => "Üye";
 
