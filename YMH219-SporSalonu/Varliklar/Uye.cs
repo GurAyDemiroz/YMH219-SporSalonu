@@ -34,6 +34,7 @@ public class Uye : Kisi
 
     [Comment("Sorumlu antrenör; atanmamışsa NULL")]
     public int? AntrenorId { get; set; }
+    public Antrenor? Antrenor { get; set; }
 
     public override string Rol => "Üye";
 
