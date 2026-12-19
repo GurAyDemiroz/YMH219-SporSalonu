@@ -38,6 +38,7 @@ public class Uye : Kisi
 
     public List<Uyelik> Uyelikler { get; set; } = new List<Uyelik>();
     public List<Giris> Girisler { get; set; } = new List<Giris>();
+    public List<VucutOlcumu> Olcumler { get; set; } = new List<VucutOlcumu>();
 
     public override string Rol => "Üye";
 
