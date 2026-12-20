@@ -70,7 +70,11 @@ public static class UyeDogrulayici
         return hatalar;
     }
 
-    private static void AdiDenetle(
+    /// <summary>
+    /// Ad ya da soyadı denetler: boş olamaz, 2–40 harf, yalnız harf (arada boşluk, kesme, tire).
+    /// </summary>
+    /// <remarks>Personel doğrulayıcısı da aynı kuralı kullanır.</remarks>
+    public static void AdiDenetle(
         string deger,
         string alan,
         string etiket,

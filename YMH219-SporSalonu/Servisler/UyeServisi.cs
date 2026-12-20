@@ -275,9 +275,9 @@ public class UyeServisi
     }
 
     /// <summary>
-    /// Ad ve soyadın ilk harfleri, büyük harfle.
+    /// Ad ve soyadın ilk harfleri, büyük harfle. Personel listesi de kullanır.
     /// </summary>
-    private static string BasHarfler(string ad, string soyad)
+    public static string BasHarfler(string ad, string soyad)
     {
         string bas = (ad.Length > 0 ? ad[..1] : "") + (soyad.Length > 0 ? soyad[..1] : "");
         return bas.ToUpper(turkce);
