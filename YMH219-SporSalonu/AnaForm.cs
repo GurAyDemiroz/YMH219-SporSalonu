@@ -31,7 +31,7 @@ public partial class AnaForm : XtraForm
         modulUreticileri = new Dictionary<string, Func<ModulTemeli>>
         {
             ["pano"] = () => new HazirlaniyorModulu("Pano"),
-            ["uyeler"] = () => new HazirlaniyorModulu("Üyeler"),
+            ["uyeler"] = () => new UyelerModulu(),
             ["paketler"] = () => new HazirlaniyorModulu("Paketler"),
             ["uyelikler"] = () => new HazirlaniyorModulu("Üyelikler"),
             ["odemeler"] = () => new HazirlaniyorModulu("Ödemeler"),

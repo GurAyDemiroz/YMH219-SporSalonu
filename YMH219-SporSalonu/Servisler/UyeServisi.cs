@@ -1,0 +1,153 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Varliklar;
+using YMH219_SporSalonu.Veri;
+
+namespace YMH219_SporSalonu.Servisler;
+
+/// <summary>
+/// Üye ekranlarının veritabanı işleri: listeleme, kaydetme, pasife alma.
+/// </summary>
+/// <remarks>
+/// Her metot kendi kısa ömürlü bağlamını (DbContext) açar ve kapatır; ekranlar veritabanını doğrudan görmez.
+/// </remarks>
+public class UyeServisi
+{
+    private static readonly CultureInfo turkce = new CultureInfo("tr-TR");
+
+    /// <summary>
+    /// Bütün üyelerin kartlarını ada göre (Türkçe alfabe sırasıyla) döndürür.
+    /// </summary>
+    public List<UyeKarti> KartlariGetir()
+    {
+        return KartlariOlustur(null)
+            .OrderBy(k => k.AdSoyad, StringComparer.Create(turkce, ignoreCase: true))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Tek bir üyenin kartını yeniden hesaplar; düzenlemeden sonra yalnız o kartı yenilemek için.
+    /// </summary>
+    public UyeKarti? KartGetir(int uyeId)
+    {
+        return KartlariOlustur(uyeId).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Kartları üretir. <paramref name="uyeId"/> verilirse yalnız o üyeninkini.
+    /// </summary>
+    private static List<UyeKarti> KartlariOlustur(int? uyeId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        IQueryable<Uye> sorgu = db.Uyeler.AsNoTracking();
+        if (uyeId != null)
+            sorgu = sorgu.Where(u => u.Id == uyeId);
+
+        // Her üyenin iptal edilmemiş üyelikleri, yalnız kartta gereken alanlarla tek sorguda okunur.
+        var uyeler = sorgu
+            .Select(u => new
+            {
+                u.Id,
+                u.Ad,
+                u.Soyad,
+                u.UyeNo,
+                u.Telefon,
+                u.Aktif,
+                Uyelikler = u
+                    .Uyelikler.Where(x => x.Durum != UyelikDurumu.IptalEdildi)
+                    .Select(x => new
+                    {
+                        x.Baslangic,
+                        x.Bitis,
+                        x.Durum,
+                        PaketAdi = x.Paket.Ad,
+                    })
+                    .ToList(),
+            })
+            .ToList();
+
+        DateTime bugun = DateTime.Today;
+        List<UyeKarti> kartlar = new List<UyeKarti>();
+        foreach (var u in uyeler)
+        {
+            UyeKarti kart = new UyeKarti
+            {
+                Id = u.Id,
+                AdSoyad = u.Ad + " " + u.Soyad,
+                Bas = BasHarfler(u.Ad, u.Soyad),
+                UyeNo = u.UyeNo,
+                Telefon = u.Telefon,
+                Aktif = u.Aktif,
+                AramaMetni = (
+                    u.Ad + " " + u.Soyad + " " + u.UyeNo + " " + u.Telefon.Replace(" ", "")
+                ).ToLower(turkce),
+            };
+
+            // Gösterilecek üyelik: önce süren, sonra dondurulmuş, sonra bekleyen, yoksa en son biten.
+            var aktif = u.Uyelikler.FirstOrDefault(x =>
+                x.Durum == UyelikDurumu.Aktif && x.Bitis >= bugun
+            );
+            var donmus = u.Uyelikler.FirstOrDefault(x => x.Durum == UyelikDurumu.Donduruldu);
+            var bekleyen = u
+                .Uyelikler.Where(x => x.Durum == UyelikDurumu.Bekliyor)
+                .OrderBy(x => x.Baslangic)
+                .FirstOrDefault();
+            var son = u.Uyelikler.OrderByDescending(x => x.Bitis).FirstOrDefault();
+
+            if (aktif != null)
+            {
+                int kalan = (aktif.Bitis.Date - bugun).Days;
+                kart.PaketAdi = aktif.PaketAdi;
+                kart.BitisBilgisi = $"Bitiş {aktif.Bitis:dd.MM.yyyy} · {kalan} gün kaldı";
+                kart.Durum = "Aktif";
+                kart.DurumSinifi = "rozet-yesil";
+            }
+            else if (donmus != null)
+            {
+                kart.PaketAdi = donmus.PaketAdi;
+                kart.BitisBilgisi = $"Bitiş {donmus.Bitis:dd.MM.yyyy} · dondurma sürüyor";
+                kart.Durum = "Donduruldu";
+                kart.DurumSinifi = "rozet-mavi";
+            }
+            else if (bekleyen != null)
+            {
+                kart.PaketAdi = bekleyen.PaketAdi;
+                kart.BitisBilgisi = $"Başlangıç {bekleyen.Baslangic:dd.MM.yyyy}";
+                kart.Durum = "Bekliyor";
+                kart.DurumSinifi = "rozet-mavi";
+            }
+            else if (son != null)
+            {
+                kart.PaketAdi = son.PaketAdi;
+                kart.BitisBilgisi = $"Bitti {son.Bitis:dd.MM.yyyy}";
+                kart.Durum = "Süresi doldu";
+                kart.DurumSinifi = "rozet-kirmizi";
+            }
+            else
+            {
+                kart.PaketAdi = "Paket yok";
+                kart.BitisBilgisi = "Henüz üyelik satılmadı";
+                kart.Durum = "Üyeliksiz";
+                kart.DurumSinifi = "rozet-gri";
+            }
+
+            // Pasif üye, üyeliği ne olursa olsun gri "Pasif" rozetiyle görünür.
+            if (!u.Aktif)
+            {
+                kart.Durum = "Pasif";
+                kart.DurumSinifi = "rozet-gri";
+            }
+            kartlar.Add(kart);
+        }
+        return kartlar;
+    }
+
+    /// <summary>
+    /// Ad ve soyadın ilk harfleri, büyük harfle.
+    /// </summary>
+    private static string BasHarfler(string ad, string soyad)
+    {
+        string bas = (ad.Length > 0 ? ad[..1] : "") + (soyad.Length > 0 ? soyad[..1] : "");
+        return bas.ToUpper(turkce);
+    }
+}

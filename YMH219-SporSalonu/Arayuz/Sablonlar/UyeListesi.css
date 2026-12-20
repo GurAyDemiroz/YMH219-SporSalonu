@@ -1,0 +1,64 @@
+/* Üye kartı: baş harfler, ad ve numara, paket ve bitiş, durum rozeti. */
+
+.kart {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 16px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid @Border;
+    background-color: @Window;
+}
+
+.kart:hover {
+    border: 1px solid #2E5BFF;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: #2E5BFF;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+}
+
+.kisi {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.alt {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.paket {
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+}
+
+.paket-ad {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.rozet-kutusu {
+    width: 110px;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+}
