@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Veri;
+
 namespace YMH219_SporSalonu;
 
 static class Program
@@ -11,6 +14,18 @@ static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+        VeritabaniniHazirla();
         Application.Run(new AnaForm());
+    }
+
+    /// <summary>
+    /// Veritabanını oluşturur ya da bekleyen göçleri uygular; boşsa örnek veriyle doldurur.
+    /// </summary>
+    static void VeritabaniniHazirla()
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        db.Database.Migrate();
+        if (Ayarlar.OrnekVeriOlustur && !db.Uyeler.Any())
+            OrnekVeri.Olustur(db);
     }
 }
