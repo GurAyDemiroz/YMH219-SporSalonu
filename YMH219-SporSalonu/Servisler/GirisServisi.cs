@@ -75,6 +75,41 @@ public class GirisServisi
     }
 
     /// <summary>
+    /// Bugünkü bütün giriş denemeleri (kabul ve ret); en yenisi önce.
+    /// </summary>
+    public List<GirisKarti> BugunkuGirisler()
+    {
+        DateTime bugun = DateTime.Today;
+        using SporSalonuContext db = new SporSalonuContext();
+        return db
+            .Girisler.AsNoTracking()
+            .Where(g => g.GirisZamani >= bugun)
+            .OrderByDescending(g => g.GirisZamani)
+            .Select(g => new
+            {
+                g.Id,
+                g.GirisZamani,
+                g.Uye.Ad,
+                g.Uye.Soyad,
+                g.Uye.UyeNo,
+                PaketAdi = g.Uyelik != null ? g.Uyelik.Paket.Ad : null,
+                g.Sonuc,
+                g.RedNedeni,
+            })
+            .ToList()
+            .Select(g => new GirisKarti
+            {
+                Id = g.Id,
+                SaatMetni = g.GirisZamani.ToString("HH:mm", turkce),
+                UyeMetni = $"{g.Ad} {g.Soyad} · {g.UyeNo}",
+                AyrintiMetni = g.Sonuc == GirisSonucu.Kabul ? g.PaketAdi ?? "" : g.RedNedeni ?? "",
+                SonucMetni = g.Sonuc == GirisSonucu.Kabul ? "Kabul" : "Ret",
+                Kabul = g.Sonuc == GirisSonucu.Kabul,
+            })
+            .ToList();
+    }
+
+    /// <summary>
     /// Turnike kuralları, sırayla: pasif üye, geçerli üyelik yok (henüz başlamadı ya da süresi dolmuş),
     /// dondurulmuş üyelik, giriş hakkı bitmiş. İlk tutan kural reddeder.
     /// </summary>

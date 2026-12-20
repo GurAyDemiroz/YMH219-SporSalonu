@@ -1,0 +1,169 @@
+using DevExpress.XtraEditors;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Items;
+using YMH219_SporSalonu.Arayuz;
+using YMH219_SporSalonu.Servisler;
+
+namespace YMH219_SporSalonu.Moduller;
+
+/// <summary>
+/// Turnike ekranı: üye numarası yazılır ya da okutulur, büyük kart yeşil (kabul) ya da kırmızı (ret) yanar;
+/// altta bugünkü bütün denemeler listelenir.
+/// </summary>
+/// <remarks>
+/// Gerçek turnikede kart okuyucu klavye gibi davranır: numarayı yazar ve Enter'a basar. Bu yüzden kutu
+/// Enter'la çalışır ve her denemeden sonra temizlenip yeniden odaklanır.
+/// </remarks>
+public class TurnikeModulu : ModulTemeli
+{
+    private readonly GirisServisi servis = new GirisServisi();
+    private readonly PanelControl ustSerit = new PanelControl();
+    private readonly TextEdit uyeNoKutusu = new TextEdit();
+    private readonly SimpleButton girisDugmesi = new SimpleButton();
+    private readonly LabelControl sayac = new LabelControl();
+    private readonly HtmlContentControl sonucKarti = new HtmlContentControl();
+    private readonly GridControl grid = new GridControl();
+    private readonly ItemsView liste = new ItemsView();
+
+    private List<GirisKarti> kartlar = new List<GirisKarti>();
+
+    public TurnikeModulu()
+    {
+        UstSeridiKur();
+
+        sonucKarti.Dock = DockStyle.Top;
+        sonucKarti.Height = 150;
+        SonucuGoster(null);
+
+        grid.Dock = DockStyle.Fill;
+        grid.MainView = liste;
+        liste.GridControl = grid;
+        Sablon.Yukle(liste.HtmlTemplate, "GirisListesi");
+        liste.CustomizeItem += Liste_CustomizeItem;
+
+        Controls.Add(grid);
+        Controls.Add(sonucKarti);
+        Controls.Add(ustSerit);
+    }
+
+    public override string Baslik => "Turnike";
+
+    public override string Aciklama => "Giriş kontrolü ve bugünkü girişler";
+
+    /// <summary>
+    /// Bugünkü girişleri ve sayacı yeniden okur, numara kutusuna odaklanır.
+    /// </summary>
+    public override void Yenile()
+    {
+        kartlar = servis.BugunkuGirisler();
+        grid.DataSource = kartlar;
+        int ret = kartlar.Count(k => !k.Kabul);
+        sayac.Text = $"Bugün {kartlar.Count - ret} giriş · {ret} ret";
+        uyeNoKutusu.Focus();
+    }
+
+    /// <summary>
+    /// Üstte numara kutusunu, Giriş düğmesini ve günün sayacını yerleştirir.
+    /// </summary>
+    private void UstSeridiKur()
+    {
+        ustSerit.Dock = DockStyle.Top;
+        ustSerit.Height = 60;
+        ustSerit.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+
+        uyeNoKutusu.Location = new Point(16, 16);
+        uyeNoKutusu.Width = 220;
+        uyeNoKutusu.Properties.NullValuePrompt = "Üye no, örn. SS-0042";
+        uyeNoKutusu.Properties.CharacterCasing = CharacterCasing.Upper;
+        uyeNoKutusu.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+            e.SuppressKeyPress = true;
+            GirisYap();
+        };
+
+        girisDugmesi.Text = "Giriş";
+        girisDugmesi.Size = new Size(90, 30);
+        girisDugmesi.Location = new Point(246, 15);
+        girisDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
+        girisDugmesi.Appearance.ForeColor = Color.White;
+        girisDugmesi.Appearance.Options.UseBackColor = true;
+        girisDugmesi.Appearance.Options.UseForeColor = true;
+        girisDugmesi.Click += (s, e) => GirisYap();
+
+        sayac.Location = new Point(356, 22);
+        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+
+        ustSerit.Controls.Add(uyeNoKutusu);
+        ustSerit.Controls.Add(girisDugmesi);
+        ustSerit.Controls.Add(sayac);
+    }
+
+    /// <summary>
+    /// Kutudaki numarayla turnikeden geçmeyi dener, sonucu kartta gösterir, listeyi yeniler.
+    /// </summary>
+    /// <remarks>
+    /// Yeni deneme listenin en üstüne girer; günde en çok birkaç yüz satır olduğu için liste baştan bağlanır.
+    /// </remarks>
+    private void GirisYap()
+    {
+        string no = uyeNoKutusu.Text.Trim();
+        if (no.Length == 0)
+            return;
+        SonucuGoster(servis.GirisYap(no));
+        uyeNoKutusu.Text = "";
+        Yenile();
+    }
+
+    /// <summary>
+    /// Sonuç kartını çizer; <see langword="null"/> ise "numara bekleniyor" gri kartı.
+    /// </summary>
+    /// <remarks>
+    /// Kartın rengi şablondaki SONUC_SINIFI yazısının yerine sınıf adı konarak verilir: HtmlContentControl'de
+    /// öğenin sınıfını sonradan değiştirmek yerine şablonu yeniden yüklemek tek ve güvenilir yol.
+    /// </remarks>
+    private void SonucuGoster(TurnikeSonucu? sonuc)
+    {
+        string sinif =
+            sonuc == null ? "bekliyor"
+            : sonuc.Kabul ? "kabul"
+            : "ret";
+        sonucKarti.HtmlTemplate.Template = Sablon
+            .Oku("TurnikeSonucu.html")
+            .Replace("SONUC_SINIFI", sinif);
+        sonucKarti.HtmlTemplate.Styles =
+            Sablon.Oku("Ortak.css") + Environment.NewLine + Sablon.Oku("TurnikeSonucu.css");
+        sonucKarti.DataContext =
+            sonuc == null
+                ? new SonucGorunumu(
+                    "",
+                    "Üye numarası bekleniyor",
+                    "Numarayı yazıp Enter'a basın",
+                    "Kart okuyucu da numarayı yazıp Enter'a basar."
+                )
+                : new SonucGorunumu(
+                    sonuc.Kabul ? "" : "",
+                    sonuc.Mesaj,
+                    sonuc.Baslik,
+                    sonuc.Ayrinti
+                );
+    }
+
+    /// <summary>
+    /// Her satır çizilirken rozeti kabulde yeşil, retde kırmızı yapar.
+    /// </summary>
+    private void Liste_CustomizeItem(object? sender, CustomizeItemArgs e)
+    {
+        if (liste.GetRow(e.RowHandle) is not GirisKarti kart)
+            return;
+        var rozet = e.Element.FindElementById("rozet");
+        if (rozet != null)
+            rozet.ClassName = kart.Kabul ? "rozet-yesil" : "rozet-kirmizi";
+    }
+
+    /// <summary>
+    /// Sonuç kartının şablona bağlanan verisi.
+    /// </summary>
+    private record SonucGorunumu(string Simge, string Mesaj, string Baslik, string Ayrinti);
+}

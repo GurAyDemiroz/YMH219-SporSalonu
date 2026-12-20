@@ -35,7 +35,7 @@ public partial class AnaForm : XtraForm
             ["paketler"] = () => new PaketlerModulu(),
             ["uyelikler"] = () => new UyeliklerModulu(),
             ["odemeler"] = () => new OdemelerModulu(),
-            ["turnike"] = () => new HazirlaniyorModulu("Turnike"),
+            ["turnike"] = () => new TurnikeModulu(),
         };
         Sablon.Yukle(menu.HtmlTemplate, "AnaMenu");
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");

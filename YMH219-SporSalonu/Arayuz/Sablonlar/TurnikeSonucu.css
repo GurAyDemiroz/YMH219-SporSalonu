@@ -1,0 +1,58 @@
+/* Turnike sonuç kartı: kabulde yeşil, retde kırmızı, beklerken gri. Yazılar beyaz. */
+
+.sonuc-dis {
+    padding: 8px 16px 4px 16px;
+}
+
+.sonuc-kart {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 24px;
+    border-radius: 14px;
+    color: white;
+}
+
+.kabul {
+    background-color: #12B886;
+}
+
+.ret {
+    background-color: #E03131;
+}
+
+.bekliyor {
+    background-color: #868E96;
+}
+
+.sonuc-simge {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    background-color: rgba(255, 255, 255, 0.2);
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 20px;
+}
+
+.sonuc-bilgi {
+    display: flex;
+    flex-direction: column;
+}
+
+.sonuc-mesaj {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.sonuc-baslik {
+    font-size: 15px;
+    margin-top: 4px;
+}
+
+.sonuc-ayrinti {
+    font-size: 13px;
+    margin-top: 4px;
+}

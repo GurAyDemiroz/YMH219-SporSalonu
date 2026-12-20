@@ -1,0 +1,40 @@
+/* Giriş satırı: saat, üye ve ayrıntı (paket ya da ret nedeni), kabul/ret rozeti. */
+
+.kart {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 16px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid @Border;
+    background-color: @Window;
+}
+
+.saat {
+    width: 56px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.bilgi {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.alt {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.rozet-kutusu {
+    width: 72px;
+    display: flex;
+    justify-content: flex-end;
+}
