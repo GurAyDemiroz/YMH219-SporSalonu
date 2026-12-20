@@ -1,0 +1,41 @@
+using System.Reflection;
+using DevExpress.Utils.Html;
+
+namespace YMH219_SporSalonu.Arayuz;
+
+/// <summary>
+/// Ekranların HTML ve CSS şablonlarını uygulamanın içine gömülü dosyalardan okur.
+/// </summary>
+/// <remarks>
+/// Şablonlar Arayuz/Sablonlar klasöründedir; her ekranın bir .html ve bir .css dosyası vardır.
+/// Ortak.css bütün ekranlarda geçerli olan renk ve yazı biçimlerini tutar, her ekranın stiline eklenir.
+/// </remarks>
+public static class Sablon
+{
+    private static readonly Assembly derleme = typeof(Sablon).Assembly;
+
+    /// <summary>
+    /// Gömülü bir şablon dosyasının metnini döndürür.
+    /// </summary>
+    /// <param name="dosyaAdi">Uzantısıyla birlikte dosya adı, örneğin AnaMenu.html.</param>
+    /// <returns>Dosyanın içeriği.</returns>
+    public static string Oku(string dosyaAdi)
+    {
+        using Stream? akis = derleme.GetManifestResourceStream("Sablonlar." + dosyaAdi);
+        if (akis == null)
+            throw new FileNotFoundException("Şablon bulunamadı: " + dosyaAdi);
+        using StreamReader okuyucu = new StreamReader(akis);
+        return okuyucu.ReadToEnd();
+    }
+
+    /// <summary>
+    /// Bir ekranın HTML ve CSS dosyalarını verilen şablona yükler.
+    /// </summary>
+    /// <param name="sablon">HtmlContentControl ya da ItemsView'in HtmlTemplate özelliği.</param>
+    /// <param name="ad">Uzantısız şablon adı, örneğin AnaMenu.</param>
+    public static void Yukle(HtmlTemplate sablon, string ad)
+    {
+        sablon.Template = Oku(ad + ".html");
+        sablon.Styles = Oku("Ortak.css") + Environment.NewLine + Oku(ad + ".css");
+    }
+}

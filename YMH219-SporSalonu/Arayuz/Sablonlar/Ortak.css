@@ -1,0 +1,49 @@
+/* Bütün ekranlarda geçerli ortak biçimler.
+   @ ile başlayan renkler DevExpress temasından gelir; açık ve koyu temada kendiliğinden değişir.
+   Vurgu rengi kobalt mavisidir (#2E5BFF). */
+
+.kok {
+    font-family: 'Segoe UI';
+    color: @ControlText;
+}
+
+.soluk {
+    color: @DisabledText;
+}
+
+.simge-yazisi {
+    font-family: 'Segoe MDL2 Assets';
+}
+
+.dugme {
+    padding: 8px 16px;
+    border-radius: 8px;
+    background-color: #2E5BFF;
+    color: white;
+    font-weight: bold;
+}
+
+.dugme:hover {
+    background-color: #1F45D6;
+}
+
+.rozet-yesil, .rozet-mavi, .rozet-kirmizi, .rozet-gri {
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    background-color: #1E9E5A;
+}
+
+.rozet-mavi {
+    background-color: #2E7DD7;
+}
+
+.rozet-kirmizi {
+    background-color: #D64545;
+}
+
+.rozet-gri {
+    background-color: #8A8F98;
+}

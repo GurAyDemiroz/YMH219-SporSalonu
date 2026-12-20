@@ -19,6 +19,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource
+      Include="Arayuz\Sablonlar\*.html;Arayuz\Sablonlar\*.css"
+      LogicalName="Sablonlar.%(Filename)%(Extension)"
+    />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="appsettings.ornek.json" CopyToOutputDirectory="PreserveNewest" />
     <None
       Update="appsettings.json"
