@@ -29,8 +29,9 @@
     margin-right: 14px;
 }
 
+/* Ad sütunu sabit, paket sütunu esnek: dar pencerede ad alt satıra kaymasın. */
 .kisi {
-    flex-grow: 1;
+    width: 250px;
     display: flex;
     flex-direction: column;
 }
@@ -46,7 +47,7 @@
 }
 
 .paket {
-    width: 240px;
+    flex-grow: 1;
     display: flex;
     flex-direction: column;
 }
@@ -57,8 +58,27 @@
 }
 
 .rozet-kutusu {
-    width: 110px;
+    width: 100px;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
+}
+
+.islemler {
+    display: flex;
+    flex-direction: row;
+    margin-left: 16px;
+}
+
+.kart-dugme {
+    padding: 4px 12px;
+    margin-left: 6px;
+    border-radius: 8px;
+    border: 1px solid @Border;
+    font-size: 12px;
+}
+
+.kart-dugme:hover {
+    border: 1px solid #2E5BFF;
+    color: #2E5BFF;
 }

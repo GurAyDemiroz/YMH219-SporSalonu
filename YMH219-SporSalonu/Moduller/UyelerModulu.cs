@@ -5,6 +5,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Items;
 using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Servisler;
+using YMH219_SporSalonu.Varliklar;
 
 namespace YMH219_SporSalonu.Moduller;
 
@@ -26,6 +27,7 @@ public class UyelerModulu : ModulTemeli
     private readonly TextEdit aramaKutusu = new TextEdit();
     private readonly ComboBoxEdit durumSuzgeci = new ComboBoxEdit();
     private readonly LabelControl sayac = new LabelControl();
+    private readonly SimpleButton yeniUyeDugmesi = new SimpleButton();
     private readonly System.Windows.Forms.Timer aramaZamanlayicisi =
         new System.Windows.Forms.Timer();
 
@@ -33,6 +35,11 @@ public class UyelerModulu : ModulTemeli
     /// Veritabanından okunan bütün kartlar; arama ve süzgeç bu listeden süzer.
     /// </summary>
     private List<UyeKarti> kartlar = new List<UyeKarti>();
+
+    /// <summary>
+    /// Süzgeçten geçip listede görünen kartlar (grid'in veri kaynağı).
+    /// </summary>
+    private List<UyeKarti> gorunen = new List<UyeKarti>();
 
     public UyelerModulu()
     {
@@ -43,6 +50,8 @@ public class UyelerModulu : ModulTemeli
         liste.GridControl = grid;
         Sablon.Yukle(liste.HtmlTemplate, "UyeListesi");
         liste.CustomizeItem += Liste_CustomizeItem;
+        liste.ElementMouseClick += Liste_ElementMouseClick;
+        liste.DoubleClick += Liste_DoubleClick;
 
         aramaZamanlayicisi.Interval = 300;
         aramaZamanlayicisi.Tick += (s, e) =>
@@ -78,7 +87,7 @@ public class UyelerModulu : ModulTemeli
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         aramaKutusu.Location = new Point(16, 16);
-        aramaKutusu.Width = 320;
+        aramaKutusu.Width = 280;
         aramaKutusu.Properties.NullValuePrompt = "Ad, soyad, üye no ya da telefon ara";
         aramaKutusu.EditValueChanged += (s, e) =>
         {
@@ -87,8 +96,8 @@ public class UyelerModulu : ModulTemeli
             aramaZamanlayicisi.Start();
         };
 
-        durumSuzgeci.Location = new Point(348, 16);
-        durumSuzgeci.Width = 160;
+        durumSuzgeci.Location = new Point(308, 16);
+        durumSuzgeci.Width = 150;
         durumSuzgeci.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         durumSuzgeci.Properties.Items.AddRange(
             new[]
@@ -105,9 +114,20 @@ public class UyelerModulu : ModulTemeli
         durumSuzgeci.SelectedIndex = 0;
         durumSuzgeci.SelectedIndexChanged += (s, e) => Suz();
 
-        sayac.Location = new Point(524, 20);
+        sayac.Location = new Point(474, 20);
         sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
 
+        yeniUyeDugmesi.Text = "+  Yeni üye";
+        yeniUyeDugmesi.Size = new Size(120, 32);
+        yeniUyeDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        yeniUyeDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        yeniUyeDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
+        yeniUyeDugmesi.Appearance.ForeColor = Color.White;
+        yeniUyeDugmesi.Appearance.Options.UseBackColor = true;
+        yeniUyeDugmesi.Appearance.Options.UseForeColor = true;
+        yeniUyeDugmesi.Click += (s, e) => UyeFormunuAc(null);
+
+        ustSerit.Controls.Add(yeniUyeDugmesi);
         ustSerit.Controls.Add(aramaKutusu);
         ustSerit.Controls.Add(durumSuzgeci);
         ustSerit.Controls.Add(sayac);
@@ -121,14 +141,79 @@ public class UyelerModulu : ModulTemeli
         string aranan = (aramaKutusu.Text ?? "").Trim().ToLower(turkce).Replace(" ", "");
         string durum = durumSuzgeci.SelectedIndex > 0 ? durumSuzgeci.Text : "";
 
-        List<UyeKarti> gorunen = kartlar
+        gorunen = kartlar
             .Where(k => aranan == "" || k.AramaMetni.Replace(" ", "").Contains(aranan))
             .Where(k => durum == "" || k.Durum == durum)
             .ToList();
 
         grid.DataSource = gorunen;
         int aktifSayisi = kartlar.Count(k => k.Durum == "Aktif");
-        sayac.Text = $"{gorunen.Count} / {kartlar.Count} üye · {aktifSayisi} aktif üyelik";
+        sayac.Text = $"{gorunen.Count} / {kartlar.Count} üye · {aktifSayisi} aktif";
+    }
+
+    /// <summary>
+    /// Karttaki düğmelere tıklanınca ilgili işlemi yapar.
+    /// </summary>
+    private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
+    {
+        if (liste.GetRow(e.RowHandle) is not UyeKarti kart)
+            return;
+        if (e.ElementId == "duzenle")
+            UyeFormunuAc(kart.Id);
+    }
+
+    /// <summary>
+    /// Karta çift tıklanınca üyeyi düzenleme penceresini açar.
+    /// </summary>
+    private void Liste_DoubleClick(object? sender, EventArgs e)
+    {
+        if (liste.GetFocusedRow() is UyeKarti kart)
+            UyeFormunuAc(kart.Id);
+    }
+
+    /// <summary>
+    /// Üye formunu açar; kaydedilirse listeyi günceller.
+    /// </summary>
+    /// <param name="uyeId">Düzenlenecek üye; yeni üye için <see langword="null"/>.</param>
+    private void UyeFormunuAc(int? uyeId)
+    {
+        Uye? uye = uyeId == null ? null : servis.Getir(uyeId.Value);
+        using UyeFormu form = new UyeFormu(uye);
+        if (form.ShowDialog(FindForm()) != DialogResult.OK)
+            return;
+
+        if (uyeId == null)
+        {
+            // Yeni üye: liste sırası değiştiği için baştan okunur, arama yeni üyeyi gösterecek biçimde ayarlanır.
+            Yenile();
+            aramaKutusu.Text = servis.Getir(form.UyeId)?.UyeNo ?? "";
+        }
+        else
+        {
+            KartiYenile(form.UyeId);
+        }
+    }
+
+    /// <summary>
+    /// Tek bir kartı veritabanından yeniden hesaplar ve yalnız o satırı yeniden çizer.
+    /// </summary>
+    /// <remarks>
+    /// K4 ölçümü: bütün listeyi yeniden bağlamak ~0,5 sn, tek satırı yenilemek (RefreshRow) ~4 ms.
+    /// </remarks>
+    private void KartiYenile(int uyeId)
+    {
+        UyeKarti? yeni = servis.KartGetir(uyeId);
+        if (yeni == null)
+            return;
+        int tumIndeks = kartlar.FindIndex(k => k.Id == uyeId);
+        if (tumIndeks >= 0)
+            kartlar[tumIndeks] = yeni;
+        int gorunenIndeks = gorunen.FindIndex(k => k.Id == uyeId);
+        if (gorunenIndeks >= 0)
+        {
+            gorunen[gorunenIndeks] = yeni;
+            liste.RefreshRow(liste.GetRowHandle(gorunenIndeks));
+        }
     }
 
     /// <summary>

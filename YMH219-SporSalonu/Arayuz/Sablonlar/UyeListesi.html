@@ -1,5 +1,6 @@
 <!-- Üye listesinde tek bir kart. ${...} alanları UyeKarti sınıfından gelir.
-     Rozetin sınıfı (renk) UyelerModulu'nda CustomizeItem olayında DurumSinifi'na göre değiştirilir. -->
+     Rozetin sınıfı (renk) UyelerModulu'nda CustomizeItem olayında DurumSinifi'na göre değiştirilir.
+     Düğmelerin id'si UyelerModulu'nda tıklanan işlemi ayırt eder. -->
 <div class="kok kart">
     <div class="avatar">${Bas}</div>
     <div class="kisi">
@@ -12,5 +13,8 @@
     </div>
     <div class="rozet-kutusu">
         <div id="rozet" class="rozet-gri">${Durum}</div>
+    </div>
+    <div class="islemler">
+        <div id="duzenle" class="kart-dugme">Düzenle</div>
     </div>
 </div>

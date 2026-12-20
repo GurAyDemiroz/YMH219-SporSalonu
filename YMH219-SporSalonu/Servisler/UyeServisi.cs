@@ -143,6 +143,90 @@ public class UyeServisi
     }
 
     /// <summary>
+    /// Düzenleme formu için üyeyi veritabanından okur.
+    /// </summary>
+    public Uye? Getir(int uyeId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        return db.Uyeler.AsNoTracking().FirstOrDefault(u => u.Id == uyeId);
+    }
+
+    /// <summary>
+    /// Üye formundaki antrenör listesi: aktif antrenörler ve (pasif olsa da) üyenin şu anki antrenörü.
+    /// </summary>
+    public List<Antrenor> AntrenorleriGetir(int? suankiAntrenorId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        return db
+            .Antrenorler.AsNoTracking()
+            .Where(a => a.Aktif || a.Id == suankiAntrenorId)
+            .OrderBy(a => a.Ad)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Yeni üyeyi ekler ya da var olanı günceller.
+    /// </summary>
+    /// <remarks>
+    /// Önce telefonlar "05xx xxx xx xx" biçimine getirilir, sonra UyeDogrulayici kuralları
+    /// ve aynı telefonla başka bir aktif üye olup olmadığı denetlenir. Yeni üyeye sıradaki üye numarası verilir.
+    /// </remarks>
+    /// <returns>Hatalı alan → mesaj. Boşsa kayıt yapılmıştır ve <paramref name="uye"/>.Id doludur.</returns>
+    public Dictionary<string, string> Kaydet(Uye uye)
+    {
+        uye.Ad = uye.Ad.Trim();
+        uye.Soyad = uye.Soyad.Trim();
+        uye.Telefon = UyeDogrulayici.TelefonuDuzenle(uye.Telefon) ?? uye.Telefon;
+        uye.Eposta = string.IsNullOrWhiteSpace(uye.Eposta) ? null : uye.Eposta.Trim();
+        uye.AcilKisi = string.IsNullOrWhiteSpace(uye.AcilKisi) ? null : uye.AcilKisi.Trim();
+        uye.AcilTelefon = string.IsNullOrWhiteSpace(uye.AcilTelefon)
+            ? null
+            : UyeDogrulayici.TelefonuDuzenle(uye.AcilTelefon) ?? uye.AcilTelefon;
+        uye.SaglikNotu = string.IsNullOrWhiteSpace(uye.SaglikNotu) ? null : uye.SaglikNotu.Trim();
+
+        Dictionary<string, string> hatalar = UyeDogrulayici.Dogrula(uye);
+        if (hatalar.Count > 0)
+            return hatalar;
+
+        using SporSalonuContext db = new SporSalonuContext();
+        Uye? ayniTelefon = db
+            .Uyeler.AsNoTracking()
+            .FirstOrDefault(u => u.Telefon == uye.Telefon && u.Aktif && u.Id != uye.Id);
+        if (ayniTelefon != null)
+        {
+            hatalar[nameof(Uye.Telefon)] =
+                $"Bu telefon {ayniTelefon.UyeNo} numaralı {ayniTelefon.AdSoyad} adına kayıtlı.";
+            return hatalar;
+        }
+
+        if (uye.Id == 0)
+        {
+            uye.UyeNo = YeniUyeNo(db);
+            uye.KayitTarihi = DateTime.Today;
+            db.Uyeler.Add(uye);
+        }
+        else
+        {
+            db.Uyeler.Update(uye);
+        }
+        db.SaveChanges();
+        return hatalar;
+    }
+
+    /// <summary>
+    /// Sıradaki üye numarası: en büyük "SS-0300" ise "SS-0301".
+    /// </summary>
+    private static string YeniUyeNo(SporSalonuContext db)
+    {
+        // Numaralar sıfırla doldurulduğu için metin olarak en büyüğü sayı olarak da en büyüğüdür.
+        string? enBuyuk = db.Uyeler.Max(u => (string?)u.UyeNo);
+        int sira = 0;
+        if (enBuyuk != null && enBuyuk.StartsWith("SS-"))
+            int.TryParse(enBuyuk[3..], out sira);
+        return "SS-" + (sira + 1).ToString("0000");
+    }
+
+    /// <summary>
     /// Ad ve soyadın ilk harfleri, büyük harfle.
     /// </summary>
     private static string BasHarfler(string ad, string soyad)
