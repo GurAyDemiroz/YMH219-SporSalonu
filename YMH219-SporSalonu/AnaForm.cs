@@ -40,6 +40,7 @@ public partial class AnaForm : XtraForm
         Sablon.Yukle(menu.HtmlTemplate, "AnaMenu");
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
         menu.ElementMouseClick += Menu_ElementMouseClick;
+        ustBaslik.ElementMouseClick += UstBaslik_ElementMouseClick;
     }
 
     /// <summary>
@@ -68,6 +69,20 @@ public partial class AnaForm : XtraForm
     }
 
     /// <summary>
+    /// Üst başlıktaki tema düğmesine tıklanınca açık ve koyu tema arasında geçer.
+    /// </summary>
+    private void UstBaslik_ElementMouseClick(object? sender, DxHtmlElementMouseEventArgs e)
+    {
+        DxHtmlElement? oge = e.Element;
+        while (oge != null && oge.Id != "tema")
+            oge = oge.ParentElement;
+        if (oge == null)
+            return;
+        Tema.Degistir();
+        BasligiGuncelle();
+    }
+
+    /// <summary>
     /// Verilen id'deki modülü içerik alanına yerleştirir, menüde seçili gösterir ve başlığı günceller.
     /// </summary>
     /// <param name="id">Menü öğesinin id'si, örneğin uyeler.</param>
@@ -86,12 +101,24 @@ public partial class AnaForm : XtraForm
         icerikPaneli.ResumeLayout();
 
         MenuSeciminiGoster(id);
+        BasligiGuncelle();
+        modul.Yenile();
+    }
+
+    /// <summary>
+    /// Üst başlığa seçili modülün adını, bugünün tarihini ve tema düğmesinin simgesini yazar.
+    /// </summary>
+    private void BasligiGuncelle()
+    {
+        if (seciliModulId == null)
+            return;
+        ModulTemeli modul = acilanModuller[seciliModulId];
         ustBaslik.DataContext = new UstBilgi(
             modul.Baslik,
             modul.Aciklama,
-            DateTime.Today.ToString("d MMMM yyyy, dddd", new CultureInfo("tr-TR"))
+            DateTime.Today.ToString("d MMMM yyyy, dddd", new CultureInfo("tr-TR")),
+            Tema.DugmeSimgesi
         );
-        modul.Yenile();
     }
 
     /// <summary>
@@ -115,5 +142,5 @@ public partial class AnaForm : XtraForm
     /// <summary>
     /// Üst başlık şablonundaki ${...} alanlarına bağlanan veri.
     /// </summary>
-    private record UstBilgi(string Baslik, string Aciklama, string Tarih);
+    private record UstBilgi(string Baslik, string Aciklama, string Tarih, string TemaSimgesi);
 }

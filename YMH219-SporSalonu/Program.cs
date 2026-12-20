@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Veri;
 
 namespace YMH219_SporSalonu;
@@ -14,6 +15,7 @@ static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+        Tema.Uygula(koyu: false);
         VeritabaniniHazirla();
         Application.Run(new AnaForm());
     }
