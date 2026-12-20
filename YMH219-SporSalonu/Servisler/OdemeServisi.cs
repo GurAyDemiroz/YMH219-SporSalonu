@@ -128,6 +128,64 @@ public class OdemeServisi
     }
 
     /// <summary>
+    /// Ödeme formundaki liste: iptal edilmemiş, borcu kalan üyelikler; üye adına göre sıralı.
+    /// </summary>
+    public List<BorcluUyelik> BorcluUyelikler()
+    {
+        Dictionary<int, decimal> borclar = Borclar(null);
+        List<int> borclu = borclar.Where(b => b.Value > 0).Select(b => b.Key).ToList();
+
+        using SporSalonuContext db = new SporSalonuContext();
+        return db
+            .Uyelikler.AsNoTracking()
+            .Where(u => borclu.Contains(u.Id))
+            .Select(u => new
+            {
+                u.Id,
+                u.Uye.Ad,
+                u.Uye.Soyad,
+                u.Uye.UyeNo,
+                PaketAdi = u.Paket.Ad,
+            })
+            .ToList()
+            .OrderBy(u => u.Ad, StringComparer.Create(turkce, false))
+            .ThenBy(u => u.Soyad, StringComparer.Create(turkce, false))
+            .Select(u => new BorcluUyelik(
+                u.Id,
+                $"{u.Ad} {u.Soyad} · {u.UyeNo} · {u.PaketAdi} · kalan {borclar[u.Id].ToString("N0", turkce)} ₺",
+                borclar[u.Id]
+            ))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Ödeme alır: tutar üyeliğin kalan borcunu geçemez.
+    /// </summary>
+    /// <param name="odeme">Formdan gelen üyelik, tutar, yöntem ve açıklama; tarih ve tür burada doldurulur.</param>
+    /// <returns>Hatalı alanın adı → hata mesajı. Boşsa ödeme kaydedilmiştir.</returns>
+    /// <remarks>
+    /// Kalan borç formun açıldığı andan değil kayıt anından hesaplanır; aynı üyeliğe iki pencereden ödeme alınsa bile borç aşılmaz.
+    /// </remarks>
+    public Dictionary<string, string> OdemeAl(Odeme odeme)
+    {
+        odeme.Aciklama = string.IsNullOrWhiteSpace(odeme.Aciklama) ? null : odeme.Aciklama.Trim();
+        decimal? kalan =
+            odeme.UyelikId > 0 && Borclar(odeme.UyelikId).TryGetValue(odeme.UyelikId, out decimal b)
+                ? b
+                : null;
+        Dictionary<string, string> hatalar = OdemeDogrulayici.Dogrula(odeme, kalan);
+        if (hatalar.Count > 0)
+            return hatalar;
+
+        odeme.Tur = OdemeTuru.Odeme;
+        odeme.Tarih = DateTime.Now;
+        using SporSalonuContext db = new SporSalonuContext();
+        db.Odemeler.Add(odeme);
+        db.SaveChanges();
+        return hatalar;
+    }
+
+    /// <summary>
     /// Makbuz numarası ödemenin kayıt numarasından üretilir, örneğin 123 → "M-000123".
     /// </summary>
     public static string MakbuzNo(int odemeId)

@@ -25,6 +25,7 @@ public class OdemelerModulu : ModulTemeli
     private readonly ComboBoxEdit donemSecici = new ComboBoxEdit();
     private readonly LabelControl ozet = new LabelControl();
     private readonly LabelControl borc = new LabelControl();
+    private readonly SimpleButton odemeAlDugmesi = new SimpleButton();
 
     private List<OdemeKarti> kartlar = new List<OdemeKarti>();
 
@@ -63,7 +64,7 @@ public class OdemelerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Listenin üstündeki dönem seçicisini, dönem özetini ve açık borç yazısını yerleştirir.
+    /// Listenin üstündeki dönem seçicisini, dönem özetini, açık borç yazısını ve ödeme al düğmesini yerleştirir.
     /// </summary>
     private void UstSeridiKur()
     {
@@ -95,11 +96,35 @@ public class OdemelerModulu : ModulTemeli
         borc.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
         borc.Appearance.ForeColor = Color.FromArgb(224, 49, 49);
         borc.Size = new Size(300, 20);
-        borc.Location = new Point(ustSerit.Width - 316, 22);
+        borc.Location = new Point(ustSerit.Width - 452, 22);
 
+        odemeAlDugmesi.Text = "+  Ödeme al";
+        odemeAlDugmesi.Size = new Size(120, 32);
+        odemeAlDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        odemeAlDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        odemeAlDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
+        odemeAlDugmesi.Appearance.ForeColor = Color.White;
+        odemeAlDugmesi.Appearance.Options.UseBackColor = true;
+        odemeAlDugmesi.Appearance.Options.UseForeColor = true;
+        odemeAlDugmesi.Click += (s, e) => OdemeFormunuAc();
+
+        ustSerit.Controls.Add(odemeAlDugmesi);
         ustSerit.Controls.Add(donemSecici);
         ustSerit.Controls.Add(ozet);
         ustSerit.Controls.Add(borc);
+    }
+
+    /// <summary>
+    /// Ödeme penceresini açar; ödeme alınırsa liste, özet ve açık borç yeniden okunur.
+    /// </summary>
+    /// <remarks>
+    /// Yeni ödeme listenin en üstüne girer ve açık borç değişir; tek satır yenilemek yetmediği için liste baştan bağlanır.
+    /// </remarks>
+    private void OdemeFormunuAc()
+    {
+        using OdemeFormu form = new OdemeFormu();
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            Yenile();
     }
 
     /// <summary>
