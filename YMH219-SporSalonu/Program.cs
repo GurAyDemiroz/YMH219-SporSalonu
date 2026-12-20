@@ -16,6 +16,7 @@ static class Program
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
         Tema.Uygula(koyu: false);
+        DevExpress.XtraEditors.Controls.Localizer.Active = new TurkceYerellestirici();
         VeritabaniniHazirla();
         Application.Run(new AnaForm());
     }

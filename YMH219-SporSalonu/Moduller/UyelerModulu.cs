@@ -160,6 +160,32 @@ public class UyelerModulu : ModulTemeli
             return;
         if (e.ElementId == "duzenle")
             UyeFormunuAc(kart.Id);
+        else if (e.ElementId == "aktiflik")
+            AktifligiDegistir(kart);
+    }
+
+    /// <summary>
+    /// Onay alıp üyeyi pasife alır ya da geri alır, yalnız o kartı yeniler.
+    /// </summary>
+    private void AktifligiDegistir(UyeKarti kart)
+    {
+        string soru = kart.Aktif
+            ? $"{kart.AdSoyad} pasife alınsın mı?\n\nÜye silinmez; geçmişi saklanır ama turnikeden geçemez."
+            : $"{kart.AdSoyad} yeniden aktif yapılsın mı?";
+        if (kart.Aktif && kart.Durum is "Aktif" or "Donduruldu" or "Bekliyor")
+            soru += $"\n\nDikkat: üyenin süren bir üyeliği var ({kart.PaketAdi}).";
+
+        DialogResult cevap = XtraMessageBox.Show(
+            FindForm(),
+            soru,
+            kart.AktiflikIslemi,
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        );
+        if (cevap != DialogResult.Yes)
+            return;
+        servis.AktifligiDegistir(kart.Id, !kart.Aktif);
+        KartiYenile(kart.Id);
     }
 
     /// <summary>
@@ -226,5 +252,11 @@ public class UyelerModulu : ModulTemeli
         var rozet = e.Element.FindElementById("rozet");
         if (rozet != null)
             rozet.ClassName = kart.DurumSinifi;
+        var avatar = e.Element.FindElementById("avatar");
+        if (avatar != null)
+            avatar.ClassName = kart.Aktif ? "avatar" : "avatar-pasif";
+        var ad = e.Element.FindElementById("ad");
+        if (ad != null)
+            ad.ClassName = kart.Aktif ? "ad" : "ad-pasif";
     }
 }

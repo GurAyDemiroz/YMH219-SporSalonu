@@ -15,7 +15,7 @@
     border: 1px solid #2E5BFF;
 }
 
-.avatar {
+.avatar, .avatar-pasif {
     width: 40px;
     height: 40px;
     border-radius: 20px;
@@ -31,12 +31,12 @@
 
 /* Ad sütunu sabit, paket sütunu esnek: dar pencerede ad alt satıra kaymasın. */
 .kisi {
-    width: 250px;
+    width: 220px;
     display: flex;
     flex-direction: column;
 }
 
-.ad {
+.ad, .ad-pasif {
     font-size: 15px;
     font-weight: bold;
 }
@@ -71,7 +71,8 @@
 }
 
 .kart-dugme {
-    padding: 4px 12px;
+    white-space: nowrap;
+    padding: 4px 10px;
     margin-left: 6px;
     border-radius: 8px;
     border: 1px solid @Border;
@@ -81,4 +82,14 @@
 .kart-dugme:hover {
     border: 1px solid #2E5BFF;
     color: #2E5BFF;
+}
+
+/* Pasif üyenin avatarı ve adı soluk görünür; sınıf CustomizeItem'da öğenin kendisine verilir
+   (üst öğenin sınıfını değiştirmek iç öğelerin stilini yenilemiyor, VM'de görüldü). */
+.avatar-pasif {
+    background-color: #8A8F98;
+}
+
+.ad-pasif {
+    color: @DisabledText;
 }

@@ -214,6 +214,23 @@ public class UyeServisi
     }
 
     /// <summary>
+    /// Üyeyi pasife alır ya da yeniden aktif yapar.
+    /// </summary>
+    /// <remarks>
+    /// Üye silinmez: üyelik, ödeme ve giriş geçmişi raporlar ve tahmin modeli için saklanır.
+    /// Pasif üye turnikeden geçemez ve listede gri görünür.
+    /// </remarks>
+    public void AktifligiDegistir(int uyeId, bool aktif)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        Uye? uye = db.Uyeler.Find(uyeId);
+        if (uye == null)
+            return;
+        uye.Aktif = aktif;
+        db.SaveChanges();
+    }
+
+    /// <summary>
     /// Sıradaki üye numarası: en büyük "SS-0300" ise "SS-0301".
     /// </summary>
     private static string YeniUyeNo(SporSalonuContext db)

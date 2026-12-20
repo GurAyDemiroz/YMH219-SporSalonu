@@ -1,10 +1,10 @@
 <!-- Üye listesinde tek bir kart. ${...} alanları UyeKarti sınıfından gelir.
      Rozetin sınıfı (renk) UyelerModulu'nda CustomizeItem olayında DurumSinifi'na göre değiştirilir.
-     Düğmelerin id'si UyelerModulu'nda tıklanan işlemi ayırt eder. -->
+     Pasif üyede avatar ve ad da soluk sınıfa geçer. Düğmelerin id'si tıklanan işlemi ayırt eder. -->
 <div class="kok kart">
-    <div class="avatar">${Bas}</div>
+    <div id="avatar" class="avatar">${Bas}</div>
     <div class="kisi">
-        <div class="ad">${AdSoyad}</div>
+        <div id="ad" class="ad">${AdSoyad}</div>
         <div class="soluk alt"><span>${UyeNo}</span><span> · </span><span>${Telefon}</span></div>
     </div>
     <div class="paket">
@@ -16,5 +16,6 @@
     </div>
     <div class="islemler">
         <div id="duzenle" class="kart-dugme">Düzenle</div>
+        <div id="aktiflik" class="kart-dugme">${AktiflikIslemi}</div>
     </div>
 </div>
