@@ -116,6 +116,37 @@ public class PaketlerModulu : ModulTemeli
             return;
         if (e.ElementId == "duzenle")
             PaketFormunuAc(kart.Id);
+        else if (e.ElementId == "aktiflik")
+            AktifligiDegistir(kart);
+    }
+
+    /// <summary>
+    /// Onay alıp paketi satıştan kaldırır ya da satışa geri alır.
+    /// </summary>
+    /// <remarks>
+    /// Satış dışı paketler gizliyse kaldırılan kart listeden çıkar; bu yüzden yalnız o satır değil liste yeniden bağlanır
+    /// (paket sayısı az, maliyeti önemsiz).
+    /// </remarks>
+    private void AktifligiDegistir(PaketKarti kart)
+    {
+        string soru = kart.Aktif
+            ? $"{kart.Ad} satıştan kaldırılsın mı?\n\nPaket silinmez; yeni üyelik satışında seçilemez."
+            : $"{kart.Ad} yeniden satışa alınsın mı?";
+        if (kart.Aktif && kart.SurenUyelik > 0)
+            soru +=
+                $"\n\nBu paketle süren {kart.SurenUyelik} üyelik var; bitişlerine kadar geçerli kalırlar.";
+
+        DialogResult cevap = XtraMessageBox.Show(
+            FindForm(),
+            soru,
+            kart.AktiflikIslemi,
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        );
+        if (cevap != DialogResult.Yes)
+            return;
+        servis.AktifligiDegistir(kart.Id, !kart.Aktif);
+        Yenile();
     }
 
     /// <summary>

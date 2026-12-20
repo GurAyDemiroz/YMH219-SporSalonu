@@ -51,4 +51,9 @@ public class PaketKarti
     /// Rozetin CSS sınıfı (Ortak.css).
     /// </summary>
     public string DurumSinifi => Aktif ? "rozet-yesil" : "rozet-gri";
+
+    /// <summary>
+    /// Kartın düğmesinde yazan işlem: satıştaki pakette "Satıştan kaldır", öbüründe "Satışa al".
+    /// </summary>
+    public string AktiflikIslemi => Aktif ? "Satıştan kaldır" : "Satışa al";
 }

@@ -123,6 +123,23 @@ public class PaketServisi
     }
 
     /// <summary>
+    /// Paketi satıştan kaldırır ya da yeniden satışa alır.
+    /// </summary>
+    /// <remarks>
+    /// Paket silinmez: eski üyelikler ve raporlar ona bağlıdır. Satış dışı paket yeni satışta seçilemez,
+    /// süren üyelikler ise bitişlerine kadar geçerli kalır.
+    /// </remarks>
+    public void AktifligiDegistir(int paketId, bool aktif)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        Paket? paket = db.Paketler.Find(paketId);
+        if (paket == null)
+            return;
+        paket.Aktif = aktif;
+        db.SaveChanges();
+    }
+
+    /// <summary>
     /// Paketin haklarını tek satırlık metne çevirir; sıfır olan haklar yazılmaz.
     /// </summary>
     public static string OzellikMetni(Paket p)
