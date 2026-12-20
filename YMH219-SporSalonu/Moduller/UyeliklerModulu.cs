@@ -1,0 +1,109 @@
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Items;
+using YMH219_SporSalonu.Arayuz;
+using YMH219_SporSalonu.Servisler;
+
+namespace YMH219_SporSalonu.Moduller;
+
+/// <summary>
+/// Üyelik listesi: kimin hangi paketi ne zamana kadar kullandığı, kalan hakları ve durumu HTML kartlarla.
+/// </summary>
+/// <remarks>
+/// Üyelik sayısı yüzlerce olabilir; "bitenleri de göster" kutusu listeyi yeniden bağlar (yaklaşık yarım saniye,
+/// K4 ölçümü). Bu yüzden süzgeç yalnız kutu değişince çalışır, kayıt sonrası güncellemeler tek satırla yapılır.
+/// </remarks>
+public class UyeliklerModulu : ModulTemeli
+{
+    private readonly UyelikServisi servis = new UyelikServisi();
+    private readonly GridControl grid = new GridControl();
+    private readonly ItemsView liste = new ItemsView();
+    private readonly PanelControl ustSerit = new PanelControl();
+    private readonly CheckEdit bitenlerKutusu = new CheckEdit();
+    private readonly LabelControl sayac = new LabelControl();
+
+    /// <summary>
+    /// Veritabanından okunan bütün kartlar.
+    /// </summary>
+    private List<UyelikKarti> kartlar = new List<UyelikKarti>();
+
+    /// <summary>
+    /// Listede görünen kartlar (grid'in veri kaynağı).
+    /// </summary>
+    private List<UyelikKarti> gorunen = new List<UyelikKarti>();
+
+    public UyeliklerModulu()
+    {
+        UstSeridiKur();
+
+        grid.Dock = DockStyle.Fill;
+        grid.MainView = liste;
+        liste.GridControl = grid;
+        Sablon.Yukle(liste.HtmlTemplate, "UyelikListesi");
+        liste.CustomizeItem += Liste_CustomizeItem;
+
+        Controls.Add(grid);
+        Controls.Add(ustSerit);
+    }
+
+    public override string Baslik => "Üyelikler";
+
+    public override string Aciklama => "Satılan paketler, kalan günler ve yenileme zinciri";
+
+    /// <summary>
+    /// Kartları veritabanından yeniden okur.
+    /// </summary>
+    public override void Yenile()
+    {
+        kartlar = servis.KartlariGetir();
+        Suz();
+    }
+
+    /// <summary>
+    /// Listenin üstündeki "bitenleri de göster" kutusunu ve sayacı yerleştirir.
+    /// </summary>
+    private void UstSeridiKur()
+    {
+        ustSerit.Dock = DockStyle.Top;
+        ustSerit.Height = 60;
+        ustSerit.BorderStyle = BorderStyles.NoBorder;
+
+        bitenlerKutusu.Location = new Point(16, 20);
+        bitenlerKutusu.Width = 260;
+        bitenlerKutusu.Text = "Biten ve iptal edilenleri de göster";
+        bitenlerKutusu.CheckedChanged += (s, e) => Suz();
+
+        sayac.Location = new Point(292, 22);
+        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+
+        ustSerit.Controls.Add(bitenlerKutusu);
+        ustSerit.Controls.Add(sayac);
+    }
+
+    /// <summary>
+    /// Biten ve iptal edilen üyelikleri kutuya göre gizler ya da gösterir.
+    /// </summary>
+    private void Suz()
+    {
+        gorunen = kartlar.Where(k => k.Suruyor || bitenlerKutusu.Checked).ToList();
+        grid.DataSource = gorunen;
+        int suren = kartlar.Count(k => k.Suruyor);
+        sayac.Text = $"{suren} süren üyelik · {kartlar.Count - suren} biten ya da iptal";
+    }
+
+    /// <summary>
+    /// Her kart çizilirken rozetin rengini üyelik durumuna göre ayarlar.
+    /// </summary>
+    /// <remarks>
+    /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
+    /// </remarks>
+    private void Liste_CustomizeItem(object? sender, CustomizeItemArgs e)
+    {
+        if (liste.GetRow(e.RowHandle) is not UyelikKarti kart)
+            return;
+        var rozet = e.Element.FindElementById("rozet");
+        if (rozet != null)
+            rozet.ClassName = kart.DurumSinifi;
+    }
+}

@@ -33,7 +33,7 @@ public partial class AnaForm : XtraForm
             ["pano"] = () => new HazirlaniyorModulu("Pano"),
             ["uyeler"] = () => new UyelerModulu(),
             ["paketler"] = () => new PaketlerModulu(),
-            ["uyelikler"] = () => new HazirlaniyorModulu("Üyelikler"),
+            ["uyelikler"] = () => new UyeliklerModulu(),
             ["odemeler"] = () => new HazirlaniyorModulu("Ödemeler"),
             ["turnike"] = () => new HazirlaniyorModulu("Turnike"),
         };
