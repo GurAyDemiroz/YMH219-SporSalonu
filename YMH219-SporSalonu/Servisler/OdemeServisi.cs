@@ -186,6 +186,74 @@ public class OdemeServisi
     }
 
     /// <summary>
+    /// Bir ödemenin makbuzuna yazılacak bilgileri toplar.
+    /// </summary>
+    /// <returns>Ödeme bulunamazsa <see langword="null"/>.</returns>
+    /// <remarks>
+    /// Kalan borç bugünkü değil, o ödemeden hemen sonraki değerdir: üyelikteki ödemelerden bu ödemeye kadar
+    /// olanlar (tarih, eşitse kayıt numarası sırasıyla) düşülür. Böylece eski bir makbuz yeniden basıldığında
+    /// da ilk basıldığı günkü rakamı gösterir.
+    /// </remarks>
+    public MakbuzBilgisi? MakbuzBilgisiGetir(int odemeId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        var o = db
+            .Odemeler.AsNoTracking()
+            .Where(o => o.Id == odemeId)
+            .Select(o => new
+            {
+                o.Id,
+                o.UyelikId,
+                o.Tutar,
+                o.Tarih,
+                o.Yontem,
+                o.Tur,
+                o.Aciklama,
+                o.Uyelik.Uye.Ad,
+                o.Uyelik.Uye.Soyad,
+                o.Uyelik.Uye.UyeNo,
+                PaketAdi = o.Uyelik.Paket.Ad,
+                o.Uyelik.Baslangic,
+                o.Uyelik.Bitis,
+                o.Uyelik.Fiyat,
+            })
+            .FirstOrDefault();
+        if (o == null)
+            return null;
+
+        var oncekiler = db
+            .Odemeler.AsNoTracking()
+            .Where(x => x.UyelikId == o.UyelikId)
+            .Select(x => new
+            {
+                x.Id,
+                x.Tarih,
+                x.Tutar,
+                x.Tur,
+            })
+            .ToList()
+            .Where(x => x.Tarih < o.Tarih || (x.Tarih == o.Tarih && x.Id <= o.Id));
+        decimal odenen = oncekiler.Sum(x => x.Tur == OdemeTuru.Iade ? -x.Tutar : x.Tutar);
+
+        return new MakbuzBilgisi(
+            MakbuzNo(o.Id),
+            o.Tarih,
+            $"{o.Ad} {o.Soyad}",
+            o.UyeNo,
+            o.PaketAdi,
+            o.Baslangic.ToString("dd.MM.yyyy", turkce)
+                + " – "
+                + o.Bitis.ToString("dd.MM.yyyy", turkce),
+            o.Fiyat,
+            o.Tutar,
+            o.Tur == OdemeTuru.Iade,
+            YontemAdi(o.Yontem),
+            o.Aciklama,
+            Math.Max(0, o.Fiyat - odenen)
+        );
+    }
+
+    /// <summary>
     /// Makbuz numarası ödemenin kayıt numarasından üretilir, örneğin 123 → "M-000123".
     /// </summary>
     public static string MakbuzNo(int odemeId)

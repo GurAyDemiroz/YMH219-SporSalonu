@@ -36,6 +36,11 @@ public static class Ayarlar
     public static bool OrnekVeriOlustur =>
         !bool.TryParse(ayarlar["OrnekVeriOlustur"], out bool deger) || deger;
 
+    /// <summary>
+    /// Makbuzun başlığında yazan salon adı. Ayar yoksa "Spor Salonu".
+    /// </summary>
+    public static string SalonAdi => ayarlar["SalonAdi"] ?? "Spor Salonu";
+
     public static string OllamaAdresi => ayarlar["OllamaAdresi"] ?? "http://localhost:11434";
     public static string OllamaModeli => ayarlar["OllamaModeli"] ?? "gemma4:e4b";
 }

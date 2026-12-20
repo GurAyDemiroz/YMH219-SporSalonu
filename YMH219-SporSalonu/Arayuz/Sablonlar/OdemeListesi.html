@@ -1,4 +1,5 @@
 <!-- Ödeme listesinde tek bir kart. ${...} alanları OdemeKarti sınıfından gelir.
+     Makbuz düğmesine tıklanınca o ödemenin PDF makbuzu açılır (ElementMouseClick).
      Simgenin ve rozetin sınıfı OdemelerModulu'nda CustomizeItem olayında ödeme/iade türüne göre değiştirilir. -->
 <div class="kok kart">
     <!-- Segoe MDL2 Assets: E8C7 ödeme kartı, E7A7 geri al (iade) -->
@@ -13,5 +14,8 @@
     </div>
     <div class="rozet-kutusu">
         <div id="rozet" class="rozet-yesil">${Tur}</div>
+    </div>
+    <div class="islemler">
+        <div id="makbuz" class="kart-dugme">Makbuz</div>
     </div>
 </div>

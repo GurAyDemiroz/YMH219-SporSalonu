@@ -81,3 +81,23 @@
     flex-direction: row;
     justify-content: flex-end;
 }
+
+.islemler {
+    display: flex;
+    flex-direction: row;
+    margin-left: 12px;
+    width: 80px;
+}
+
+.kart-dugme {
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid @Border;
+    font-size: 12px;
+}
+
+.kart-dugme:hover {
+    border: 1px solid #2E5BFF;
+    color: #2E5BFF;
+}

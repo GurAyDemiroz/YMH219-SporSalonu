@@ -38,6 +38,7 @@ public class OdemelerModulu : ModulTemeli
         liste.GridControl = grid;
         Sablon.Yukle(liste.HtmlTemplate, "OdemeListesi");
         liste.CustomizeItem += Liste_CustomizeItem;
+        liste.ElementMouseClick += Liste_ElementMouseClick;
 
         Controls.Add(grid);
         Controls.Add(ustSerit);
@@ -115,7 +116,7 @@ public class OdemelerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Ödeme penceresini açar; ödeme alınırsa liste, özet ve açık borç yeniden okunur.
+    /// Ödeme penceresini açar; ödeme alınırsa liste, özet ve açık borç yeniden okunur ve makbuz sorulur.
     /// </summary>
     /// <remarks>
     /// Yeni ödeme listenin en üstüne girer ve açık borç değişir; tek satır yenilemek yetmediği için liste baştan bağlanır.
@@ -123,8 +124,65 @@ public class OdemelerModulu : ModulTemeli
     private void OdemeFormunuAc()
     {
         using OdemeFormu form = new OdemeFormu();
-        if (form.ShowDialog(FindForm()) == DialogResult.OK)
-            Yenile();
+        if (form.ShowDialog(FindForm()) != DialogResult.OK)
+            return;
+        Yenile();
+        DialogResult cevap = XtraMessageBox.Show(
+            FindForm(),
+            $"Ödeme kaydedildi ({OdemeServisi.MakbuzNo(form.OdemeId)}). Makbuz oluşturulsun mu?",
+            "Makbuz",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        );
+        if (cevap == DialogResult.Yes)
+            MakbuzAc(form.OdemeId);
+    }
+
+    /// <summary>
+    /// Karttaki Makbuz düğmesine tıklanınca o ödemenin makbuzunu oluşturup açar.
+    /// </summary>
+    private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
+    {
+        if (e.ElementId == "makbuz" && liste.GetRow(e.RowHandle) is OdemeKarti kart)
+            MakbuzAc(kart.Id);
+    }
+
+    /// <summary>
+    /// Makbuzu PDF olarak Belgelerim\SporSalonu\Makbuzlar klasörüne kaydeder ve açar.
+    /// </summary>
+    /// <remarks>
+    /// Dosya yazılamazsa (klasör izni, aynı PDF başka programda açık) ya da bilgisayarda PDF görüntüleyici yoksa
+    /// program çökmez, hata kullanıcıya gösterilir.
+    /// </remarks>
+    private void MakbuzAc(int odemeId)
+    {
+        MakbuzBilgisi? makbuz = servis.MakbuzBilgisiGetir(odemeId);
+        if (makbuz == null)
+            return;
+        try
+        {
+            Cursor = Cursors.WaitCursor;
+            MakbuzOlusturucu.OlusturVeAc(makbuz);
+        }
+        catch (Exception ex)
+            when (ex
+                    is IOException
+                        or UnauthorizedAccessException
+                        or System.ComponentModel.Win32Exception
+            )
+        {
+            XtraMessageBox.Show(
+                FindForm(),
+                "Makbuz oluşturulamadı: " + ex.Message,
+                "Makbuz",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
+        }
+        finally
+        {
+            Cursor = Cursors.Default;
+        }
     }
 
     /// <summary>
