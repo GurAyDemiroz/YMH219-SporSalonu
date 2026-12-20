@@ -30,6 +30,12 @@ public static class Ayarlar
         }
     }
 
+    /// <summary>
+    /// Veritabanı boşken örnek verinin oluşturulup oluşturulmayacağı. Ayar yoksa <see langword="true"/>.
+    /// </summary>
+    public static bool OrnekVeriOlustur =>
+        !bool.TryParse(ayarlar["OrnekVeriOlustur"], out bool deger) || deger;
+
     public static string OllamaAdresi => ayarlar["OllamaAdresi"] ?? "http://localhost:11434";
     public static string OllamaModeli => ayarlar["OllamaModeli"] ?? "gemma4:e4b";
 }
