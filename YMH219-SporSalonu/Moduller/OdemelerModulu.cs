@@ -103,10 +103,7 @@ public class OdemelerModulu : ModulTemeli
         odemeAlDugmesi.Size = new Size(120, 32);
         odemeAlDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         odemeAlDugmesi.Location = new Point(ustSerit.Width - 136, 14);
-        odemeAlDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
-        odemeAlDugmesi.Appearance.ForeColor = Color.White;
-        odemeAlDugmesi.Appearance.Options.UseBackColor = true;
-        odemeAlDugmesi.Appearance.Options.UseForeColor = true;
+        Vurgu.DugmeyiBoya(odemeAlDugmesi);
         odemeAlDugmesi.Click += (s, e) => OdemeFormunuAc();
 
         ustSerit.Controls.Add(odemeAlDugmesi);

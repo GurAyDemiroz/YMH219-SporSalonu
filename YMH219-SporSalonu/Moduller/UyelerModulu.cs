@@ -121,10 +121,7 @@ public class UyelerModulu : ModulTemeli
         yeniUyeDugmesi.Size = new Size(120, 32);
         yeniUyeDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniUyeDugmesi.Location = new Point(ustSerit.Width - 136, 14);
-        yeniUyeDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
-        yeniUyeDugmesi.Appearance.ForeColor = Color.White;
-        yeniUyeDugmesi.Appearance.Options.UseBackColor = true;
-        yeniUyeDugmesi.Appearance.Options.UseForeColor = true;
+        Vurgu.DugmeyiBoya(yeniUyeDugmesi);
         yeniUyeDugmesi.Click += (s, e) => UyeFormunuAc(null);
 
         ustSerit.Controls.Add(yeniUyeDugmesi);

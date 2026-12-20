@@ -12,15 +12,15 @@
 }
 
 .kart:hover {
-    border: 1px solid #2E5BFF;
+    border: 1px solid VURGU_RENGI;
 }
 
 .paket-simge {
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background-color: #2E5BFF;
-    color: white;
+    background-color: VURGU_RENGI;
+    color: VURGU_USTU;
     font-size: 18px;
     display: flex;
     align-items: center;
@@ -58,7 +58,7 @@
 .fiyat {
     font-size: 18px;
     font-weight: bold;
-    color: #2E5BFF;
+    color: VURGU_YAZI;
 }
 
 .rozet-kutusu {
@@ -84,6 +84,6 @@
 }
 
 .kart-dugme:hover {
-    border: 1px solid #2E5BFF;
-    color: #2E5BFF;
+    border: 1px solid VURGU_RENGI;
+    color: VURGU_YAZI;
 }

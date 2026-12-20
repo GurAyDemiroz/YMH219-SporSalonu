@@ -86,10 +86,7 @@ public class TurnikeModulu : ModulTemeli
         girisDugmesi.Text = "Giriş";
         girisDugmesi.Size = new Size(90, 30);
         girisDugmesi.Location = new Point(246, 15);
-        girisDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
-        girisDugmesi.Appearance.ForeColor = Color.White;
-        girisDugmesi.Appearance.Options.UseBackColor = true;
-        girisDugmesi.Appearance.Options.UseForeColor = true;
+        Vurgu.DugmeyiBoya(girisDugmesi);
         girisDugmesi.Click += (s, e) => GirisYap();
 
         sayac.Location = new Point(356, 22);
@@ -132,8 +129,7 @@ public class TurnikeModulu : ModulTemeli
         sonucKarti.HtmlTemplate.Template = Sablon
             .Oku("TurnikeSonucu.html")
             .Replace("SONUC_SINIFI", sinif);
-        sonucKarti.HtmlTemplate.Styles =
-            Sablon.Oku("Ortak.css") + Environment.NewLine + Sablon.Oku("TurnikeSonucu.css");
+        Sablon.StilYukle(sonucKarti.HtmlTemplate, "TurnikeSonucu");
         sonucKarti.DataContext =
             sonuc == null
                 ? new SonucGorunumu(

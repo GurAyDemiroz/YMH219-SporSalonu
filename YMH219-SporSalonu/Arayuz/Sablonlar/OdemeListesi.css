@@ -11,20 +11,20 @@
 }
 
 .kart:hover {
-    border: 1px solid #2E5BFF;
+    border: 1px solid VURGU_RENGI;
 }
 
 .odeme-simge {
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    color: white;
+    color: VURGU_USTU;
     font-size: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-right: 14px;
-    background-color: #2E5BFF;
+    background-color: VURGU_RENGI;
 }
 
 .iade-simge {
@@ -98,6 +98,6 @@
 }
 
 .kart-dugme:hover {
-    border: 1px solid #2E5BFF;
-    color: #2E5BFF;
+    border: 1px solid VURGU_RENGI;
+    color: VURGU_YAZI;
 }

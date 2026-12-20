@@ -84,10 +84,7 @@ public class UyeliklerModulu : ModulTemeli
         yeniUyelikDugmesi.Size = new Size(120, 32);
         yeniUyelikDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniUyelikDugmesi.Location = new Point(ustSerit.Width - 136, 14);
-        yeniUyelikDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
-        yeniUyelikDugmesi.Appearance.ForeColor = Color.White;
-        yeniUyelikDugmesi.Appearance.Options.UseBackColor = true;
-        yeniUyelikDugmesi.Appearance.Options.UseForeColor = true;
+        Vurgu.DugmeyiBoya(yeniUyelikDugmesi);
         yeniUyelikDugmesi.Click += (s, e) => SatisFormunuAc(null);
 
         ustSerit.Controls.Add(yeniUyelikDugmesi);

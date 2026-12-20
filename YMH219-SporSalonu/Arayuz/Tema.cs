@@ -33,6 +33,8 @@ public static class Tema
     {
         Koyu = koyu;
         UserLookAndFeel.Default.SetSkinStyle(TemaAdi, koyu ? KoyuPalet : AcikPalet);
+        // Vurgunun yazı tonu zemine göre seçildiği için stiller de yenilenir.
+        Sablon.StilleriYenile();
     }
 
     /// <summary>

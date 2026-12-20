@@ -9,10 +9,15 @@ namespace YMH219_SporSalonu.Arayuz;
 /// <remarks>
 /// Şablonlar Arayuz/Sablonlar klasöründedir; her ekranın bir .html ve bir .css dosyası vardır.
 /// Ortak.css bütün ekranlarda geçerli olan renk ve yazı biçimlerini tutar, her ekranın stiline eklenir.
+/// CSS'teki vurgu yer tutucuları <see cref="Vurgu"/> ile seçili renge çevrilir. Yüklenen şablonlar
+/// hatırlanır; renk ya da tema değişince <see cref="StilleriYenile"/> hepsinin stilini yeniden kurar.
 /// </remarks>
 public static class Sablon
 {
     private static readonly Assembly derleme = typeof(Sablon).Assembly;
+
+    private static readonly Dictionary<HtmlTemplate, string> yuklenenler =
+        new Dictionary<HtmlTemplate, string>();
 
     /// <summary>
     /// Gömülü bir şablon dosyasının metnini döndürür.
@@ -36,6 +41,26 @@ public static class Sablon
     public static void Yukle(HtmlTemplate sablon, string ad)
     {
         sablon.Template = Oku(ad + ".html");
-        sablon.Styles = Oku("Ortak.css") + Environment.NewLine + Oku(ad + ".css");
+        StilYukle(sablon, ad);
+    }
+
+    /// <summary>
+    /// Yalnız stili yükler: Ortak.css ve ekranın kendi CSS'i, vurgu rengi yerine konmuş olarak.
+    /// </summary>
+    /// <param name="sablon">Stili kurulacak şablon.</param>
+    /// <param name="ad">Uzantısız şablon adı.</param>
+    public static void StilYukle(HtmlTemplate sablon, string ad)
+    {
+        yuklenenler[sablon] = ad;
+        sablon.Styles = Vurgu.CssUygula(Oku("Ortak.css") + Environment.NewLine + Oku(ad + ".css"));
+    }
+
+    /// <summary>
+    /// Daha önce yüklenen bütün şablonların stilini seçili vurgu rengi ve temayla yeniden kurar.
+    /// </summary>
+    public static void StilleriYenile()
+    {
+        foreach (KeyValuePair<HtmlTemplate, string> kayit in yuklenenler.ToList())
+            StilYukle(kayit.Key, kayit.Value);
     }
 }

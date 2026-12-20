@@ -12,7 +12,7 @@
 }
 
 .kart:hover {
-    border: 1px solid #2E5BFF;
+    border: 1px solid VURGU_RENGI;
 }
 
 .uyelik-simge {
@@ -54,7 +54,7 @@
 .fiyat {
     font-size: 18px;
     font-weight: bold;
-    color: #2E5BFF;
+    color: VURGU_YAZI;
 }
 
 .rozet-kutusu {
@@ -80,6 +80,6 @@
 }
 
 .kart-dugme:hover {
-    border: 1px solid #2E5BFF;
-    color: #2E5BFF;
+    border: 1px solid VURGU_RENGI;
+    color: VURGU_YAZI;
 }

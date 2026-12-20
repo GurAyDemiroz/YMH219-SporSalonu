@@ -85,10 +85,7 @@ public class PaketlerModulu : ModulTemeli
         yeniPaketDugmesi.Size = new Size(120, 32);
         yeniPaketDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniPaketDugmesi.Location = new Point(ustSerit.Width - 136, 14);
-        yeniPaketDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
-        yeniPaketDugmesi.Appearance.ForeColor = Color.White;
-        yeniPaketDugmesi.Appearance.Options.UseBackColor = true;
-        yeniPaketDugmesi.Appearance.Options.UseForeColor = true;
+        Vurgu.DugmeyiBoya(yeniPaketDugmesi);
         yeniPaketDugmesi.Click += (s, e) => PaketFormunuAc(null);
 
         ustSerit.Controls.Add(yeniPaketDugmesi);

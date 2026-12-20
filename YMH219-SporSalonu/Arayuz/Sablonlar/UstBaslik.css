@@ -54,6 +54,6 @@
 }
 
 .tema-dugme:hover {
-    background-color: rgba(46, 91, 255, 0.12);
-    border: 1px solid #2E5BFF;
+    background-color: VURGU_SOLUK;
+    border: 1px solid VURGU_RENGI;
 }

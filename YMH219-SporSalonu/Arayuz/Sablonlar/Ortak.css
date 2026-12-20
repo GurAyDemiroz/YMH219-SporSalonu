@@ -1,6 +1,7 @@
 /* Bütün ekranlarda geçerli ortak biçimler.
    @ ile başlayan renkler DevExpress temasından gelir; açık ve koyu temada kendiliğinden değişir.
-   Vurgu rengi kobalt mavisidir (#2E5BFF). */
+   Vurgu rengi elle yazılmaz: VURGU_RENGI, VURGU_USTU, VURGU_KOYU, VURGU_SOLUK ve VURGU_YAZI
+   yer tutucularını Sablon.cs okurken seçili renkle değiştirir (ayrıntı Arayuz/Vurgu.cs). */
 
 .kok {
     font-family: 'Segoe UI';
@@ -18,13 +19,13 @@
 .dugme {
     padding: 8px 16px;
     border-radius: 8px;
-    background-color: #2E5BFF;
-    color: white;
+    background-color: VURGU_RENGI;
+    color: VURGU_USTU;
     font-weight: bold;
 }
 
 .dugme:hover {
-    background-color: #1F45D6;
+    background-color: VURGU_KOYU;
 }
 
 .rozet-yesil, .rozet-mavi, .rozet-kirmizi, .rozet-gri {
