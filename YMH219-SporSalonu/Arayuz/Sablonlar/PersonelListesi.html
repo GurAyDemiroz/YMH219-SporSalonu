@@ -1,0 +1,21 @@
+<!-- Personel listesinde tek bir kart. ${...} alanları PersonelKarti sınıfından gelir.
+     Avatarın, adın, durum noktasının ve PIN düğmesinin sınıfı PersonelModulu'nda CustomizeItem olayında
+     değiştirilir: oturumdaki kişinin avatarı vurgu renginde, pasif personel soluk, PIN'i olmayanda
+     "PIN sıfırla" düğmesi gizli. Düğmelerin id'si tıklanan işlemi ayırt eder. -->
+<div class="kok kart">
+    <div id="avatar" class="avatar">${Bas}</div>
+    <!-- Ad sütunu esnek: rol, giriş durumu ve ayrıntı alt satırlarda, dar pencerede de düğmeler sığsın. -->
+    <div class="kisi">
+        <div id="ad" class="ad">${AdSoyad}</div>
+        <div class="soluk alt"><span>${RolAdi}</span><span> · </span><span>${GirisBilgisi}</span></div>
+        <div class="soluk alt">${Ayrinti}</div>
+    </div>
+    <div class="durum-kutusu">
+        <div class="durum"><div id="nokta" class="nokta-gri"></div><div>${Durum}</div></div>
+    </div>
+    <div class="islemler">
+        <div id="duzenle" class="kart-dugme">Düzenle</div>
+        <div id="pin" class="kart-dugme">PIN sıfırla</div>
+        <div id="aktiflik" class="kart-dugme">${AktiflikIslemi}</div>
+    </div>
+</div>

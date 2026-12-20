@@ -37,6 +37,7 @@ public partial class AnaForm : XtraForm
             ["uyelikler"] = () => new UyeliklerModulu(),
             ["odemeler"] = () => new OdemelerModulu(),
             ["turnike"] = () => new TurnikeModulu(),
+            ["personel"] = () => new PersonelModulu(),
             ["ayarlar"] = () => new AyarlarModulu(),
         };
         menu.HtmlImages = Logo.Resimler;

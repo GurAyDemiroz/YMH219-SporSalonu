@@ -271,9 +271,9 @@ public class PersonelServisi
             Ayrinti = k.Rol switch
             {
                 KullaniciRolu.Antrenor when k.Antrenor != null => AntrenorAyrintisi(k.Antrenor),
-                KullaniciRolu.Yonetici => "Bütün ekranlar · paket, fiyat ve personel",
+                KullaniciRolu.Yonetici => "Bütün ekranlar",
                 KullaniciRolu.Antrenor => "Bağlı antrenör kaydı yok",
-                _ => "Üye, üyelik satışı, ödeme, turnike",
+                _ => "Üye, satış, ödeme, turnike",
             },
             GirisBilgisi = k.PinVar ? "PIN belirlendi" : "PIN ilk girişte belirlenecek",
             PinVar = k.PinVar,

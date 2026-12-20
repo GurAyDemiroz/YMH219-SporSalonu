@@ -1,0 +1,107 @@
+/* Personel kartı (uygulama A, üye kartıyla aynı dil): baş harfler, ad, rol, giriş durumu ve ayrıntı,
+   noktalı durum, işlem düğmeleri. */
+
+.kart {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 16px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background-color: @Window;
+}
+
+.kart:hover {
+    border: 1px solid VURGU_RENGI;
+}
+
+.avatar, .avatar-pasif {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: @Control;
+    color: @ControlText;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+}
+
+/* Ad sütunu esnek: alt satırlarda rol, giriş durumu ve ayrıntı. */
+.kisi {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad, .ad-pasif {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.alt {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+/* Oturumdaki kişinin avatarı vurgu renginde. */
+.avatar-ben {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: VURGU_RENGI;
+    color: VURGU_USTU;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+}
+
+/* PIN'i olmayan ya da giriş hesabı olmayan kişide "PIN sıfırla" düğmesi görünmez. */
+.kart-dugme-gizli {
+    display: none;
+}
+
+.durum-kutusu {
+    width: 80px;
+    display: flex;
+    flex-direction: row;
+}
+
+/* Düğme kutusu sabit genişlikte ve sağa yaslı: PIN düğmesi gizlenince durum sütunu kaymasın. */
+.islemler {
+    width: 236px;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-left: 16px;
+}
+
+.kart-dugme {
+    white-space: nowrap;
+    padding: 4px 10px;
+    margin-left: 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    font-size: 12px;
+}
+
+.kart-dugme:hover {
+    border: 1px solid VURGU_RENGI;
+    color: VURGU_YAZI;
+}
+
+/* Pasif personelin avatarı ve adı soluk görünür; sınıf CustomizeItem'da öğenin kendisine verilir
+   (üst öğenin sınıfını değiştirmek iç öğelerin stilini yenilemiyor, VM'de görüldü). */
+.avatar-pasif {
+    color: @DisabledText;
+}
+
+.ad-pasif {
+    color: @DisabledText;
+}
