@@ -1,0 +1,43 @@
+/* İçerik alanının üst başlığı. */
+
+/* Alt çizgi kenarlık değil ayrı bir öğe: kenarlık yüzde yüz yüksekliğe eklenip taşıyordu. */
+.ust {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: @Window;
+}
+
+.ust-satir {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px 24px;
+}
+
+.yatay-cizgi {
+    height: 1px;
+    background-color: @Border;
+}
+
+.ust-sol {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ust-baslik {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.ust-aciklama {
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+.ust-tarih {
+    font-size: 13px;
+    margin-right: 16px;
+}

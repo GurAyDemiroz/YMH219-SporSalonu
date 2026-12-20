@@ -1,11 +1,119 @@
+using System.Globalization;
+using DevExpress.Utils.Html;
 using DevExpress.XtraEditors;
+using YMH219_SporSalonu.Arayuz;
+using YMH219_SporSalonu.Moduller;
 
 namespace YMH219_SporSalonu;
 
+/// <summary>
+/// Uygulamanın ana penceresi: solda HTML menü, üstte başlık, ortada seçili modül.
+/// </summary>
+/// <remarks>
+/// Her modül ilk açıldığında bir kez oluşturulur ve saklanır; menüde geri dönüldüğünde
+/// aynı nesne yeniden gösterilir ve yalnız verisi yenilenir.
+/// </remarks>
 public partial class AnaForm : XtraForm
 {
+    /// <summary>
+    /// Menü öğesinin id'si → o modülü oluşturan fonksiyon. Menüdeki sıra HTML şablonundadır.
+    /// </summary>
+    private readonly Dictionary<string, Func<ModulTemeli>> modulUreticileri;
+
+    private readonly Dictionary<string, ModulTemeli> acilanModuller =
+        new Dictionary<string, ModulTemeli>();
+
+    private string? seciliModulId;
+
     public AnaForm()
     {
         InitializeComponent();
+        modulUreticileri = new Dictionary<string, Func<ModulTemeli>>
+        {
+            ["pano"] = () => new HazirlaniyorModulu("Pano"),
+            ["uyeler"] = () => new HazirlaniyorModulu("Üyeler"),
+            ["paketler"] = () => new HazirlaniyorModulu("Paketler"),
+            ["uyelikler"] = () => new HazirlaniyorModulu("Üyelikler"),
+            ["odemeler"] = () => new HazirlaniyorModulu("Ödemeler"),
+            ["turnike"] = () => new HazirlaniyorModulu("Turnike"),
+        };
+        Sablon.Yukle(menu.HtmlTemplate, "AnaMenu");
+        Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
+        menu.ElementMouseClick += Menu_ElementMouseClick;
     }
+
+    /// <summary>
+    /// Pencere yüklenince ilk modülü açar.
+    /// </summary>
+    /// <remarks>
+    /// Kurucuda açılırsa menü şablonu henüz çizilmediği için seçili öğe vurgulanamıyor.
+    /// </remarks>
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        ModulAc("pano");
+    }
+
+    /// <summary>
+    /// Menüde bir öğeye tıklanınca o öğenin modülünü açar.
+    /// </summary>
+    private void Menu_ElementMouseClick(object? sender, DxHtmlElementMouseEventArgs e)
+    {
+        // Tıklama öğenin içindeki simgeye ya da yazıya gelebilir; id'si olan ilk üst öğe aranır.
+        DxHtmlElement? oge = e.Element;
+        while (oge != null && !modulUreticileri.ContainsKey(oge.Id ?? ""))
+            oge = oge.ParentElement;
+        if (oge != null)
+            ModulAc(oge.Id);
+    }
+
+    /// <summary>
+    /// Verilen id'deki modülü içerik alanına yerleştirir, menüde seçili gösterir ve başlığı günceller.
+    /// </summary>
+    /// <param name="id">Menü öğesinin id'si, örneğin uyeler.</param>
+    public void ModulAc(string id)
+    {
+        if (!acilanModuller.TryGetValue(id, out ModulTemeli? modul))
+        {
+            modul = modulUreticileri[id]();
+            modul.Dock = DockStyle.Fill;
+            acilanModuller[id] = modul;
+        }
+
+        icerikPaneli.SuspendLayout();
+        icerikPaneli.Controls.Clear();
+        icerikPaneli.Controls.Add(modul);
+        icerikPaneli.ResumeLayout();
+
+        MenuSeciminiGoster(id);
+        ustBaslik.DataContext = new UstBilgi(
+            modul.Baslik,
+            modul.Aciklama,
+            DateTime.Today.ToString("d MMMM yyyy, dddd", new CultureInfo("tr-TR"))
+        );
+        modul.Yenile();
+    }
+
+    /// <summary>
+    /// Önceki seçili öğeyi normale döndürür, yenisini vurgular.
+    /// </summary>
+    private void MenuSeciminiGoster(string id)
+    {
+        if (seciliModulId != null)
+        {
+            DxHtmlElement? eski = menu.FindElementById(seciliModulId);
+            if (eski != null)
+                eski.ClassName = "oge";
+        }
+        DxHtmlElement? yeni = menu.FindElementById(id);
+        if (yeni != null)
+            yeni.ClassName = "oge-secili";
+        seciliModulId = id;
+        menu.Invalidate();
+    }
+
+    /// <summary>
+    /// Üst başlık şablonundaki ${...} alanlarına bağlanan veri.
+    /// </summary>
+    private record UstBilgi(string Baslik, string Aciklama, string Tarih);
 }

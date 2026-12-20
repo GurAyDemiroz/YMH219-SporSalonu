@@ -28,7 +28,38 @@ partial class AnaForm
     /// </summary>
     private void InitializeComponent()
     {
+        icerikPaneli = new DevExpress.XtraEditors.PanelControl();
+        ustBaslik = new DevExpress.XtraEditors.HtmlContentControl();
+        menu = new DevExpress.XtraEditors.HtmlContentControl();
+        ((System.ComponentModel.ISupportInitialize)icerikPaneli).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)ustBaslik).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)menu).BeginInit();
         SuspendLayout();
+        // 
+        // icerikPaneli
+        // 
+        icerikPaneli.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        icerikPaneli.Dock = DockStyle.Fill;
+        icerikPaneli.Location = new Point(240, 76);
+        icerikPaneli.Name = "icerikPaneli";
+        icerikPaneli.Size = new Size(960, 684);
+        icerikPaneli.TabIndex = 2;
+        // 
+        // ustBaslik
+        // 
+        ustBaslik.Dock = DockStyle.Top;
+        ustBaslik.Location = new Point(240, 0);
+        ustBaslik.Name = "ustBaslik";
+        ustBaslik.Size = new Size(960, 76);
+        ustBaslik.TabIndex = 1;
+        // 
+        // menu
+        // 
+        menu.Dock = DockStyle.Left;
+        menu.Location = new Point(0, 0);
+        menu.Name = "menu";
+        menu.Size = new Size(240, 760);
+        menu.TabIndex = 0;
         // 
         // AnaForm
         // 
@@ -38,8 +69,19 @@ partial class AnaForm
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Spor Salonu Üyelik Takibi";
+        Controls.Add(icerikPaneli);
+        Controls.Add(ustBaslik);
+        Controls.Add(menu);
+        MinimumSize = new Size(1000, 640);
+        ((System.ComponentModel.ISupportInitialize)icerikPaneli).EndInit();
+        ((System.ComponentModel.ISupportInitialize)ustBaslik).EndInit();
+        ((System.ComponentModel.ISupportInitialize)menu).EndInit();
         ResumeLayout(false);
     }
 
     #endregion
+
+    private DevExpress.XtraEditors.PanelControl icerikPaneli;
+    private DevExpress.XtraEditors.HtmlContentControl ustBaslik;
+    private DevExpress.XtraEditors.HtmlContentControl menu;
 }

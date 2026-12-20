@@ -1,0 +1,35 @@
+/* Geçici ekran: ortada tek kart. */
+
+.alan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background-color: @Window;
+}
+
+.kart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 48px;
+    border-radius: 16px;
+    border: 1px solid @Border;
+    background-color: @Control;
+}
+
+.kart-simge {
+    font-size: 40px;
+    color: #2E5BFF;
+    margin-bottom: 12px;
+}
+
+.kart-baslik {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.kart-yazi {
+    font-size: 13px;
+    margin-top: 6px;
+}
