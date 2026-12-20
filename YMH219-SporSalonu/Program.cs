@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using YMH219_SporSalonu.Arayuz;
+using YMH219_SporSalonu.Moduller;
 using YMH219_SporSalonu.Veri;
 
 namespace YMH219_SporSalonu;
@@ -20,6 +21,9 @@ static class Program
         Vurgu.Uygula(tercihler.Renk);
         DevExpress.XtraEditors.Controls.Localizer.Active = new TurkceYerellestirici();
         VeritabaniniHazirla();
+        using (GirisFormu giris = new GirisFormu())
+            if (giris.ShowDialog() != DialogResult.OK)
+                return;
         Application.Run(new AnaForm());
     }
 

@@ -1,0 +1,217 @@
+/* Giriş ekranı. Sol taraf temaya uyar (@Control); sağdaki PIN paneli iki temada da koyu (#0b0c0e).
+   Tuş takımı satırlarla kurulur (motorda grid yok). Vurgu rengi yalnız seçili kartta, dolu noktada
+   ve Gir tuşunda; üstündeki yazı VURGU_USTU. */
+
+.giris {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    background-color: @Control;
+}
+
+.sol {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 40px;
+}
+
+.marka {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+    margin-right: 12px;
+}
+
+.marka-ad {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.marka-alt {
+    font-size: 12px;
+}
+
+.ust-bosluk {
+    height: 44px;
+}
+
+.baslik {
+    font-size: 34px;
+    font-weight: bold;
+    margin-bottom: 24px;
+}
+
+.kartlar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* Kişi kartı: üstte baş harf dairesi, altta ad ve rol. Seçili kart vurgu renginde, dairesi ters renkte. */
+.kart, .kart-secili {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 120px;
+    height: 136px;
+    padding: 16px 16px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    background-color: @Window;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+}
+
+.kart:hover {
+    border: 1px solid VURGU_RENGI;
+}
+
+.kart-secili {
+    background-color: VURGU_RENGI;
+    color: VURGU_USTU;
+    border: 1px solid VURGU_RENGI;
+}
+
+.av, .av-secili {
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: bold;
+    background-color: rgba(128, 128, 128, 0.22);
+}
+
+.av-secili {
+    background-color: VURGU_USTU;
+    color: VURGU_RENGI;
+}
+
+.kart-ad {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.kart-rol, .kart-rol-secili {
+    font-size: 13px;
+    color: @DisabledText;
+}
+
+.kart-rol-secili {
+    color: VURGU_USTU;
+}
+
+.tarih {
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+/* Sağ panel */
+.sag {
+    width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #0B0C0E;
+    color: #FFFFFF;
+}
+
+.pin-baslik {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.pin-yazi {
+    font-size: 13px;
+    color: #A9AEB9;
+    margin-top: 4px;
+    margin-bottom: 22px;
+}
+
+.noktalar {
+    display: flex;
+    flex-direction: row;
+}
+
+.nokta-bos, .nokta-dolu {
+    width: 16px;
+    height: 16px;
+    border-radius: 9px;
+    margin: 0px 7px;
+    border: 2px solid #6A6F7A;
+}
+
+.nokta-dolu {
+    background-color: VURGU_RENGI;
+    border: 2px solid VURGU_RENGI;
+}
+
+.mesaj, .mesaj-hata {
+    height: 20px;
+    margin-top: 16px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #A9AEB9;
+}
+
+.mesaj-hata {
+    color: #FF6B6B;
+    font-weight: bold;
+}
+
+.tuslar {
+    display: flex;
+    flex-direction: column;
+}
+
+.tus-satir {
+    display: flex;
+    flex-direction: row;
+}
+
+.tus, .tus-gir {
+    width: 78px;
+    height: 56px;
+    margin: 5px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    background-color: #1D1F24;
+}
+
+.tus:hover {
+    background-color: #2A2D34;
+}
+
+.tus-simge {
+    font-family: 'Segoe MDL2 Assets';
+    font-size: 20px;
+}
+
+.tus-gir {
+    font-size: 17px;
+    background-color: VURGU_RENGI;
+    color: VURGU_USTU;
+}
+
+.tus-gir:hover {
+    background-color: VURGU_KOYU;
+}
+
+.ipucu {
+    font-size: 11px;
+    color: #6A6F7A;
+    margin-top: 18px;
+}

@@ -28,9 +28,7 @@ public partial class AnaForm : XtraForm
     public AnaForm()
     {
         InitializeComponent();
-        using (Stream? simge = typeof(AnaForm).Assembly.GetManifestResourceStream("logo.ico"))
-            if (simge != null)
-                IconOptions.Icon = new Icon(simge);
+        Logo.SimgeyiKoy(this);
         modulUreticileri = new Dictionary<string, Func<ModulTemeli>>
         {
             ["pano"] = () => new HazirlaniyorModulu("Pano"),

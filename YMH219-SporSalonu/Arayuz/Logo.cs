@@ -35,4 +35,14 @@ public static class Logo
         Resimler.Clear();
         Resimler.Add("logo", resim);
     }
+
+    /// <summary>
+    /// Pencerenin başlık ve görev çubuğu simgesini gömülü logo.ico yapar.
+    /// </summary>
+    public static void SimgeyiKoy(DevExpress.XtraEditors.XtraForm pencere)
+    {
+        using Stream? simge = typeof(Logo).Assembly.GetManifestResourceStream("logo.ico");
+        if (simge != null)
+            pencere.IconOptions.Icon = new Icon(simge);
+    }
 }
