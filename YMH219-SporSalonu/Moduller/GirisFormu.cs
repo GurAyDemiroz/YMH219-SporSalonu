@@ -206,6 +206,23 @@ public class GirisFormu : XtraForm
     }
 
     /// <summary>
+    /// Sol ve sağ ok tuşlarıyla kart değiştirir.
+    /// </summary>
+    /// <remarks>
+    /// Ok tuşları WinForms'ta odak gezinmesine gider ve KeyPreview açık olsa da KeyDown'a hiç ulaşmaz
+    /// (VM'de görüldü); bu yüzden tuş işlenmeden önce burada yakalanır.
+    /// </remarks>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Left || keyData == Keys.Right)
+        {
+            KartKaydir(keyData == Keys.Right ? 1 : -1);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    /// <summary>
     /// Şablonu o anki kartlar, noktalar ve yazılarla yeniden kurar.
     /// </summary>
     private void Ciz()
@@ -311,8 +328,6 @@ public class GirisFormu : XtraForm
             Sil();
         else if (e.KeyCode == Keys.Enter)
             Gir();
-        else if (e.KeyCode == Keys.Left || e.KeyCode == Keys.Right)
-            KartKaydir(e.KeyCode == Keys.Right ? 1 : -1);
         else if (e.KeyCode == Keys.Escape)
             Close();
         else

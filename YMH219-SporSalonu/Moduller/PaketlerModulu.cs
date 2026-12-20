@@ -43,6 +43,15 @@ public class PaketlerModulu : ModulTemeli
         grid.MainView = liste;
         liste.GridControl = grid;
         Sablon.Yukle(liste.HtmlTemplate, "PaketListesi");
+        if (!Yetki.PaketDuzenleyebilir)
+        {
+            // Resepsiyon paketleri yalnız görür: yeni kayıt düğmesi ve karttaki düğmeler çıkar, çift tık bir şey açmaz.
+            liste.HtmlTemplate.Template = Yetki.OgeyiCikar(
+                liste.HtmlTemplate.Template,
+                "<div class=\"islemler\">"
+            );
+            yeniPaketDugmesi.Visible = false;
+        }
         liste.CustomizeItem += Liste_CustomizeItem;
         liste.ElementMouseClick += Liste_ElementMouseClick;
         liste.DoubleClick += Liste_DoubleClick;
@@ -151,6 +160,8 @@ public class PaketlerModulu : ModulTemeli
     /// </summary>
     private void Liste_DoubleClick(object? sender, EventArgs e)
     {
+        if (!Yetki.PaketDuzenleyebilir)
+            return;
         if (liste.GetFocusedRow() is PaketKarti kart)
             PaketFormunuAc(kart.Id);
     }

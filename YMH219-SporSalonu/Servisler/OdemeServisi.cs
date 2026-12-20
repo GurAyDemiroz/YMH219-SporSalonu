@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Varliklar;
 using YMH219_SporSalonu.Veri;
 
@@ -168,6 +169,7 @@ public class OdemeServisi
     /// </remarks>
     public Dictionary<string, string> OdemeAl(Odeme odeme)
     {
+        Yetki.Denetle(Yetki.UyeIsleri, "Ödeme almak");
         odeme.Aciklama = string.IsNullOrWhiteSpace(odeme.Aciklama) ? null : odeme.Aciklama.Trim();
         decimal? kalan =
             odeme.UyelikId > 0 && Borclar(odeme.UyelikId).TryGetValue(odeme.UyelikId, out decimal b)

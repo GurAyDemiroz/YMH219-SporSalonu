@@ -41,6 +41,9 @@ public partial class AnaForm : XtraForm
         };
         menu.HtmlImages = Logo.Resimler;
         Sablon.Yukle(menu.HtmlTemplate, "AnaMenu");
+        // Kullanıcının rolüne göre açamayacağı satırlar menüde hiç görünmez.
+        menu.HtmlTemplate.Template = Yetki.MenuyuSuz(menu.HtmlTemplate.Template);
+        menu.DataContext = Oturum.Kullanici; // Menünün altındaki ad ve rol.
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
         menu.ElementMouseClick += Menu_ElementMouseClick;
         Sablon.StillerYenilendi += () =>
@@ -79,8 +82,11 @@ public partial class AnaForm : XtraForm
     /// Verilen id'deki modülü içerik alanına yerleştirir, menüde seçili gösterir ve başlığı günceller.
     /// </summary>
     /// <param name="id">Menü öğesinin id'si, örneğin uyeler.</param>
+    /// <remarks>Yetkisiz modül açılmaz; menüde zaten görünmez, bu denetim başka yoldan çağrılırsa diye.</remarks>
     public void ModulAc(string id)
     {
+        if (!Yetki.ModulAcabilir(id))
+            return;
         if (!acilanModuller.TryGetValue(id, out ModulTemeli? modul))
         {
             modul = modulUreticileri[id]();

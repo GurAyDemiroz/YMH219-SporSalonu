@@ -49,6 +49,15 @@ public class UyelerModulu : ModulTemeli
         grid.MainView = liste;
         liste.GridControl = grid;
         Sablon.Yukle(liste.HtmlTemplate, "UyeListesi");
+        if (!Yetki.UyeIsleri)
+        {
+            // Antrenör kendi üyelerini yalnız görür: yeni kayıt düğmesi ve karttaki düğmeler çıkar, çift tık bir şey açmaz.
+            liste.HtmlTemplate.Template = Yetki.OgeyiCikar(
+                liste.HtmlTemplate.Template,
+                "<div class=\"islemler\">"
+            );
+            yeniUyeDugmesi.Visible = false;
+        }
         liste.CustomizeItem += Liste_CustomizeItem;
         liste.ElementMouseClick += Liste_ElementMouseClick;
         liste.DoubleClick += Liste_DoubleClick;
@@ -66,7 +75,8 @@ public class UyelerModulu : ModulTemeli
 
     public override string Baslik => "Üyeler";
 
-    public override string Aciklama => "Üyeleri ara, ekle, düzenle ya da pasife al";
+    public override string Aciklama =>
+        Yetki.UyeIsleri ? "Üyeleri ara, ekle, düzenle ya da pasife al" : "Size bağlı üyeler";
 
     /// <summary>
     /// Kartları veritabanından yeniden okur ve geçerli arama ile süzer.
@@ -190,6 +200,8 @@ public class UyelerModulu : ModulTemeli
     /// </summary>
     private void Liste_DoubleClick(object? sender, EventArgs e)
     {
+        if (!Yetki.UyeIsleri)
+            return;
         if (liste.GetFocusedRow() is UyeKarti kart)
             UyeFormunuAc(kart.Id);
     }

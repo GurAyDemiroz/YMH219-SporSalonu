@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Varliklar;
 using YMH219_SporSalonu.Veri;
 
@@ -42,6 +43,10 @@ public class UyeServisi
         IQueryable<Uye> sorgu = db.Uyeler.AsNoTracking();
         if (uyeId != null)
             sorgu = sorgu.Where(u => u.Id == uyeId);
+        // Antrenör yalnız kendine bağlı üyeleri görür (Yetki.AntrenorSuzgeci).
+        int? antrenorId = Yetki.AntrenorSuzgeci;
+        if (antrenorId != null)
+            sorgu = sorgu.Where(u => u.AntrenorId == antrenorId);
 
         // Her üyenin iptal edilmemiş üyelikleri, yalnız kartta gereken alanlarla tek sorguda okunur.
         var uyeler = sorgu
@@ -198,6 +203,7 @@ public class UyeServisi
     /// <returns>Hatalı alan → mesaj. Boşsa kayıt yapılmıştır ve <paramref name="uye"/>.Id doludur.</returns>
     public Dictionary<string, string> Kaydet(Uye uye)
     {
+        Yetki.Denetle(Yetki.UyeIsleri, "Üye kaydetmek");
         uye.Ad = uye.Ad.Trim();
         uye.Soyad = uye.Soyad.Trim();
         uye.Telefon = UyeDogrulayici.TelefonuDuzenle(uye.Telefon) ?? uye.Telefon;
@@ -246,6 +252,7 @@ public class UyeServisi
     /// </remarks>
     public void AktifligiDegistir(int uyeId, bool aktif)
     {
+        Yetki.Denetle(Yetki.UyeIsleri, "Üyeyi pasife almak");
         using SporSalonuContext db = new SporSalonuContext();
         Uye? uye = db.Uyeler.Find(uyeId);
         if (uye == null)

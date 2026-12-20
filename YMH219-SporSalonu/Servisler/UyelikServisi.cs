@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Varliklar;
 using YMH219_SporSalonu.Veri;
 
@@ -75,6 +76,7 @@ public class UyelikServisi
     /// </remarks>
     public Dictionary<string, string> Sat(Uyelik uyelik)
     {
+        Yetki.Denetle(Yetki.UyeIsleri, "Üyelik satmak");
         DateTime bugun = DateTime.Today;
         uyelik.Baslangic = uyelik.Baslangic.Date;
         Dictionary<string, string> hatalar = UyelikDogrulayici.Dogrula(uyelik, bugun);

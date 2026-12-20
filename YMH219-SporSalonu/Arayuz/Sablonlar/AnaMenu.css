@@ -91,3 +91,21 @@
 .oge-yazi {
     font-size: 14px;
 }
+
+/* Menünün altında oturumdaki kişi: ince çizgiyle Ayarlar'dan ayrılır. */
+.oturum {
+    padding: 10px 14px 12px 14px;
+    margin-bottom: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.oturum-ad {
+    font-size: 13px;
+    font-weight: bold;
+    color: white;
+}
+
+.oturum-rol {
+    font-size: 12px;
+    color: #9AA0AB;
+}

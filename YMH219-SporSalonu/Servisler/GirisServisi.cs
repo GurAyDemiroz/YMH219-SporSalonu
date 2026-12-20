@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Varliklar;
 using YMH219_SporSalonu.Veri;
 
@@ -27,6 +28,7 @@ public class GirisServisi
     /// </remarks>
     public TurnikeSonucu GirisYap(string uyeNo)
     {
+        Yetki.Denetle(Yetki.UyeIsleri, "Turnikeden giriş almak");
         string aranan = uyeNo.Trim().ToUpper(turkce);
         using SporSalonuContext db = new SporSalonuContext();
         Uye? uye = db.Uyeler.FirstOrDefault(u => u.UyeNo == aranan);

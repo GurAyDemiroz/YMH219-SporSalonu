@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Varliklar;
 using YMH219_SporSalonu.Veri;
 
@@ -110,6 +111,7 @@ public class PaketServisi
     /// <returns>Hatalı alan → mesaj. Boşsa kayıt yapılmıştır ve <paramref name="paket"/>.Id doludur.</returns>
     public Dictionary<string, string> Kaydet(Paket paket)
     {
+        Yetki.Denetle(Yetki.PaketDuzenleyebilir, "Paket değiştirmek");
         paket.Ad = paket.Ad.Trim();
         Dictionary<string, string> hatalar = PaketDogrulayici.Dogrula(paket);
         if (hatalar.Count > 0)
@@ -147,6 +149,7 @@ public class PaketServisi
     /// </remarks>
     public void AktifligiDegistir(int paketId, bool aktif)
     {
+        Yetki.Denetle(Yetki.PaketDuzenleyebilir, "Paketi satıştan kaldırmak");
         using SporSalonuContext db = new SporSalonuContext();
         Paket? paket = db.Paketler.Find(paketId);
         if (paket == null)
