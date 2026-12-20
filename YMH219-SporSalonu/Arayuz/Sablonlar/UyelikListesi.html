@@ -1,5 +1,5 @@
 <!-- Üyelik listesinde tek bir kart. ${...} alanları UyelikKarti sınıfından gelir.
-     Rozetin sınıfı UyeliklerModulu'nda CustomizeItem olayında üyelik durumuna göre değiştirilir. -->
+     Rozetin sınıfı ve Yenile düğmesinin görünürlüğü UyeliklerModulu'nda CustomizeItem olayında üyelik durumuna göre değiştirilir. -->
 <div class="kok kart">
     <!-- Segoe MDL2 Assets E8A1: kart / üyelik -->
     <div class="simge-yazisi uyelik-simge"></div>
@@ -13,5 +13,9 @@
     </div>
     <div class="rozet-kutusu">
         <div id="rozet" class="rozet-gri">${Durum}</div>
+    </div>
+    <!-- Yalnız zincirin son halkasında görünür (CustomizeItem); yenilenmiş ya da iptal edilmiş üyelikte gizlenir. -->
+    <div class="islemler">
+        <div id="yenile" class="kart-dugme">Yenile</div>
     </div>
 </div>

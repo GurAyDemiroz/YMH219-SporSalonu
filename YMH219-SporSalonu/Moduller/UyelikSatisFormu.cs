@@ -29,7 +29,11 @@ public partial class UyelikSatisFormu : XtraForm
     /// </summary>
     private List<Paket> paketler = new List<Paket>();
 
-    public UyelikSatisFormu()
+    /// <param name="yenilenecek">
+    /// Yenilenecek üyelik: üye sabitlenir, aynı paket seçilir, başlangıç bitişinin ertesi günü olur.
+    /// Yeni satış için <see langword="null"/>.
+    /// </param>
+    public UyelikSatisFormu(Uyelik? yenilenecek = null)
     {
         InitializeComponent();
 
@@ -42,7 +46,28 @@ public partial class UyelikSatisFormu : XtraForm
 
         SecenekleriDoldur();
         baslangicSecici.DateTime = DateTime.Today;
+        if (yenilenecek != null)
+            YenilemeIcinDoldur(yenilenecek);
         OzetiGuncelle();
+    }
+
+    /// <summary>
+    /// Yenilemede üyeyi sabitler, paketi önceki üyelikteki paketle aynı seçer (hâlâ satıştaysa)
+    /// ve başlangıcı önceki bitişin ertesi gününe (geçmişte kaldıysa bugüne) getirir.
+    /// </summary>
+    private void YenilemeIcinDoldur(Uyelik onceki)
+    {
+        Text = "Üyeliği yenile · " + onceki.Uye.AdSoyad;
+        uyeSecici.SelectedItem = uyeSecici
+            .Properties.Items.OfType<Secenek<int>>()
+            .FirstOrDefault(s => s.Deger == onceki.UyeId);
+        uyeSecici.Enabled = false;
+        paketSecici.SelectedItem = paketSecici
+            .Properties.Items.OfType<Secenek<int>>()
+            .FirstOrDefault(s => s.Deger == onceki.PaketId);
+
+        DateTime ertesiGun = onceki.Bitis.Date.AddDays(1);
+        baslangicSecici.DateTime = ertesiGun > DateTime.Today ? ertesiGun : DateTime.Today;
     }
 
     /// <summary>

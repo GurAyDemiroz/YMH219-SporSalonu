@@ -50,4 +50,9 @@ public class UyelikKarti
     /// Üyelik sürüyor mu (bekliyor, aktif ya da dondurulmuş); süzgeç bunu kullanır.
     /// </summary>
     public bool Suruyor { get; set; }
+
+    /// <summary>
+    /// Kartta Yenile düğmesi görünsün mü: iptal edilmemiş ve henüz yenilenmemiş (zincirin son halkası).
+    /// </summary>
+    public bool Yenilenebilir { get; set; }
 }

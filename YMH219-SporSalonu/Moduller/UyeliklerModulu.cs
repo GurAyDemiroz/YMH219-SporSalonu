@@ -4,6 +4,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Items;
 using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Servisler;
+using YMH219_SporSalonu.Varliklar;
 
 namespace YMH219_SporSalonu.Moduller;
 
@@ -43,6 +44,7 @@ public class UyeliklerModulu : ModulTemeli
         liste.GridControl = grid;
         Sablon.Yukle(liste.HtmlTemplate, "UyelikListesi");
         liste.CustomizeItem += Liste_CustomizeItem;
+        liste.ElementMouseClick += Liste_ElementMouseClick;
 
         Controls.Add(grid);
         Controls.Add(ustSerit);
@@ -86,7 +88,7 @@ public class UyeliklerModulu : ModulTemeli
         yeniUyelikDugmesi.Appearance.ForeColor = Color.White;
         yeniUyelikDugmesi.Appearance.Options.UseBackColor = true;
         yeniUyelikDugmesi.Appearance.Options.UseForeColor = true;
-        yeniUyelikDugmesi.Click += (s, e) => SatisFormunuAc();
+        yeniUyelikDugmesi.Click += (s, e) => SatisFormunuAc(null);
 
         ustSerit.Controls.Add(yeniUyelikDugmesi);
         ustSerit.Controls.Add(bitenlerKutusu);
@@ -105,21 +107,35 @@ public class UyeliklerModulu : ModulTemeli
     }
 
     /// <summary>
+    /// Karttaki Yenile düğmesine tıklanınca o üyeliğin yenileme penceresini açar.
+    /// </summary>
+    private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
+    {
+        if (e.ElementId != "yenile" || liste.GetRow(e.RowHandle) is not UyelikKarti kart)
+            return;
+        if (kart.Yenilenebilir)
+            SatisFormunuAc(kart.Id);
+    }
+
+    /// <summary>
     /// Satış penceresini açar; satış kaydedilirse listeyi yeniden okur.
     /// </summary>
     /// <remarks>
-    /// Yeni kart bitiş tarihine göre listenin ortasına bir yere oturur; tek satır eklemek yerine liste baştan bağlanır
-    /// (satış elle yapılan seyrek bir iş, yarım saniyelik yenileme kabul edilebilir).
+    /// Yeni kart bitiş tarihine göre listenin ortasına bir yere oturur, yenilemede eski kartın Yenile düğmesi de
+    /// kaybolmalı; tek satır eklemek yerine liste baştan bağlanır (satış elle yapılan seyrek bir iş, yarım saniyelik
+    /// yenileme kabul edilebilir).
     /// </remarks>
-    private void SatisFormunuAc()
+    /// <param name="yenilenecekId">Yenilenecek üyelik; yeni satış için <see langword="null"/>.</param>
+    private void SatisFormunuAc(int? yenilenecekId)
     {
-        using UyelikSatisFormu form = new UyelikSatisFormu();
+        Uyelik? yenilenecek = yenilenecekId == null ? null : servis.Getir(yenilenecekId.Value);
+        using UyelikSatisFormu form = new UyelikSatisFormu(yenilenecek);
         if (form.ShowDialog(FindForm()) == DialogResult.OK)
             Yenile();
     }
 
     /// <summary>
-    /// Her kart çizilirken rozetin rengini üyelik durumuna göre ayarlar.
+    /// Her kart çizilirken rozetin rengini üyelik durumuna göre ayarlar, yenilenemeyen kartta Yenile düğmesini gizler.
     /// </summary>
     /// <remarks>
     /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
@@ -131,5 +147,8 @@ public class UyeliklerModulu : ModulTemeli
         var rozet = e.Element.FindElementById("rozet");
         if (rozet != null)
             rozet.ClassName = kart.DurumSinifi;
+        var yenile = e.Element.FindElementById("yenile");
+        if (yenile != null)
+            yenile.Hidden = !kart.Yenilenebilir;
     }
 }

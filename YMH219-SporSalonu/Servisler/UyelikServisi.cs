@@ -16,6 +16,11 @@ public class UyelikServisi
     private static readonly CultureInfo turkce = new CultureInfo("tr-TR");
 
     /// <summary>
+    /// Önceki üyelik bitişinden en çok bu kadar gün sonra başlayan satış yenileme sayılır; daha geç gelen üye yeniden kayıttır.
+    /// </summary>
+    public const int YenilemeAraligiGun = 30;
+
+    /// <summary>
     /// Bütün üyeliklerin kartlarını döndürür: önce sürenler, her grupta bitişi en yakın olan önce.
     /// </summary>
     public List<UyelikKarti> KartlariGetir()
@@ -46,6 +51,18 @@ public class UyelikServisi
     }
 
     /// <summary>
+    /// Tek bir üyeliği okur; yenileme penceresini doldurmak için.
+    /// </summary>
+    public Uyelik? Getir(int uyelikId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        return db
+            .Uyelikler.AsNoTracking()
+            .Include(u => u.Uye)
+            .FirstOrDefault(u => u.Id == uyelikId);
+    }
+
+    /// <summary>
     /// Yeni üyeliği satar: fiyat ve haklar paketten kopyalanır, bitiş süreden hesaplanır.
     /// </summary>
     /// <param name="uyelik">Formdan gelen üye, paket ve başlangıç; öbür alanlar burada doldurulur.</param>
@@ -53,6 +70,8 @@ public class UyelikServisi
     /// <remarks>
     /// Fiyat satış anındaki paket fiyatıdır; paketin fiyatı sonradan değişse de bu üyelik etkilenmez.
     /// Başlangıç gelecekteyse üyelik "Bekliyor" durumunda başlar.
+    /// Üyenin son üyeliği en çok <see cref="YenilemeAraligiGun"/> gün önce bittiyse (ya da hâlâ sürüyorsa)
+    /// yeni üyelik onun yenilemesidir: OncekiUyelikId ona bağlanır. Yenilemeyecek tahmini bu zincirden öğrenir.
     /// </remarks>
     public Dictionary<string, string> Sat(Uyelik uyelik)
     {
@@ -102,10 +121,28 @@ public class UyelikServisi
         uyelik.KalanPtSeans = paket.PtSeansSayisi;
         uyelik.Durum = uyelik.Baslangic > bugun ? UyelikDurumu.Bekliyor : UyelikDurumu.Aktif;
         uyelik.SatisTarihi = DateTime.Now;
+        uyelik.OncekiUyelikId = OncekiUyelikiBul(db, uyelik.UyeId, uyelik.Baslangic);
 
         db.Uyelikler.Add(uyelik);
         db.SaveChanges();
         return hatalar;
+    }
+
+    /// <summary>
+    /// Yeni üyeliğin yenilediği üyeliği bulur: üyenin iptal edilmemiş en son üyeliği, yakın zamanda bittiyse.
+    /// </summary>
+    /// <returns>Önceki üyeliğin Id'si; ilk üyelikte ya da uzun aradan sonra dönüşte <see langword="null"/>.</returns>
+    private static int? OncekiUyelikiBul(SporSalonuContext db, int uyeId, DateTime baslangic)
+    {
+        var son = db
+            .Uyelikler.AsNoTracking()
+            .Where(u => u.UyeId == uyeId && u.Durum != UyelikDurumu.IptalEdildi)
+            .OrderByDescending(u => u.Bitis)
+            .Select(u => new { u.Id, u.Bitis })
+            .FirstOrDefault();
+        if (son == null || son.Bitis < baslangic.AddDays(-YenilemeAraligiGun))
+            return null;
+        return son.Id;
     }
 
     /// <summary>
@@ -134,6 +171,10 @@ public class UyelikServisi
                 u.KalanPtSeans,
                 u.Durum,
                 u.Fiyat,
+                // İptal edilmemiş bir devamı varsa bu üyelik yenilenmiştir; ilişkili alt sorgu tek SQL'de çalışır.
+                Yenilendi = db.Uyelikler.Any(x =>
+                    x.OncekiUyelikId == u.Id && x.Durum != UyelikDurumu.IptalEdildi
+                ),
             })
             .ToList();
 
@@ -162,6 +203,7 @@ public class UyelikServisi
                 Durum = DurumAdi(s.Durum),
                 DurumSinifi = DurumSinifi(s.Durum),
                 Suruyor = SuruyorMu(s.Durum),
+                Yenilenebilir = !s.Yenilendi && s.Durum != UyelikDurumu.IptalEdildi,
             })
             .ToList();
     }
