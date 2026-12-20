@@ -192,7 +192,7 @@ public class PaketlerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Her kart çizilirken rozetin rengini ve adın soluk olup olmayacağını ayarlar.
+    /// Her kart çizilirken durum noktasının rengini ve adın soluk olup olmayacağını ayarlar.
     /// </summary>
     /// <remarks>
     /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
@@ -203,7 +203,7 @@ public class PaketlerModulu : ModulTemeli
             return;
         var rozet = e.Element.FindElementById("rozet");
         if (rozet != null)
-            rozet.ClassName = kart.DurumSinifi;
+            rozet.ClassName = kart.DurumSinifi.Replace("rozet-", "nokta-");
         var ad = e.Element.FindElementById("ad");
         if (ad != null)
             ad.ClassName = kart.Aktif ? "ad" : "ad-pasif";

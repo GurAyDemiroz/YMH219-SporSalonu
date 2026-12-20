@@ -132,7 +132,7 @@ public class UyeliklerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Her kart çizilirken rozetin rengini üyelik durumuna göre ayarlar, yenilenemeyen kartta Yenile düğmesini gizler.
+    /// Her kart çizilirken durum noktasının rengini üyelik durumuna göre ayarlar, yenilenemeyen kartta Yenile düğmesini gizler.
     /// </summary>
     /// <remarks>
     /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
@@ -143,7 +143,7 @@ public class UyeliklerModulu : ModulTemeli
             return;
         var rozet = e.Element.FindElementById("rozet");
         if (rozet != null)
-            rozet.ClassName = kart.DurumSinifi;
+            rozet.ClassName = kart.DurumSinifi.Replace("rozet-", "nokta-");
         var yenile = e.Element.FindElementById("yenile");
         if (yenile != null)
             yenile.Hidden = !kart.Yenilenebilir;

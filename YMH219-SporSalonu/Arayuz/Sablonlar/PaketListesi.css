@@ -19,8 +19,8 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background-color: VURGU_RENGI;
-    color: VURGU_USTU;
+    background-color: @Control;
+    color: @ControlText;
     font-size: 18px;
     display: flex;
     align-items: center;

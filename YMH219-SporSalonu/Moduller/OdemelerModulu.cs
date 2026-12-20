@@ -183,7 +183,7 @@ public class OdemelerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Her kart çizilirken simgenin, tutarın ve rozetin rengini ödeme ya da iadeye göre ayarlar.
+    /// Her kart çizilirken simgenin, tutarın ve durum noktasının rengini ödeme ya da iadeye göre ayarlar.
     /// </summary>
     /// <remarks>
     /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
@@ -200,6 +200,6 @@ public class OdemelerModulu : ModulTemeli
             tutar.ClassName = kart.Iade ? "tutar-iade" : "tutar";
         var rozet = e.Element.FindElementById("rozet");
         if (rozet != null)
-            rozet.ClassName = kart.Iade ? "rozet-kirmizi" : "rozet-yesil";
+            rozet.ClassName = kart.Iade ? "nokta-kirmizi" : "nokta-yesil";
     }
 }

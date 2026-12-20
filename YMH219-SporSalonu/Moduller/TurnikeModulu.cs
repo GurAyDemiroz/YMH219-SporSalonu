@@ -147,7 +147,7 @@ public class TurnikeModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Her satır çizilirken rozeti kabulde yeşil, retde kırmızı yapar.
+    /// Her satır çizilirken durum noktasını kabulde yeşil, retde kırmızı yapar.
     /// </summary>
     private void Liste_CustomizeItem(object? sender, CustomizeItemArgs e)
     {
@@ -155,7 +155,7 @@ public class TurnikeModulu : ModulTemeli
             return;
         var rozet = e.Element.FindElementById("rozet");
         if (rozet != null)
-            rozet.ClassName = kart.Kabul ? "rozet-yesil" : "rozet-kirmizi";
+            rozet.ClassName = kart.Kabul ? "nokta-yesil" : "nokta-kirmizi";
     }
 
     /// <summary>

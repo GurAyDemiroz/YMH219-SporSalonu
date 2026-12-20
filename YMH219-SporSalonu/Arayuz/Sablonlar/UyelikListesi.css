@@ -19,8 +19,8 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background-color: #12B886;
-    color: white;
+    background-color: @Control;
+    color: @ControlText;
     font-size: 18px;
     display: flex;
     align-items: center;

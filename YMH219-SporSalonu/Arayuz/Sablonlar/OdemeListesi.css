@@ -18,13 +18,13 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    color: VURGU_USTU;
+    color: @ControlText;
     font-size: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-right: 14px;
-    background-color: VURGU_RENGI;
+    background-color: @Control;
 }
 
 .iade-simge {
