@@ -32,6 +32,22 @@ public class PaketServisi
     }
 
     /// <summary>
+    /// Satış formundaki paket listesi: yalnız satıştaki paketler, süreye sonra fiyata göre.
+    /// </summary>
+    public List<Paket> SatistakiPaketler()
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        // SQLite decimal sütununa göre sıralayamadığı için sıralama bellekte yapılır.
+        return db
+            .Paketler.AsNoTracking()
+            .Where(p => p.Aktif)
+            .AsEnumerable()
+            .OrderBy(p => p.SureGun)
+            .ThenBy(p => p.Fiyat)
+            .ToList();
+    }
+
+    /// <summary>
     /// Kartları üretir. <paramref name="paketId"/> verilirse yalnız o paketinkini.
     /// </summary>
     private static List<PaketKarti> KartlariOlustur(int? paketId)

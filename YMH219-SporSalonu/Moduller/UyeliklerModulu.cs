@@ -22,6 +22,7 @@ public class UyeliklerModulu : ModulTemeli
     private readonly PanelControl ustSerit = new PanelControl();
     private readonly CheckEdit bitenlerKutusu = new CheckEdit();
     private readonly LabelControl sayac = new LabelControl();
+    private readonly SimpleButton yeniUyelikDugmesi = new SimpleButton();
 
     /// <summary>
     /// Veritabanından okunan bütün kartlar.
@@ -61,7 +62,7 @@ public class UyeliklerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Listenin üstündeki "bitenleri de göster" kutusunu ve sayacı yerleştirir.
+    /// Listenin üstündeki "bitenleri de göster" kutusunu, sayacı ve yeni üyelik düğmesini yerleştirir.
     /// </summary>
     private void UstSeridiKur()
     {
@@ -77,6 +78,17 @@ public class UyeliklerModulu : ModulTemeli
         sayac.Location = new Point(292, 22);
         sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
 
+        yeniUyelikDugmesi.Text = "+  Yeni üyelik";
+        yeniUyelikDugmesi.Size = new Size(120, 32);
+        yeniUyelikDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        yeniUyelikDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        yeniUyelikDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
+        yeniUyelikDugmesi.Appearance.ForeColor = Color.White;
+        yeniUyelikDugmesi.Appearance.Options.UseBackColor = true;
+        yeniUyelikDugmesi.Appearance.Options.UseForeColor = true;
+        yeniUyelikDugmesi.Click += (s, e) => SatisFormunuAc();
+
+        ustSerit.Controls.Add(yeniUyelikDugmesi);
         ustSerit.Controls.Add(bitenlerKutusu);
         ustSerit.Controls.Add(sayac);
     }
@@ -90,6 +102,20 @@ public class UyeliklerModulu : ModulTemeli
         grid.DataSource = gorunen;
         int suren = kartlar.Count(k => k.Suruyor);
         sayac.Text = $"{suren} süren üyelik · {kartlar.Count - suren} biten ya da iptal";
+    }
+
+    /// <summary>
+    /// Satış penceresini açar; satış kaydedilirse listeyi yeniden okur.
+    /// </summary>
+    /// <remarks>
+    /// Yeni kart bitiş tarihine göre listenin ortasına bir yere oturur; tek satır eklemek yerine liste baştan bağlanır
+    /// (satış elle yapılan seyrek bir iş, yarım saniyelik yenileme kabul edilebilir).
+    /// </remarks>
+    private void SatisFormunuAc()
+    {
+        using UyelikSatisFormu form = new UyelikSatisFormu();
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            Yenile();
     }
 
     /// <summary>

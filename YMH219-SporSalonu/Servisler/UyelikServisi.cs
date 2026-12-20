@@ -32,6 +32,83 @@ public class UyelikServisi
     }
 
     /// <summary>
+    /// Satış formundaki üye listesi: yalnız aktif üyeler, ada göre sıralı.
+    /// </summary>
+    public List<Uye> SatilabilirUyeler()
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        return db
+            .Uyeler.AsNoTracking()
+            .Where(u => u.Aktif)
+            .OrderBy(u => u.Ad)
+            .ThenBy(u => u.Soyad)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Yeni üyeliği satar: fiyat ve haklar paketten kopyalanır, bitiş süreden hesaplanır.
+    /// </summary>
+    /// <param name="uyelik">Formdan gelen üye, paket ve başlangıç; öbür alanlar burada doldurulur.</param>
+    /// <returns>Hatalı alanın adı → hata mesajı. Boşsa üyelik kaydedilmiştir.</returns>
+    /// <remarks>
+    /// Fiyat satış anındaki paket fiyatıdır; paketin fiyatı sonradan değişse de bu üyelik etkilenmez.
+    /// Başlangıç gelecekteyse üyelik "Bekliyor" durumunda başlar.
+    /// </remarks>
+    public Dictionary<string, string> Sat(Uyelik uyelik)
+    {
+        DateTime bugun = DateTime.Today;
+        uyelik.Baslangic = uyelik.Baslangic.Date;
+        Dictionary<string, string> hatalar = UyelikDogrulayici.Dogrula(uyelik, bugun);
+        if (hatalar.Count > 0)
+            return hatalar;
+
+        using SporSalonuContext db = new SporSalonuContext();
+        Uye? uye = db.Uyeler.AsNoTracking().FirstOrDefault(u => u.Id == uyelik.UyeId);
+        if (uye == null || !uye.Aktif)
+            hatalar[nameof(Uyelik.UyeId)] = "Bu üye pasif; önce üye listesinden aktif yapın.";
+
+        Paket? paket = db.Paketler.AsNoTracking().FirstOrDefault(p => p.Id == uyelik.PaketId);
+        if (paket == null || !paket.Aktif)
+            hatalar[nameof(Uyelik.PaketId)] = "Bu paket satışta değil.";
+        if (hatalar.Count > 0 || paket == null)
+            return hatalar;
+
+        // Aynı üyenin süren bir üyeliği yeni başlangıçtan sonra bitiyorsa iki üyelik üst üste biner.
+        DateTime? cakisanBitis = db
+            .Uyelikler.AsNoTracking()
+            .Where(u =>
+                u.UyeId == uyelik.UyeId
+                && u.Bitis >= uyelik.Baslangic
+                && (
+                    u.Durum == UyelikDurumu.Bekliyor
+                    || u.Durum == UyelikDurumu.Aktif
+                    || u.Durum == UyelikDurumu.Donduruldu
+                )
+            )
+            .OrderByDescending(u => u.Bitis)
+            .Select(u => (DateTime?)u.Bitis)
+            .FirstOrDefault();
+        if (cakisanBitis != null)
+        {
+            hatalar[nameof(Uyelik.Baslangic)] =
+                $"Üyenin {cakisanBitis.Value.ToString("dd.MM.yyyy", turkce)} tarihine kadar süren üyeliği var; "
+                + "başlangıç bu tarihten sonra olmalı.";
+            return hatalar;
+        }
+
+        uyelik.Bitis = uyelik.Baslangic.AddDays(paket.SureGun - 1);
+        uyelik.Fiyat = paket.Fiyat;
+        uyelik.KalanGiris = paket.GirisHakki;
+        uyelik.KalanPtSeans = paket.PtSeansSayisi;
+        uyelik.Durum = uyelik.Baslangic > bugun ? UyelikDurumu.Bekliyor : UyelikDurumu.Aktif;
+        uyelik.SatisTarihi = DateTime.Now;
+
+        db.Uyelikler.Add(uyelik);
+        db.SaveChanges();
+        return hatalar;
+    }
+
+    /// <summary>
     /// Kartları üretir. <paramref name="uyelikId"/> verilirse yalnız o üyeliğinkini.
     /// </summary>
     private static List<UyelikKarti> KartlariOlustur(int? uyelikId)
