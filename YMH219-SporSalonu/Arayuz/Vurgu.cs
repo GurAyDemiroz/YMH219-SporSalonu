@@ -19,7 +19,8 @@ public record VurguRengi(string Kod, string Ad, string Renk);
 /// dosyayı okurken bunları seçili renkle değiştirir:
 /// VURGU_RENGI (zemin ve kenarlık), VURGU_USTU (vurgu zeminin üstündeki yazı),
 /// VURGU_KOYU (üzerine gelinince biraz koyusu), VURGU_SOLUK (%12 saydam zemin),
-/// VURGU_YAZI (vurgu rengi yazı olarak kullanılacaksa temanın zemininde okunan tonu).
+/// VURGU_YAZI (vurgu rengi yazı olarak kullanılacaksa temanın zemininde okunan tonu),
+/// VURGU_KAROLARI (Ayarlar ekranı için dokuz rengin .renk-kod sınıfları).
 /// Neon yeşil gibi açık bir renk beyaz zeminde yazı olarak okunmaz; VURGU_YAZI o zaman rengi koyulaştırır.
 /// </remarks>
 public static class Vurgu
@@ -120,7 +121,21 @@ public static class Vurgu
             .Replace("VURGU_USTU", UstundekiYazi(renk))
             .Replace("VURGU_KOYU", Karistir(renk, Siyah, 0.15))
             .Replace("VURGU_SOLUK", $"rgba({r}, {g}, {b}, 0.14)")
-            .Replace("VURGU_YAZI", OkunanTon(renk, Tema.Koyu ? KoyuZemin : AcikZemin));
+            .Replace("VURGU_YAZI", OkunanTon(renk, Tema.Koyu ? KoyuZemin : AcikZemin))
+            .Replace("VURGU_KAROLARI", KaroSiniflari());
+    }
+
+    /// <summary>
+    /// Her renk için ".renk-kod { zemin; yazı }" sınıfını üretir; Ayarlar ekranının karoları kullanır.
+    /// </summary>
+    private static string KaroSiniflari()
+    {
+        return string.Join(
+            Environment.NewLine,
+            Renkler.Select(r =>
+                $".renk-{r.Kod} {{ background-color: {r.Renk}; color: {UstundekiYazi(r.Renk)}; }}"
+            )
+        );
     }
 
     /// <summary>

@@ -39,12 +39,17 @@ public partial class AnaForm : XtraForm
             ["uyelikler"] = () => new UyeliklerModulu(),
             ["odemeler"] = () => new OdemelerModulu(),
             ["turnike"] = () => new TurnikeModulu(),
+            ["ayarlar"] = () => new AyarlarModulu(),
         };
         menu.HtmlImages = Logo.Resimler;
         Sablon.Yukle(menu.HtmlTemplate, "AnaMenu");
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
         menu.ElementMouseClick += Menu_ElementMouseClick;
-        ustBaslik.ElementMouseClick += UstBaslik_ElementMouseClick;
+        Sablon.StillerYenilendi += () =>
+        {
+            if (seciliModulId != null)
+                MenuSeciminiGoster(seciliModulId);
+        };
     }
 
     /// <summary>
@@ -70,20 +75,6 @@ public partial class AnaForm : XtraForm
             oge = oge.ParentElement;
         if (oge != null)
             ModulAc(oge.Id);
-    }
-
-    /// <summary>
-    /// Üst başlıktaki tema düğmesine tıklanınca açık ve koyu tema arasında geçer.
-    /// </summary>
-    private void UstBaslik_ElementMouseClick(object? sender, DxHtmlElementMouseEventArgs e)
-    {
-        DxHtmlElement? oge = e.Element;
-        while (oge != null && oge.Id != "tema")
-            oge = oge.ParentElement;
-        if (oge == null)
-            return;
-        Tema.Degistir();
-        BasligiGuncelle();
     }
 
     /// <summary>
@@ -120,8 +111,7 @@ public partial class AnaForm : XtraForm
         ustBaslik.DataContext = new UstBilgi(
             modul.Baslik,
             modul.Aciklama,
-            DateTime.Today.ToString("d MMMM yyyy, dddd", new CultureInfo("tr-TR")),
-            Tema.DugmeSimgesi
+            DateTime.Today.ToString("d MMMM yyyy, dddd", new CultureInfo("tr-TR"))
         );
     }
 
@@ -146,5 +136,5 @@ public partial class AnaForm : XtraForm
     /// <summary>
     /// Üst başlık şablonundaki ${...} alanlarına bağlanan veri.
     /// </summary>
-    private record UstBilgi(string Baslik, string Aciklama, string Tarih, string TemaSimgesi);
+    private record UstBilgi(string Baslik, string Aciklama, string Tarih);
 }

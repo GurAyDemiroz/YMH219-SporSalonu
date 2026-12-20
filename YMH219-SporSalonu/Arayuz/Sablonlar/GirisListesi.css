@@ -7,7 +7,7 @@
     margin: 3px 16px;
     padding: 8px 16px;
     border-radius: 10px;
-    border: 1px solid @Border;
+    border: 1px solid rgba(128, 128, 128, 0.28);
     background-color: @Window;
 }
 

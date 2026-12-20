@@ -33,21 +33,6 @@
 
 .ust-tarih {
     font-size: 13px;
-    margin-right: 16px;
 }
 
-.tema-dugme {
-    width: 36px;
-    height: 36px;
-    border-radius: 18px;
-    border: 1px solid @Border;
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
 
-.tema-dugme:hover {
-    background-color: VURGU_SOLUK;
-    border: 1px solid VURGU_RENGI;
-}

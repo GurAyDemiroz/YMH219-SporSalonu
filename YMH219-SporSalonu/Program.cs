@@ -15,7 +15,9 @@ static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Tema.Uygula(koyu: false);
+        Tercihler tercihler = Tercihler.Oku();
+        Tema.Uygula(tercihler.Koyu);
+        Vurgu.Uygula(tercihler.Renk);
         DevExpress.XtraEditors.Controls.Localizer.Active = new TurkceYerellestirici();
         VeritabaniniHazirla();
         Application.Run(new AnaForm());

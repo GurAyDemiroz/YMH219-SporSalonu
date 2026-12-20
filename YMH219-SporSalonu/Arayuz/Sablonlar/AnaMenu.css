@@ -4,17 +4,30 @@
 /* Kökte dikey dolgu ve kenarlık yok: denetimin yüksekliğine eklenince taşar ve kaydırma çubuğu çıkar. */
 .menu {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     height: 100%;
     background-color: #111214;
     color: #C9CCD3;
 }
 
+/* Yükseklik tam, dikey dolgu yok (kök kuralı); alttaki boşluk alt grubun içinde. */
 .menu-ic {
-    flex-grow: 1;
+    height: 100%;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     padding: 0px 12px;
+}
+
+.ust-grup {
+    display: flex;
+    flex-direction: column;
+}
+
+.alt-grup {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 10px;
 }
 
 .marka {

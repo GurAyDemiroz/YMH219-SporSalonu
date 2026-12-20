@@ -56,11 +56,18 @@ public static class Sablon
     }
 
     /// <summary>
+    /// Stiller yenilendikten sonra tetiklenir. Stil değişince motor öğelere koddan verilen sınıfları
+    /// sıfırlar (örneğin menüdeki seçili satır); bunu kullanan ekran işaretini yeniden koyar.
+    /// </summary>
+    public static event Action? StillerYenilendi;
+
+    /// <summary>
     /// Daha önce yüklenen bütün şablonların stilini seçili vurgu rengi ve temayla yeniden kurar.
     /// </summary>
     public static void StilleriYenile()
     {
         foreach (KeyValuePair<HtmlTemplate, string> kayit in yuklenenler.ToList())
             StilYukle(kayit.Key, kayit.Value);
+        StillerYenilendi?.Invoke();
     }
 }

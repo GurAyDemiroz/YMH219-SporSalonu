@@ -1,0 +1,151 @@
+/* Ayarlar ekranı. Kökte dolgu yok (taşma ve kaydırma çubuğu olmasın); boşluk içteki kutuda. */
+
+.ayarlar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: @Control;
+}
+
+.ayarlar-ic {
+    display: flex;
+    flex-direction: column;
+    margin: 8px 18px;
+}
+
+.bolum {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background-color: @Window;
+}
+
+.bolum-baslik {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.bolum-yazi {
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 18px;
+}
+
+.karolar, .temalar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* Bir renk karosu: renkli kare ve altında adı. Seçili karenin içinde onay işareti olur. */
+.karo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 72px;
+    margin-right: 6px;
+    margin-bottom: 8px;
+}
+
+.karo-renk, .karo-renk-secili {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe MDL2 Assets';
+    font-size: 22px;
+}
+
+.karo-renk-secili {
+    border: 3px solid @ControlText;
+}
+
+.karo:hover .karo-renk {
+    border: 3px solid rgba(128, 128, 128, 0.28);
+}
+
+.karo-ad {
+    font-size: 12px;
+    margin-top: 6px;
+    white-space: nowrap;
+}
+
+/* Dokuz rengin sınıfları (.renk-yesil …) koddan gelir: */
+VURGU_KAROLARI
+
+/* Tema kartı: küçük bir pencere önizlemesi ve adı. */
+.tema-karti, .tema-karti-secili {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    margin-right: 16px;
+    border-radius: 16px;
+    border: 2px solid rgba(128, 128, 128, 0.28);
+}
+
+.tema-karti:hover {
+    border: 2px solid VURGU_RENGI;
+}
+
+.tema-karti-secili {
+    border: 2px solid @ControlText;
+}
+
+.onizleme {
+    display: flex;
+    flex-direction: row;
+    width: 176px;
+    height: 108px;
+    border-radius: 10px;
+}
+
+.onizleme-acik {
+    background-color: #F3F3F3;
+}
+
+.onizleme-koyu {
+    background-color: #202020;
+}
+
+.oni-menu {
+    width: 46px;
+    padding: 14px 6px;
+    border-radius: 10px 0px 0px 10px;
+    background-color: #111214;
+}
+
+.oni-secili {
+    height: 10px;
+    border-radius: 4px;
+    background-color: VURGU_RENGI;
+}
+
+.oni-icerik {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 10px;
+}
+
+.oni-satir-acik, .oni-satir-koyu {
+    height: 16px;
+    margin-bottom: 7px;
+    border-radius: 5px;
+    background-color: #FFFFFF;
+}
+
+.oni-satir-koyu {
+    background-color: #2D2D2D;
+}
+
+.tema-ad {
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 8px;
+}

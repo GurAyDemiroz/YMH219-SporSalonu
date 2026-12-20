@@ -14,7 +14,7 @@
     align-items: center;
     padding: 32px 48px;
     border-radius: 16px;
-    border: 1px solid @Border;
+    border: 1px solid rgba(128, 128, 128, 0.28);
     background-color: @Window;
 }
 

@@ -1,7 +1,8 @@
 /* Bütün ekranlarda geçerli ortak biçimler.
    @ ile başlayan renkler DevExpress temasından gelir; açık ve koyu temada kendiliğinden değişir.
    Vurgu rengi elle yazılmaz: VURGU_RENGI, VURGU_USTU, VURGU_KOYU, VURGU_SOLUK ve VURGU_YAZI
-   yer tutucularını Sablon.cs okurken seçili renkle değiştirir (ayrıntı Arayuz/Vurgu.cs). */
+   yer tutucularını Sablon.cs okurken seçili renkle değiştirir (ayrıntı Arayuz/Vurgu.cs).
+   Kenarlık ve çizgiler @Border yerine yarı saydam gri: koyu temada @Border neredeyse beyaz çiziliyor. */
 
 .kok {
     font-family: 'Segoe UI';
@@ -93,7 +94,7 @@
     height: 6px;
     border-radius: 3px;
     margin-top: 6px;
-    background-color: @Border;
+    background-color: rgba(128, 128, 128, 0.28);
 }
 
 .dolgu {
