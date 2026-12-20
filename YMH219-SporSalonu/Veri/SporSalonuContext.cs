@@ -16,6 +16,7 @@ public class SporSalonuContext : DbContext
     public DbSet<AntrenmanProgrami> AntrenmanProgramlari { get; set; }
     public DbSet<ProgramSatiri> ProgramSatirlari { get; set; }
     public DbSet<TahminSonucu> TahminSonuclari { get; set; }
+    public DbSet<Kullanici> Kullanicilar { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -74,5 +75,12 @@ public class SporSalonuContext : DbContext
             .WithMany()
             .HasForeignKey(t => t.UyelikId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder
+            .Entity<Kullanici>()
+            .HasOne(k => k.Antrenor)
+            .WithMany()
+            .HasForeignKey(k => k.AntrenorId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

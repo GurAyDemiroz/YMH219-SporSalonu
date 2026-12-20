@@ -205,6 +205,36 @@ public static class OrnekVeri
         };
     }
 
+    /// <summary>
+    /// İlk yöneticiyi ve (örnek veri açıksa) birer resepsiyon ve antrenör kullanıcısı ekler.
+    /// </summary>
+    /// <remarks>
+    /// PIN'ler boş gelir: depo herkese açık olduğu için PIN yazılmaz, her kullanıcı ilk girişte kendi PIN'ini belirler.
+    /// </remarks>
+    public static void KullanicilariOlustur(SporSalonuContext db, bool ornekler)
+    {
+        db.Kullanicilar.Add(
+            new Kullanici { AdSoyad = "Güray Demiröz", Rol = KullaniciRolu.Yonetici }
+        );
+        if (ornekler)
+        {
+            db.Kullanicilar.Add(
+                new Kullanici { AdSoyad = "Elif Yıldız", Rol = KullaniciRolu.Resepsiyon }
+            );
+            Antrenor? antrenor = db.Antrenorler.OrderBy(a => a.Id).FirstOrDefault(a => a.Aktif);
+            if (antrenor != null)
+                db.Kullanicilar.Add(
+                    new Kullanici
+                    {
+                        AdSoyad = antrenor.AdSoyad,
+                        Rol = KullaniciRolu.Antrenor,
+                        AntrenorId = antrenor.Id,
+                    }
+                );
+        }
+        db.SaveChanges();
+    }
+
     private static List<Antrenor> AntrenorleriOlustur()
     {
         return new List<Antrenor>

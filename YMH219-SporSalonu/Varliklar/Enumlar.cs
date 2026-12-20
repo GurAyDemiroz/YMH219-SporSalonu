@@ -63,3 +63,10 @@ public enum RiskSinifi
     Orta,
     Yuksek,
 }
+
+public enum KullaniciRolu
+{
+    Yonetici,
+    Resepsiyon,
+    Antrenor,
+}

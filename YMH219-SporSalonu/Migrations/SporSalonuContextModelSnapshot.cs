@@ -212,6 +212,57 @@ namespace YMH219_SporSalonu.Migrations
                         });
                 });
 
+            modelBuilder.Entity("YMH219_SporSalonu.Varliklar.Kullanici", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasComment("Kayıt numarası");
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasComment("Adı ve soyadı");
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("INTEGER")
+                        .HasComment("Kullanıcı aktif mi; ayrılan personel silinmez, pasife alınır");
+
+                    b.Property<int?>("AntrenorId")
+                        .HasColumnType("INTEGER")
+                        .HasComment("Rolü antrenör ise bağlı antrenör kaydı");
+
+                    b.Property<DateTime?>("BeklemeBitis")
+                        .HasColumnType("TEXT")
+                        .HasComment("Çok yanlış denemeden sonra bekletmenin bittiği an");
+
+                    b.Property<string>("PinOzeti")
+                        .HasColumnType("TEXT")
+                        .HasComment("PIN'in PBKDF2 özeti (Base64); PIN belirlenmediyse NULL");
+
+                    b.Property<string>("PinTuzu")
+                        .HasColumnType("TEXT")
+                        .HasComment("Özet için rastgele tuz (Base64)");
+
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasComment("Yonetici, Resepsiyon ya da Antrenor");
+
+                    b.Property<int>("YanlisDeneme")
+                        .HasColumnType("INTEGER")
+                        .HasComment("Art arda yanlış PIN denemesi");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AntrenorId");
+
+                    b.ToTable("Kullanicilar", t =>
+                        {
+                            t.HasComment("Programı kullanan personel");
+                        });
+                });
+
             modelBuilder.Entity("YMH219_SporSalonu.Varliklar.Odeme", b =>
                 {
                     b.Property<int>("Id")
@@ -648,6 +699,16 @@ namespace YMH219_SporSalonu.Migrations
                     b.Navigation("Uye");
 
                     b.Navigation("Uyelik");
+                });
+
+            modelBuilder.Entity("YMH219_SporSalonu.Varliklar.Kullanici", b =>
+                {
+                    b.HasOne("YMH219_SporSalonu.Varliklar.Antrenor", "Antrenor")
+                        .WithMany()
+                        .HasForeignKey("AntrenorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Antrenor");
                 });
 
             modelBuilder.Entity("YMH219_SporSalonu.Varliklar.Odeme", b =>

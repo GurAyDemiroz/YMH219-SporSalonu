@@ -32,5 +32,8 @@ static class Program
         db.Database.Migrate();
         if (Ayarlar.OrnekVeriOlustur && !db.Uyeler.Any())
             OrnekVeri.Olustur(db);
+        // Kullanıcı yoksa (yeni ya da eski veritabanı) en az ilk yönetici eklenir; yoksa kimse giriş yapamaz.
+        if (!db.Kullanicilar.Any())
+            OrnekVeri.KullanicilariOlustur(db, Ayarlar.OrnekVeriOlustur);
     }
 }
