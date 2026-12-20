@@ -1,0 +1,18 @@
+<!-- Paket listesinde tek bir kart. ${...} alanları PaketKarti sınıfından gelir.
+     Rozetin ve adın sınıfı PaketlerModulu'nda CustomizeItem olayında satış durumuna göre değiştirilir. -->
+<div class="kok kart">
+    <!-- Segoe MDL2 Assets E7BF: alışveriş sepeti -->
+    <div class="simge-yazisi paket-simge"></div>
+    <div class="bilgi">
+        <div id="ad" class="ad">${Ad}</div>
+        <div class="soluk alt">${Ozellikler}</div>
+        <div class="soluk alt">${SatisBilgisi}</div>
+    </div>
+    <div class="fiyat-kutusu">
+        <div class="fiyat">${FiyatMetni}</div>
+        <div class="soluk alt">${GunlukMetni}</div>
+    </div>
+    <div class="rozet-kutusu">
+        <div id="rozet" class="rozet-gri">${Durum}</div>
+    </div>
+</div>
