@@ -1,0 +1,17 @@
+<!-- Ödeme listesinde tek bir kart. ${...} alanları OdemeKarti sınıfından gelir.
+     Simgenin ve rozetin sınıfı OdemelerModulu'nda CustomizeItem olayında ödeme/iade türüne göre değiştirilir. -->
+<div class="kok kart">
+    <!-- Segoe MDL2 Assets: E8C7 ödeme kartı, E7A7 geri al (iade) -->
+    <div id="simge" class="simge-yazisi odeme-simge">${Simge}</div>
+    <div class="bilgi">
+        <div class="ad">${UyeMetni}</div>
+        <div class="soluk alt">${AyrintiMetni}</div>
+        <div class="soluk alt">${TarihMetni}</div>
+    </div>
+    <div class="tutar-kutusu">
+        <div id="tutar" class="tutar">${TutarMetni}</div>
+    </div>
+    <div class="rozet-kutusu">
+        <div id="rozet" class="rozet-yesil">${Tur}</div>
+    </div>
+</div>
