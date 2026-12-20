@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,9 +21,13 @@
 
   <ItemGroup>
     <EmbeddedResource
-      Include="Arayuz\Sablonlar\*.html;Arayuz\Sablonlar\*.css"
+      Include="Arayuz\Sablonlar\*.html;Arayuz\Sablonlar\*.css;Arayuz\Sablonlar\*.svg"
       LogicalName="Sablonlar.%(Filename)%(Extension)"
     />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="logo.ico" LogicalName="logo.ico" />
   </ItemGroup>
 
   <ItemGroup>

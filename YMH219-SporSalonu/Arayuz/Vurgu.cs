@@ -74,6 +74,7 @@ public static class Vurgu
     public static void Uygula(string? kod)
     {
         Secili = Bul(kod);
+        Logo.Yenile();
         Sablon.StilleriYenile();
         foreach (SimpleButton dugme in dugmeler)
             Boya(dugme);

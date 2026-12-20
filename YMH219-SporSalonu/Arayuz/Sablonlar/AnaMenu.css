@@ -26,16 +26,8 @@
 }
 
 .logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background-color: VURGU_RENGI;
-    color: VURGU_USTU;
-    font-size: 20px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 44px;
+    height: 44px;
     margin-right: 12px;
 }
 

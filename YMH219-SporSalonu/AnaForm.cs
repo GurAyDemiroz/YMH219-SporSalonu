@@ -28,6 +28,9 @@ public partial class AnaForm : XtraForm
     public AnaForm()
     {
         InitializeComponent();
+        using (Stream? simge = typeof(AnaForm).Assembly.GetManifestResourceStream("logo.ico"))
+            if (simge != null)
+                IconOptions.Icon = new Icon(simge);
         modulUreticileri = new Dictionary<string, Func<ModulTemeli>>
         {
             ["pano"] = () => new HazirlaniyorModulu("Pano"),
@@ -37,6 +40,7 @@ public partial class AnaForm : XtraForm
             ["odemeler"] = () => new OdemelerModulu(),
             ["turnike"] = () => new TurnikeModulu(),
         };
+        menu.HtmlImages = Logo.Resimler;
         Sablon.Yukle(menu.HtmlTemplate, "AnaMenu");
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
         menu.ElementMouseClick += Menu_ElementMouseClick;
