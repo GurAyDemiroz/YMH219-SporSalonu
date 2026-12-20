@@ -97,17 +97,22 @@ public class UyeServisi
             if (aktif != null)
             {
                 int kalan = (aktif.Bitis.Date - bugun).Days;
+                int toplam = (aktif.Bitis.Date - aktif.Baslangic.Date).Days + 1;
                 kart.PaketAdi = aktif.PaketAdi;
-                kart.BitisBilgisi = $"Bitiş {aktif.Bitis:dd.MM.yyyy} · {kalan} gün kaldı";
+                kart.BitisBilgisi = $"Bitiş {aktif.Bitis:dd.MM.yyyy}";
                 kart.Durum = "Aktif";
                 kart.DurumSinifi = "rozet-yesil";
+                kart.KalanYazisi = kalan == 0 ? "Bugün bitiyor" : $"{kalan} gün kaldı";
+                kart.CubukSinifi = CubukSinifi(kalan, toplam, kalan <= 7 ? "dolgu-turuncu" : "");
             }
             else if (donmus != null)
             {
                 kart.PaketAdi = donmus.PaketAdi;
-                kart.BitisBilgisi = $"Bitiş {donmus.Bitis:dd.MM.yyyy} · dondurma sürüyor";
+                kart.BitisBilgisi = $"Bitiş {donmus.Bitis:dd.MM.yyyy}";
                 kart.Durum = "Donduruldu";
                 kart.DurumSinifi = "rozet-mavi";
+                kart.KalanYazisi = "Dondurma sürüyor";
+                kart.CubukSinifi = "dolgu g10 dolgu-gri";
             }
             else if (bekleyen != null)
             {
@@ -115,6 +120,8 @@ public class UyeServisi
                 kart.BitisBilgisi = $"Başlangıç {bekleyen.Baslangic:dd.MM.yyyy}";
                 kart.Durum = "Bekliyor";
                 kart.DurumSinifi = "rozet-mavi";
+                kart.KalanYazisi = "Henüz başlamadı";
+                kart.CubukSinifi = "dolgu g10 dolgu-mavi";
             }
             else if (son != null)
             {
@@ -122,6 +129,7 @@ public class UyeServisi
                 kart.BitisBilgisi = $"Bitti {son.Bitis:dd.MM.yyyy}";
                 kart.Durum = "Süresi doldu";
                 kart.DurumSinifi = "rozet-kirmizi";
+                kart.KalanYazisi = "Süresi doldu";
             }
             else
             {
@@ -129,6 +137,7 @@ public class UyeServisi
                 kart.BitisBilgisi = "Henüz üyelik satılmadı";
                 kart.Durum = "Üyeliksiz";
                 kart.DurumSinifi = "rozet-gri";
+                kart.KalanYazisi = "Üyelik yok";
             }
 
             // Pasif üye, üyeliği ne olursa olsun gri "Pasif" rozetiyle görünür.
@@ -140,6 +149,21 @@ public class UyeServisi
             kartlar.Add(kart);
         }
         return kartlar;
+    }
+
+    /// <summary>
+    /// Kalan gün çubuğunun dolgu sınıfını hesaplar: kalan/toplam oranı 0–10 adıma yuvarlanır.
+    /// </summary>
+    /// <param name="kalan">Kalan gün.</param>
+    /// <param name="toplam">Üyeliğin toplam günü.</param>
+    /// <param name="renk">Ek renk sınıfı; boşsa yeşil.</param>
+    /// <returns>Örneğin "dolgu g6" ya da "dolgu g1 dolgu-turuncu".</returns>
+    public static string CubukSinifi(int kalan, int toplam, string renk)
+    {
+        int adim = toplam <= 0 ? 0 : (int)Math.Round(10.0 * kalan / toplam);
+        // Biraz günü kalan üyelikte çubuk hiç boş görünmesin.
+        adim = Math.Clamp(kalan > 0 ? Math.Max(adim, 1) : adim, 0, 10);
+        return ("dolgu g" + adim + " " + renk).TrimEnd();
     }
 
     /// <summary>

@@ -1,10 +1,13 @@
-/* Sol menü. Seçili öğenin sınıfı AnaForm'da "oge" yerine "oge-secili" yapılır. */
+/* Sol menü (uygulama A): açık ve koyu temada da simsiyah, seçili satır vurgu renginde.
+   Seçili öğenin sınıfı AnaForm'da "oge" yerine "oge-secili" yapılır. */
 
 /* Kökte dikey dolgu ve kenarlık yok: denetimin yüksekliğine eklenince taşar ve kaydırma çubuğu çıkar. */
 .menu {
     display: flex;
     flex-direction: row;
-    background-color: @Control;
+    height: 100%;
+    background-color: #111214;
+    color: #C9CCD3;
 }
 
 .menu-ic {
@@ -39,34 +42,39 @@
 .marka-ad {
     font-size: 16px;
     font-weight: bold;
+    color: white;
 }
 
 .marka-alt {
     font-size: 12px;
+    color: #9AA0AB;
 }
 
 .menu-baslik {
     font-size: 11px;
     font-weight: bold;
-    padding: 0px 12px 8px 12px;
+    color: #6A6F7A;
+    padding: 0px 14px 8px 14px;
 }
 
 .oge, .oge-secili {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 10px 12px;
-    margin-bottom: 4px;
-    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 5px;
+    border-radius: 13px;
 }
 
 .oge:hover {
-    background-color: VURGU_SOLUK;
+    background-color: rgba(255, 255, 255, 0.07);
+    color: white;
 }
 
 .oge-secili {
     background-color: VURGU_RENGI;
     color: VURGU_USTU;
+    font-weight: bold;
 }
 
 .oge-simge {

@@ -1,4 +1,5 @@
-/* Üye kartı: baş harfler, ad ve numara, paket ve bitiş, durum rozeti. */
+/* Üye kartı (uygulama A): gri dairede baş harfler, ad ve numara, paket ve bitiş,
+   kalan gün çubuğu, noktalı durum. */
 
 .kart {
     display: flex;
@@ -19,9 +20,9 @@
     width: 40px;
     height: 40px;
     border-radius: 20px;
-    background-color: VURGU_RENGI;
-    color: VURGU_USTU;
-    font-size: 15px;
+    background-color: @Control;
+    color: @ControlText;
+    font-size: 14px;
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -31,7 +32,7 @@
 
 /* Ad sütunu sabit, paket sütunu esnek: dar pencerede ad alt satıra kaymasın. */
 .kisi {
-    width: 220px;
+    width: 180px;
     display: flex;
     flex-direction: column;
 }
@@ -50,6 +51,8 @@
     flex-grow: 1;
     display: flex;
     flex-direction: column;
+    white-space: nowrap;
+    margin-right: 12px;
 }
 
 .paket-ad {
@@ -57,11 +60,20 @@
     font-weight: bold;
 }
 
-.rozet-kutusu {
-    width: 100px;
+.kalan {
+    width: 132px;
+    display: flex;
+    flex-direction: column;
+}
+
+.kalan-yazi {
+    font-size: 12px;
+}
+
+.durum-kutusu {
+    width: 112px;
     display: flex;
     flex-direction: row;
-    justify-content: flex-end;
 }
 
 .islemler {
@@ -87,8 +99,7 @@
 /* Pasif üyenin avatarı ve adı soluk görünür; sınıf CustomizeItem'da öğenin kendisine verilir
    (üst öğenin sınıfını değiştirmek iç öğelerin stilini yenilemiyor, VM'de görüldü). */
 .avatar-pasif {
-    background-color: #8A8F98;
-    color: white;
+    color: @DisabledText;
 }
 
 .ad-pasif {

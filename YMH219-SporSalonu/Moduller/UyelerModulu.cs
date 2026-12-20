@@ -246,9 +246,12 @@ public class UyelerModulu : ModulTemeli
     {
         if (liste.GetRow(e.RowHandle) is not UyeKarti kart)
             return;
-        var rozet = e.Element.FindElementById("rozet");
-        if (rozet != null)
-            rozet.ClassName = kart.DurumSinifi;
+        var nokta = e.Element.FindElementById("nokta");
+        if (nokta != null)
+            nokta.ClassName = kart.DurumSinifi.Replace("rozet-", "nokta-");
+        var dolgu = e.Element.FindElementById("dolgu");
+        if (dolgu != null)
+            dolgu.ClassName = kart.CubukSinifi;
         var avatar = e.Element.FindElementById("avatar");
         if (avatar != null)
             avatar.ClassName = kart.Aktif ? "avatar" : "avatar-pasif";

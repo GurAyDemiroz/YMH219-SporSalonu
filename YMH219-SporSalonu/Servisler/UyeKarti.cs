@@ -38,6 +38,16 @@ public class UyeKarti
     /// <summary>
     /// Kişi aktif mi; pasif üyenin kartında "Geri al" düğmesi görünür.
     /// </summary>
+    /// <summary>
+    /// Kalan gün çubuğunun üstündeki yazı, örneğin "24 gün kaldı" ya da "Süresi doldu".
+    /// </summary>
+    public string KalanYazisi { get; set; } = "";
+
+    /// <summary>
+    /// Kalan gün çubuğunun dolgusunun sınıfları: genişlik adımı (g0–g10) ve renk, örneğin "dolgu g6".
+    /// </summary>
+    public string CubukSinifi { get; set; } = "dolgu g0";
+
     public bool Aktif { get; set; }
 
     /// <summary>

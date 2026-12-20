@@ -1,5 +1,6 @@
 <!-- Üye listesinde tek bir kart. ${...} alanları UyeKarti sınıfından gelir.
-     Rozetin sınıfı (renk) UyelerModulu'nda CustomizeItem olayında DurumSinifi'na göre değiştirilir.
+     Durum noktasının ve kalan gün çubuğunun sınıfı (renk, genişlik) UyelerModulu'nda CustomizeItem
+     olayında DurumSinifi ve CubukSinifi'na göre değiştirilir.
      Pasif üyede avatar ve ad da soluk sınıfa geçer. Düğmelerin id'si tıklanan işlemi ayırt eder. -->
 <div class="kok kart">
     <div id="avatar" class="avatar">${Bas}</div>
@@ -11,8 +12,12 @@
         <div class="paket-ad">${PaketAdi}</div>
         <div class="soluk alt">${BitisBilgisi}</div>
     </div>
-    <div class="rozet-kutusu">
-        <div id="rozet" class="rozet-gri">${Durum}</div>
+    <div class="kalan">
+        <div class="kalan-yazi">${KalanYazisi}</div>
+        <div class="cubuk"><div id="dolgu" class="dolgu g0"></div></div>
+    </div>
+    <div class="durum-kutusu">
+        <div class="durum"><div id="nokta" class="nokta-gri"></div><div>${Durum}</div></div>
     </div>
     <div class="islemler">
         <div id="duzenle" class="kart-dugme">Düzenle</div>

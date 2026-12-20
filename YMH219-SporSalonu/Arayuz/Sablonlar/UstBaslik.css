@@ -1,11 +1,10 @@
-/* İçerik alanının üst başlığı. */
-
-/* Alt çizgi kenarlık değil ayrı bir öğe: kenarlık yüzde yüz yüksekliğe eklenip taşıyordu. */
+/* İçerik alanının üst başlığı (uygulama A): ayrı bir şerit değil, içeriğin zemininde büyük başlık.
+   Zemin, altındaki listelerle aynı (@Control), alt çizgi yok. */
 .ust {
     display: flex;
     flex-direction: column;
     height: 100%;
-    background-color: @Window;
+    background-color: @Control;
 }
 
 .ust-satir {
@@ -13,12 +12,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 0px 24px;
-}
-
-.yatay-cizgi {
-    height: 1px;
-    background-color: @Border;
+    padding: 6px 20px 0px 18px;
 }
 
 .ust-sol {
@@ -28,7 +22,7 @@
 }
 
 .ust-baslik {
-    font-size: 22px;
+    font-size: 30px;
     font-weight: bold;
 }
 

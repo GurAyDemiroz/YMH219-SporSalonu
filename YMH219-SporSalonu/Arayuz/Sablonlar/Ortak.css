@@ -48,3 +48,116 @@
 .rozet-gri {
     background-color: #8A8F98;
 }
+
+/* Noktalı durum (uygulama A): renkli nokta + düz yazı. Noktanın sınıfı (nokta-yesil, nokta-kirmizi…)
+   CustomizeItem'da noktanın kendisine verilir; rozet-yesil gibi eski sınıf adları "rozet-" yerine
+   "nokta-" konarak çevrilir. */
+.durum {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.nokta-yesil, .nokta-mavi, .nokta-kirmizi, .nokta-gri, .nokta-turuncu {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    margin-right: 7px;
+    background-color: #17A35B;
+}
+
+.nokta-mavi {
+    background-color: #2E7DD7;
+}
+
+.nokta-kirmizi {
+    background-color: #E03C3C;
+}
+
+.nokta-gri {
+    background-color: #8A8F98;
+}
+
+.nokta-turuncu {
+    background-color: #F08C00;
+}
+
+/* Kalan gün çubuğu: 120 px'lik iz, içindeki dolgu 12 px'lik adımlarla (g0–g10) büyür.
+   Dolgunun sınıfı "dolgu g6 dolgu-yesil" gibi koddan verilir; motor yüzde genişliği satır içinde
+   güvenilir çizmediği için sabit adımlar seçildi. */
+.cubuk {
+    width: 120px;
+    height: 6px;
+    border-radius: 3px;
+    margin-top: 6px;
+    background-color: @Border;
+}
+
+.dolgu {
+    height: 6px;
+    border-radius: 3px;
+    background-color: #17A35B;
+}
+
+.dolgu-turuncu {
+    background-color: #F08C00;
+}
+
+.dolgu-kirmizi {
+    background-color: #E03C3C;
+}
+
+.dolgu-mavi {
+    background-color: #2E7DD7;
+}
+
+.dolgu-gri {
+    background-color: #8A8F98;
+}
+
+.g0 {
+    width: 0px;
+}
+
+.g1 {
+    width: 12px;
+}
+
+.g2 {
+    width: 24px;
+}
+
+.g3 {
+    width: 36px;
+}
+
+.g4 {
+    width: 48px;
+}
+
+.g5 {
+    width: 60px;
+}
+
+.g6 {
+    width: 72px;
+}
+
+.g7 {
+    width: 84px;
+}
+
+.g8 {
+    width: 96px;
+}
+
+.g9 {
+    width: 108px;
+}
+
+.g10 {
+    width: 120px;
+}

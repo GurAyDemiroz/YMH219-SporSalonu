@@ -50,7 +50,7 @@ partial class AnaForm
         ustBaslik.Dock = DockStyle.Top;
         ustBaslik.Location = new Point(240, 0);
         ustBaslik.Name = "ustBaslik";
-        ustBaslik.Size = new Size(960, 76);
+        ustBaslik.Size = new Size(960, 84);
         ustBaslik.TabIndex = 1;
         // 
         // menu
