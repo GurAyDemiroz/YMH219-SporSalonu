@@ -4,6 +4,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Items;
 using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Servisler;
+using YMH219_SporSalonu.Varliklar;
 
 namespace YMH219_SporSalonu.Moduller;
 
@@ -22,6 +23,7 @@ public class PaketlerModulu : ModulTemeli
     private readonly PanelControl ustSerit = new PanelControl();
     private readonly CheckEdit satisDisiKutusu = new CheckEdit();
     private readonly LabelControl sayac = new LabelControl();
+    private readonly SimpleButton yeniPaketDugmesi = new SimpleButton();
 
     /// <summary>
     /// Veritabanından okunan bütün kartlar.
@@ -42,6 +44,8 @@ public class PaketlerModulu : ModulTemeli
         liste.GridControl = grid;
         Sablon.Yukle(liste.HtmlTemplate, "PaketListesi");
         liste.CustomizeItem += Liste_CustomizeItem;
+        liste.ElementMouseClick += Liste_ElementMouseClick;
+        liste.DoubleClick += Liste_DoubleClick;
 
         Controls.Add(grid);
         Controls.Add(ustSerit);
@@ -61,7 +65,7 @@ public class PaketlerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Listenin üstündeki "satış dışı paketleri göster" kutusunu ve sayacı yerleştirir.
+    /// Listenin üstündeki "satış dışı paketleri göster" kutusunu, sayacı ve yeni paket düğmesini yerleştirir.
     /// </summary>
     private void UstSeridiKur()
     {
@@ -77,6 +81,17 @@ public class PaketlerModulu : ModulTemeli
         sayac.Location = new Point(252, 22);
         sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
 
+        yeniPaketDugmesi.Text = "+  Yeni paket";
+        yeniPaketDugmesi.Size = new Size(120, 32);
+        yeniPaketDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        yeniPaketDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        yeniPaketDugmesi.Appearance.BackColor = Color.FromArgb(46, 91, 255);
+        yeniPaketDugmesi.Appearance.ForeColor = Color.White;
+        yeniPaketDugmesi.Appearance.Options.UseBackColor = true;
+        yeniPaketDugmesi.Appearance.Options.UseForeColor = true;
+        yeniPaketDugmesi.Click += (s, e) => PaketFormunuAc(null);
+
+        ustSerit.Controls.Add(yeniPaketDugmesi);
         ustSerit.Controls.Add(satisDisiKutusu);
         ustSerit.Controls.Add(sayac);
     }
@@ -90,6 +105,62 @@ public class PaketlerModulu : ModulTemeli
         grid.DataSource = gorunen;
         int satistaki = kartlar.Count(k => k.Aktif);
         sayac.Text = $"{satistaki} paket satışta · {kartlar.Count - satistaki} satış dışı";
+    }
+
+    /// <summary>
+    /// Karttaki düğmelere tıklanınca ilgili işlemi yapar.
+    /// </summary>
+    private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
+    {
+        if (liste.GetRow(e.RowHandle) is not PaketKarti kart)
+            return;
+        if (e.ElementId == "duzenle")
+            PaketFormunuAc(kart.Id);
+    }
+
+    /// <summary>
+    /// Karta çift tıklanınca paketi düzenleme penceresini açar.
+    /// </summary>
+    private void Liste_DoubleClick(object? sender, EventArgs e)
+    {
+        if (liste.GetFocusedRow() is PaketKarti kart)
+            PaketFormunuAc(kart.Id);
+    }
+
+    /// <summary>
+    /// Paket formunu açar; kaydedilirse listeyi günceller.
+    /// </summary>
+    /// <param name="paketId">Düzenlenecek paket; yeni paket için <see langword="null"/>.</param>
+    private void PaketFormunuAc(int? paketId)
+    {
+        Paket? paket = paketId == null ? null : servis.Getir(paketId.Value);
+        using PaketFormu form = new PaketFormu(paket);
+        if (form.ShowDialog(FindForm()) != DialogResult.OK)
+            return;
+
+        if (paketId == null)
+            Yenile(); // Yeni paket süre ve fiyat sırasında yerine otursun diye liste baştan okunur.
+        else
+            KartiYenile(form.PaketId);
+    }
+
+    /// <summary>
+    /// Tek bir kartı veritabanından yeniden hesaplar ve yalnız o satırı yeniden çizer.
+    /// </summary>
+    private void KartiYenile(int paketId)
+    {
+        PaketKarti? yeni = servis.KartGetir(paketId);
+        if (yeni == null)
+            return;
+        int tumIndeks = kartlar.FindIndex(k => k.Id == paketId);
+        if (tumIndeks >= 0)
+            kartlar[tumIndeks] = yeni;
+        int gorunenIndeks = gorunen.FindIndex(k => k.Id == paketId);
+        if (gorunenIndeks >= 0)
+        {
+            gorunen[gorunenIndeks] = yeni;
+            liste.RefreshRow(liste.GetRowHandle(gorunenIndeks));
+        }
     }
 
     /// <summary>

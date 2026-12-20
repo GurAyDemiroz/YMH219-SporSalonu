@@ -76,6 +76,53 @@ public class PaketServisi
     }
 
     /// <summary>
+    /// Düzenleme formu için paketi veritabanından okur.
+    /// </summary>
+    public Paket? Getir(int paketId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        return db.Paketler.AsNoTracking().FirstOrDefault(p => p.Id == paketId);
+    }
+
+    /// <summary>
+    /// Yeni paketi ekler ya da var olanı günceller.
+    /// </summary>
+    /// <remarks>
+    /// Önce PaketDogrulayici kuralları, sonra aynı adda başka bir paket olup olmadığı denetlenir.
+    /// Fiyat değişikliği satılmış üyelikleri etkilemez: her üyelik satış anındaki fiyatı kendi Fiyat sütununda saklar.
+    /// </remarks>
+    /// <returns>Hatalı alan → mesaj. Boşsa kayıt yapılmıştır ve <paramref name="paket"/>.Id doludur.</returns>
+    public Dictionary<string, string> Kaydet(Paket paket)
+    {
+        paket.Ad = paket.Ad.Trim();
+        Dictionary<string, string> hatalar = PaketDogrulayici.Dogrula(paket);
+        if (hatalar.Count > 0)
+            return hatalar;
+
+        using SporSalonuContext db = new SporSalonuContext();
+        // Büyük-küçük harf farkı gözetmeden karşılaştırmak için adlar bellekte Türkçe kurallarla küçültülür.
+        string arananAd = paket.Ad.ToLower(turkce);
+        bool ayniAd = db
+            .Paketler.AsNoTracking()
+            .Where(p => p.Id != paket.Id)
+            .Select(p => p.Ad)
+            .AsEnumerable()
+            .Any(ad => ad.ToLower(turkce) == arananAd);
+        if (ayniAd)
+        {
+            hatalar[nameof(Paket.Ad)] = "Bu adda bir paket zaten var.";
+            return hatalar;
+        }
+
+        if (paket.Id == 0)
+            db.Paketler.Add(paket);
+        else
+            db.Paketler.Update(paket);
+        db.SaveChanges();
+        return hatalar;
+    }
+
+    /// <summary>
     /// Paketin haklarını tek satırlık metne çevirir; sıfır olan haklar yazılmaz.
     /// </summary>
     public static string OzellikMetni(Paket p)
