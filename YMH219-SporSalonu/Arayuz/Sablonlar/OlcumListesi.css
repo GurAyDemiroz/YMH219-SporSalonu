@@ -1,4 +1,5 @@
-/* Ölçüm kartı: simge, kilo-BMI-değişim, öbür değerler, tarih ve ölçen, varsa antrenörün notu. */
+/* Ölçüm kartı: simge; solda kilo-BMI-değişim, tarih ve ölçen, varsa antrenörün notu; sağda öbür değerlerin
+   ızgarası (yağ, kas, bel, kalça, göğüs, kol). Geniş ekranda iki sütun yan yana, dar pencerede ızgara alta iner. */
 .kart {
     display: flex;
     flex-direction: row;
@@ -34,7 +35,45 @@
     min-width: 0;
     overflow: hidden;
     display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* İki sütun yarı yarıya büyür; en küçük genişlikleri yan yana sığmazsa ızgara alt satıra iner. */
+.sol {
+    flex-grow: 1;
+    width: 0;
+    min-width: 280px;
+    display: flex;
     flex-direction: column;
+    margin-right: 16px;
+}
+
+.degerler {
+    flex-grow: 1;
+    width: 0;
+    min-width: 336px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* Izgaranın bir hücresi: üstte soluk ad, altında değer. Geniş kartta altısı bir satırda, darda 3 x 2. */
+.deger {
+    width: 112px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0px;
+}
+
+.deger-ad {
+    font-size: 12px;
+}
+
+.deger-sayi {
+    font-size: 15px;
+    font-weight: bold;
 }
 
 .ad {

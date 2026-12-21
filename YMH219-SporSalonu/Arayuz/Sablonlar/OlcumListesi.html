@@ -1,12 +1,23 @@
 <!-- Ölçüm listesinde tek bir kart. ${...} alanları OlcumKarti sınıfından gelir.
+     Solda kilo-BMI-değişim, tarih ve ölçen, not; sağda öbür değerlerin ızgarası (ölçülmeyen "—").
+     Dar pencerede iki sütun yan yana sığmazsa ızgara alta iner (flex-wrap).
      Not satırı boşsa OlcumlerModulu'nda CustomizeItem olayında gizlenir. -->
 <div class="kok kart">
     <!-- Segoe MDL2 Assets E95E: sağlık / ölçüm -->
-    <div class="simge-yazisi olcum-simge"></div>
+    <div class="simge-yazisi olcum-simge"></div>
     <div class="bilgi">
-        <div class="ad">${AnaMetin}</div>
-        <div class="soluk alt">${AyrintiMetni}</div>
-        <div class="soluk alt">${TarihMetni}</div>
-        <div id="not" class="alt not">${Not}</div>
+        <div class="sol">
+            <div class="ad">${AnaMetin}</div>
+            <div class="soluk alt">${TarihMetni}</div>
+            <div id="not" class="alt not">${Not}</div>
+        </div>
+        <div class="degerler">
+            <div class="deger"><div class="soluk deger-ad">Yağ</div><div class="deger-sayi">${YagMetni}</div></div>
+            <div class="deger"><div class="soluk deger-ad">Kas</div><div class="deger-sayi">${KasMetni}</div></div>
+            <div class="deger"><div class="soluk deger-ad">Bel</div><div class="deger-sayi">${BelMetni}</div></div>
+            <div class="deger"><div class="soluk deger-ad">Kalça</div><div class="deger-sayi">${KalcaMetni}</div></div>
+            <div class="deger"><div class="soluk deger-ad">Göğüs</div><div class="deger-sayi">${GogusMetni}</div></div>
+            <div class="deger"><div class="soluk deger-ad">Kol</div><div class="deger-sayi">${KolMetni}</div></div>
+        </div>
     </div>
 </div>

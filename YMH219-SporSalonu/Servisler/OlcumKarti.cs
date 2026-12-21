@@ -31,9 +31,39 @@ public class OlcumKarti
     public string AnaMetin { get; set; } = "";
 
     /// <summary>
-    /// Ölçülen öbür değerler, örneğin "Yağ %22,1 · Kas 31,4 kg · Bel 84 · Kalça 98 cm".
+    /// Yağ oranı, örneğin "%22,1"; ölçülmediyse "—". Kartın sağındaki değer ızgarasında gösterilir.
     /// </summary>
-    public string AyrintiMetni { get; set; } = "";
+    public string YagMetni { get; set; } = OlcumYok;
+
+    /// <summary>
+    /// Kas kütlesi, örneğin "31,4 kg"; ölçülmediyse "—".
+    /// </summary>
+    public string KasMetni { get; set; } = OlcumYok;
+
+    /// <summary>
+    /// Bel çevresi, örneğin "84 cm"; ölçülmediyse "—".
+    /// </summary>
+    public string BelMetni { get; set; } = OlcumYok;
+
+    /// <summary>
+    /// Kalça çevresi; ölçülmediyse "—".
+    /// </summary>
+    public string KalcaMetni { get; set; } = OlcumYok;
+
+    /// <summary>
+    /// Göğüs çevresi; ölçülmediyse "—".
+    /// </summary>
+    public string GogusMetni { get; set; } = OlcumYok;
+
+    /// <summary>
+    /// Kol çevresi; ölçülmediyse "—".
+    /// </summary>
+    public string KolMetni { get; set; } = OlcumYok;
+
+    /// <summary>
+    /// Ölçülmemiş değerin yerine yazılan işaret.
+    /// </summary>
+    public const string OlcumYok = "—";
 
     /// <summary>
     /// Antrenörün notu; yoksa boş.

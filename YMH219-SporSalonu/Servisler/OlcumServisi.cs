@@ -128,23 +128,6 @@ public class OlcumServisi
                 : $" · −{Sayi(-fark)} kg";
         }
 
-        List<string> ayrinti = new List<string>();
-        if (o.YagOrani is double yag)
-            ayrinti.Add($"Yağ %{Sayi(yag)}");
-        if (o.KasKutlesiKg is double kas)
-            ayrinti.Add($"Kas {Sayi(kas)} kg");
-        List<string> cevre = new List<string>();
-        if (o.BelCm is double bel)
-            cevre.Add($"Bel {Sayi(bel)}");
-        if (o.KalcaCm is double kalca)
-            cevre.Add($"Kalça {Sayi(kalca)}");
-        if (o.GogusCm is double gogus)
-            cevre.Add($"Göğüs {Sayi(gogus)}");
-        if (o.KolCm is double kol)
-            cevre.Add($"Kol {Sayi(kol)}");
-        if (cevre.Count > 0)
-            ayrinti.Add(string.Join(" · ", cevre) + " cm");
-
         return new OlcumKarti
         {
             Id = o.Id,
@@ -155,10 +138,22 @@ public class OlcumServisi
                 o.Tarih.ToString("dd.MM.yyyy", turkce)
                 + (o.OlcenAntrenor == null ? "" : $" · {o.OlcenAntrenor.AdSoyad} ölçtü"),
             AnaMetin = $"{Sayi(o.KiloKg)} kg · BMI {Sayi(o.Bmi)}{degisim}",
-            AyrintiMetni =
-                ayrinti.Count == 0 ? "Başka değer ölçülmedi" : string.Join(" · ", ayrinti),
+            YagMetni = Deger(o.YagOrani, "%", ""),
+            KasMetni = Deger(o.KasKutlesiKg, "", " kg"),
+            BelMetni = Deger(o.BelCm, "", " cm"),
+            KalcaMetni = Deger(o.KalcaCm, "", " cm"),
+            GogusMetni = Deger(o.GogusCm, "", " cm"),
+            KolMetni = Deger(o.KolCm, "", " cm"),
             Not = o.Not ?? "",
         };
+    }
+
+    /// <summary>
+    /// Ölçülen değeri ön ve son ekiyle yazar ("%22,1", "84 cm"); ölçülmediyse "—".
+    /// </summary>
+    private static string Deger(double? deger, string onEk, string sonEk)
+    {
+        return deger is double d ? onEk + Sayi(d) + sonEk : OlcumKarti.OlcumYok;
     }
 
     private static string Sayi(double deger)
