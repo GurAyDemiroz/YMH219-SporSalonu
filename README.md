@@ -1,10 +1,102 @@
-# YMH219-SporSalonu
+# Spor Salonu Yönetim Paneli
 
-Nesne Tabanlı Programlama dersi dönem projesi: bir spor salonunun üye, paket, üyelik, ödeme ve giriş kayıtlarını tutan Windows Forms uygulaması.
+Nesne Tabanlı Programlama (YMH219) dersi dönem projesi. Bir spor salonunun üye, paket, üyelik, ödeme, dondurma, turnike girişi, vücut ölçümü ve antrenman programı kayıtlarını tutan Windows Forms masaüstü uygulaması. Yönetici, resepsiyon ve antrenör olmak üzere üç rolle çalışır; her personel kendi 6 haneli PIN'iyle girer.
 
-- .NET 10, Windows Forms, DevExpress 26.1
-- Veritabanı: SQLite (Entity Framework Core)
+![Pano](belgeler/ekran/02-pano.png)
 
-## Ayar dosyası
+## Özellikler
 
-`YMH219-SporSalonu/appsettings.ornek.json` dosyasını aynı klasöre `appsettings.json` adıyla kopyalayıp değerleri kendi bilgisayarınıza göre değiştirin. `appsettings.json` depoya eklenmez.
+- **Giriş ve roller:** açılışta kişi kartları ve tuş takımı; PIN düz saklanmaz (tuzlu özet), dört yanlış denemede kısa bekletme. Yönetici her şeyi görür; Resepsiyon üye, üyelik satışı, ödeme ve turnikeyle çalışır, paketleri yalnız görür; Antrenör yalnız kendi üyelerini, ölçümlerini ve programlarını görür. Yetki menüde ve servislerde ayrı ayrı denetlenir.
+- **Pano:** aktif üye, bu hafta bitecek üyelikler, salonda şu an bulunan kişi sayısı, açık borç; son 12 ayın gelir grafiği (yalnız Yönetici) ve yenilememe olasılığı yüksek üyeler.
+- **Üyeler:** ekle, düzenle, ara, süz, pasife al; kalan gün çubuğu; listeyi A4 yatay PDF olarak kaydetme.
+- **Paketler:** süre, fiyat, dondurma hakkı; satıştan kaldırma.
+- **Üyelikler:** satış, yenileme zinciri (önceki üyelik bağlantısı), dondurma ve dondurmayı erken bitirme.
+- **Ödemeler:** ödeme ve iade kaydı, makbuz PDF'i.
+- **Turnike:** üye numarasıyla giriş; süresi dolmuş ya da dondurulmuş üyeye ret, içerideki üye numarasını yeniden okutunca çıkış.
+- **Ölçümler:** kilo, boy, yağ oranı ve çevre ölçüleri; kilo ve yağ oranı grafiği.
+- **Antrenman programı:** yapay zekâ ile taslak program (aşağıda).
+- **Personel:** kullanıcı ekleme, rol verme, PIN sıfırlama; son aktif yönetici pasife alınamaz.
+- **Ayarlar:** dokuz vurgu rengi, açık ve koyu tema; seçim kalıcı saklanır.
+
+## Ekran görüntüleri
+
+| Giriş | Üyeler |
+|---|---|
+| ![Giriş](belgeler/ekran/01-giris.png) | ![Üyeler](belgeler/ekran/03-uyeler.png) |
+| **Üyelikler** | **Turnike** |
+| ![Üyelikler](belgeler/ekran/04-uyelikler.png) | ![Turnike](belgeler/ekran/05-turnike.png) |
+| **Ölçümler** | **Antrenman programı** |
+| ![Ölçümler](belgeler/ekran/06-olcumler.png) | ![Antrenman programı](belgeler/ekran/07-antrenman-programi.png) |
+
+## Teknolojiler
+
+- C#, .NET 10, Windows Forms
+- DevExpress WinForms 26.1 (ItemsView + HTML/CSS şablonları, grafikler); deneme sürümü
+- SQLite + Entity Framework Core 10 (Code First, göçler)
+- ML.NET 6.0 (yenilememe tahmini)
+- Ollama ya da OpenAI uyumlu bir API (antrenman programı)
+- xUnit (birim testleri), CSharpier (kod biçimi), Inno Setup 7 (kurulum dosyası)
+
+## Çalıştırma
+
+Gerekenler: Windows 10/11 ve .NET 10 SDK. DevExpress paketleri nuget.org'dan iner (deneme sürümü; deneme süresi bitince lisans uyarısı çıkar).
+
+```
+git clone https://github.com/GurAyDemiroz/YMH219-SporSalonu.git
+cd YMH219-SporSalonu
+dotnet run --project YMH219-SporSalonu
+```
+
+Visual Studio ile `YMH219-SporSalonu.slnx` dosyasını açıp çalıştırmak da olur.
+
+- İlk açılışta `sporsalonu.db` programın yanında oluşur ve örnek veriyle (300 üye, üyelikler, ödemeler, girişler) dolar. Örnek veri gerçek kişilere ait değildir.
+- Örnek kullanıcılar: Güray Demiröz (Yönetici), Elif Yıldız (Resepsiyon), Deniz Acar (Antrenör). Depoda PIN yoktur: her kullanıcı ilk girişte 6 haneli PIN'ini iki kez yazıp kendisi belirler.
+- Ayarlar `YMH219-SporSalonu/appsettings.ornek.json` dosyasından okunur. Değiştirmek için aynı klasöre `appsettings.json` adıyla kopyalayın (veritabanı yolu, örnek veri, salon adı, Ollama adresi ve modeli). `appsettings.json` depoya eklenmez.
+
+## Yapay zekâ özellikleri
+
+**Yenilememe tahmini (ML.NET).** Bitmiş üyeliklerin yenilenip yenilenmediği, yenileme zincirinden (`OncekiUyelikId`) çıkarılır ve bitiş gününe kadar bilinen bilgilerle ikili sınıflandırma modeli (`LbfgsLogisticRegression`) eğitilir. Model uygulama açılınca arka planda eğitilir; panoda süren üyeliklerin bitince yenilenmeme olasılığı gösterilir (%60 ve üstü kırmızı, %35 ve üstü turuncu). Sınama değerleri, verinin %20'si ayrılarak ölçülür ve panonun altında yazar; kurulum denemesindeki taze örnek veride 475 bitmiş üyelikle doğruluk 0,74, AUC 0,86, F1 0,57 çıktı. Veri sentetik olduğu için bu sayılar gerçek bir salonu göstermez.
+
+**Antrenman programı (Ollama ya da API).** Antrenör üyeyi, seviyeyi ve haftalık gün sayısını seçer; program üyenin yaşı, hedefi ve son ölçümüyle istenir, kaydedilir ve satırlara ayrıştırılır (ayrıştırılamazsa düz metin kalır). Program taslaktır, antrenör denetler. Kaynak Ayarlar > Yapay zekâ bölümünden seçilir:
+
+- **Ollama (varsayılan):** bilgi bilgisayardan çıkmaz. Ollama kurulu olmalı ve model indirilmiş olmalı: `ollama pull gemma4:e4b-it-qat`. Sanal makinede ekran kartsız (CPU) 3 günlük bir program yaklaşık 3 dakika sürdü. Sunucu kapalıysa uygulama çökmez, Türkçe hata gösterir.
+- **API:** OpenAI uyumlu `/chat/completions` uç noktası (Google Gemini, OpenAI ya da özel adres). Anahtar Windows DPAPI ile şifrelenip kullanıcının klasöründe saklanır. API'ye üyenin adı, telefonu ve sağlık notu gönderilmez.
+
+Uygulamada sessiz geçiş yoktur: seçilen kaynak çalışmazsa öbürüne kendiliğinden geçilmez.
+
+## Testleri çalıştırma
+
+`YMH219-SporSalonu.Testler` ayrı bir xUnit projesidir: giriş kuralları, dondurma denetimi, doğrulayıcılar, yapay zekâ cevabını ayrıştırma, yetki ve veritabanıyla servis testleri (29 test). Windows'ta depo kökünde:
+
+```
+dotnet test
+```
+
+Veritabanlı testler test klasöründe ayrı bir `testler.db` kullanır, her koşuda sıfırdan oluşturur; uygulamanın veritabanına dokunmaz.
+
+## Kurulum dosyası (setup.exe)
+
+`kurulum/SporSalonu.iss` bir Inno Setup 7 betiğidir. Depo kökünde:
+
+```
+dotnet publish YMH219-SporSalonu -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o kurulum\yayim
+"C:\Program Files\Inno Setup 7\ISCC.exe" kurulum\SporSalonu.iss
+```
+
+Kurulum dosyası `kurulum\cikti\SporSalonu-Kurulum-1.0.0.exe` olarak oluşur. .NET çalışma ortamı içindedir, hedef bilgisayara ayrıca bir şey kurmak gerekmez. Kurulum kullanıcı başınadır (`%LOCALAPPDATA%\Programs`, yönetici izni istemez), çünkü veritabanı programın yanında tutulur. Kaldırınca program dosyaları ve kısayollar silinir, veritabanı kullanıcı verisi olarak kalır.
+
+Hazır setup.exe bu depoda ve GitHub Releases'ta yoktur: içindeki DevExpress bileşenleri deneme sürümüdür ve deneme lisansı dağıtıma izin vermez.
+
+## Proje yapısı
+
+- `YMH219-SporSalonu/Varliklar` — varlık sınıfları (Kisi, Uye, Antrenor, Kullanici, Paket, Uyelik, Odeme, Dondurma, Giris, VucutOlcumu, AntrenmanProgrami…)
+- `YMH219-SporSalonu/Veri` — EF Core bağlamı ve örnek veri; `Migrations` — veritabanı göçleri
+- `YMH219-SporSalonu/Servisler` — iş kuralları, doğrulayıcılar, PDF, yapay zekâ istemcileri, tahmin
+- `YMH219-SporSalonu/Moduller` — ekranlar ve formlar
+- `YMH219-SporSalonu/Arayuz` — tema, vurgu rengi, HTML/CSS şablonları, logo
+- `YMH219-SporSalonu.Testler` — birim testleri
+- `kurulum` — Inno Setup betiği
+
+## Yapay zekâ beyanı
+
+Bu projenin kodu, testleri ve belgeleri (bu README dahil) Anthropic'in Claude yapay zekâ asistanıyla birlikte yazıldı. Özellik, tasarım ve kapsam kararlarını Güray Demiröz verdi; kodun büyük bölümünü Claude yazdı. Her parça derlendi ve Windows sanal makinesinde denendi. Uygulamanın kendi yapay zekâ özellikleri ise ML.NET (yenilememe tahmini) ve Ollama ya da kullanıcının seçtiği OpenAI uyumlu API'dir (antrenman programı).
