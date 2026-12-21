@@ -30,6 +30,10 @@
 
 .bilgi {
     flex-grow: 1;
+    /* Genişlik içerikten bağımsız: uzun ad kartı genişletmesin, sütunlar her kartta aynı yerde başlasın. */
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 }
@@ -57,8 +61,10 @@
     color: VURGU_YAZI;
 }
 
+/* "Donduruldu" en uzun durum yazısı; nokta ile birlikte sığsın, fiyata yapışmasın. */
 .rozet-kutusu {
-    width: 96px;
+    width: 112px;
+    margin-left: 8px;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;

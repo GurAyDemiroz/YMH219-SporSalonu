@@ -42,6 +42,10 @@
 
 .bilgi {
     flex-grow: 1;
+    /* Genişlik içerikten bağımsız: uzun ad kartı genişletmesin, sütunlar her kartta aynı yerde başlasın. */
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 }

@@ -98,7 +98,7 @@ public class UyelerModulu : ModulTemeli
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         aramaKutusu.Location = new Point(16, 16);
-        aramaKutusu.Width = 280;
+        aramaKutusu.Width = 200;
         aramaKutusu.Properties.NullValuePrompt = "Ad, soyad, üye no ya da telefon ara";
         aramaKutusu.EditValueChanged += (s, e) =>
         {
@@ -107,8 +107,8 @@ public class UyelerModulu : ModulTemeli
             aramaZamanlayicisi.Start();
         };
 
-        durumSuzgeci.Location = new Point(308, 16);
-        durumSuzgeci.Width = 150;
+        durumSuzgeci.Location = new Point(226, 16);
+        durumSuzgeci.Width = 130;
         durumSuzgeci.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         durumSuzgeci.Properties.Items.AddRange(
             new[]
@@ -125,7 +125,7 @@ public class UyelerModulu : ModulTemeli
         durumSuzgeci.SelectedIndex = 0;
         durumSuzgeci.SelectedIndexChanged += (s, e) => Suz();
 
-        sayac.Location = new Point(474, 20);
+        sayac.Location = new Point(368, 20);
         sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
 
         yeniUyeDugmesi.Text = "+  Yeni üye";

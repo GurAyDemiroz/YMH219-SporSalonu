@@ -5,8 +5,8 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin: 4px 16px;
-    padding: 10px 16px;
+    margin: 4px 8px;
+    padding: 10px 12px;
     border-radius: 12px;
     border: 1px solid rgba(128, 128, 128, 0.28);
     background-color: @Window;
@@ -27,19 +27,25 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-right: 14px;
+    margin-right: 10px;
 }
 
-/* Ad sütunu sabit, paket sütunu esnek: dar pencerede ad alt satıra kaymasın. */
+/* Ad sütunu sabit, paket sütunu esnek: dar pencerede ad alt satıra kaymasın, uzun ad üç noktayla kısalır.
+   Sütun genişlikleri en küçük pencereye (1000 px, içerik ~744 px) göre seçildi. */
 .kisi {
-    width: 180px;
+    width: 156px;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    margin-right: 8px;
 }
 
 .ad, .ad-pasif {
     font-size: 15px;
     font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .alt {
@@ -49,6 +55,10 @@
 
 .paket {
     flex-grow: 1;
+    /* Genişlik içerikten bağımsız: uzun ad kartı genişletmesin, sütunlar her kartta aynı yerde başlasın. */
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     white-space: nowrap;
@@ -58,10 +68,12 @@
 .paket-ad {
     font-size: 13px;
     font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .kalan {
-    width: 132px;
+    width: 126px;
     display: flex;
     flex-direction: column;
 }
@@ -71,7 +83,7 @@
 }
 
 .durum-kutusu {
-    width: 112px;
+    width: 104px;
     display: flex;
     flex-direction: row;
 }
@@ -79,7 +91,7 @@
 .islemler {
     display: flex;
     flex-direction: row;
-    margin-left: 16px;
+    margin-left: 8px;
 }
 
 .kart-dugme {
