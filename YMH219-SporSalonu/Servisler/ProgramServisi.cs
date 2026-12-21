@@ -278,7 +278,16 @@ public class ProgramServisi
         s.AppendLine("- tekrar alanı \"8-12\" ya da \"30 sn\" gibi kısa yazılsın.");
         s.AppendLine("- Vücut ağırlığıyla ya da makinede yapılan egzersizde agirlikKg null olsun;");
         s.AppendLine("  serbest ağırlıkta seviyeye ve kiloya uygun başlangıç ağırlığı ver.");
-        s.AppendLine("- Sağlık notu varsa ona zarar verecek egzersizi koyma.");
+        s.AppendLine(
+            "- Sağlık notu varsa egzersizleri seçerken dikkate al, ona zarar verecek egzersizi koyma."
+        );
+        s.AppendLine(
+            "- Program kâğıda basılıp üyeye verilir: not alanında, gün odağında ve egzersiz"
+        );
+        s.AppendLine(
+            "  adında hiçbir hastalık, ilaç ya da sakatlık adı geçmesin. Gerekirse yalnız"
+        );
+        s.AppendLine("  \"sağlık durumunuza uygun\" gibi genel söyle.");
         s.AppendLine("- not alanında 2–3 cümlelik ısınma, beslenme ve ilerleme önerisi yaz.");
         return s.ToString();
     }
