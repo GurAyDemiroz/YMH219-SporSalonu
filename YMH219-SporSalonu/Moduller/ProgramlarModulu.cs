@@ -67,7 +67,7 @@ public class ProgramlarModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = 60;
+        ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         ozet.Location = new Point(16, 22);

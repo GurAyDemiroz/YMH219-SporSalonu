@@ -32,7 +32,7 @@ public class TurnikeModulu : ModulTemeli
         UstSeridiKur();
 
         sonucKarti.Dock = DockStyle.Top;
-        sonucKarti.Height = 150;
+        sonucKarti.Height = LogicalToDeviceUnits(150);
         SonucuGoster(null);
 
         grid.Dock = DockStyle.Fill;
@@ -69,11 +69,11 @@ public class TurnikeModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = 60;
+        ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
 
         uyeNoKutusu.Location = new Point(16, 16);
-        uyeNoKutusu.Width = 220;
+        uyeNoKutusu.Width = LogicalToDeviceUnits(220);
         uyeNoKutusu.Properties.NullValuePrompt = "Üye no, örn. SS-0042";
         uyeNoKutusu.Properties.CharacterCasing = CharacterCasing.Upper;
         uyeNoKutusu.KeyDown += (s, e) =>

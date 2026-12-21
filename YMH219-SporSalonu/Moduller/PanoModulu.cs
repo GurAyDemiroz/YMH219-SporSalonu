@@ -35,7 +35,7 @@ public class PanoModulu : ModulTemeli
     public PanoModulu()
     {
         serit.Dock = DockStyle.Top;
-        serit.Height = 164;
+        serit.Height = LogicalToDeviceUnits(164);
         Sablon.Yukle(serit.HtmlTemplate, "Pano");
 
         RiskPaneliniKur();
@@ -120,7 +120,7 @@ public class PanoModulu : ModulTemeli
 
         riskBasligi.Dock = DockStyle.Top;
         riskBasligi.AutoSizeMode = LabelAutoSizeMode.None;
-        riskBasligi.Height = 34;
+        riskBasligi.Height = LogicalToDeviceUnits(34);
         riskBasligi.Padding = new Padding(10, 8, 0, 0);
         riskBasligi.Appearance.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         riskBasligi.Text = "Yenilemeyebilecek üyeler";

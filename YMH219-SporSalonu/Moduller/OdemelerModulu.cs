@@ -70,11 +70,11 @@ public class OdemelerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = 60;
+        ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         donemSecici.Location = new Point(16, 18);
-        donemSecici.Width = 140;
+        donemSecici.Width = LogicalToDeviceUnits(140);
         donemSecici.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         donemSecici.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Combo));
         donemSecici.Properties.Items.AddRange(

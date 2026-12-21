@@ -94,11 +94,11 @@ public class OlcumlerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = 60;
+        ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         uyeSecici.Location = new Point(16, 18);
-        uyeSecici.Width = 300;
+        uyeSecici.Width = LogicalToDeviceUnits(300);
         uyeSecici.Properties.AutoComplete = true;
         uyeSecici.Properties.CaseSensitiveSearch = false;
         uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
@@ -136,7 +136,7 @@ public class OlcumlerModulu : ModulTemeli
     private void GrafigiKur()
     {
         grafik.Dock = DockStyle.Top;
-        grafik.Height = 240;
+        grafik.Height = LogicalToDeviceUnits(240);
         grafik.BorderOptions.Visibility = DefaultBoolean.False;
         grafik.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
         grafik.Legend.AlignmentVertical = LegendAlignmentVertical.Top;

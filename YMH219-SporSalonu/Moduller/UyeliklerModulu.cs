@@ -70,11 +70,11 @@ public class UyeliklerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = 60;
+        ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         bitenlerKutusu.Location = new Point(16, 20);
-        bitenlerKutusu.Width = 260;
+        bitenlerKutusu.Width = LogicalToDeviceUnits(260);
         bitenlerKutusu.Text = "Biten ve iptal edilenleri de göster";
         bitenlerKutusu.CheckedChanged += (s, e) => Suz();
 
