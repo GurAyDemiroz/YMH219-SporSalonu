@@ -168,6 +168,7 @@ public class UyeliklerModulu : ModulTemeli
                 MessageBoxIcon.Warning
             );
         Yenile();
+        KartaGit(kart.Id);
     }
 
     /// <summary>
@@ -183,7 +184,25 @@ public class UyeliklerModulu : ModulTemeli
             return;
         using DondurmaFormu form = new DondurmaFormu(hak);
         if (form.ShowDialog(FindForm()) == DialogResult.OK)
+        {
             Yenile();
+            KartaGit(uyelikId);
+        }
+    }
+
+    /// <summary>
+    /// Liste baştan bağlandıktan sonra işlem yapılan kartı seçer ve görünür yere kaydırır (yoksa liste en üste
+    /// döner, kart aşağıda kalır). Bitiş tarihi değişen kart sıralamada yer değiştirdiği için kimliğiyle aranır.
+    /// </summary>
+    /// <param name="uyelikId">Bulunacak üyelik.</param>
+    private void KartaGit(int uyelikId)
+    {
+        int indeks = gorunen.FindIndex(k => k.Id == uyelikId);
+        if (indeks < 0)
+            return;
+        int satir = liste.GetRowHandle(indeks);
+        liste.FocusedRowHandle = satir;
+        liste.MakeRowVisible(satir);
     }
 
     /// <summary>
