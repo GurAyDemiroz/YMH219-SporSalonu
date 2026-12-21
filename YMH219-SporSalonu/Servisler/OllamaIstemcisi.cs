@@ -38,6 +38,11 @@ public class OllamaIstemcisi : IMetinUretici
 
     public string ModelAdi { get; }
 
+    /// <summary>
+    /// Ollama aynı bilgisayarda çalışır (adres başka bir makineyi gösterse de salonun kendi ağıdır).
+    /// </summary>
+    public bool Yerel => true;
+
     public async Task<string> UretAsync(string istem, object? jsonSemasi, CancellationToken iptal)
     {
         Dictionary<string, object> govde = new Dictionary<string, object>

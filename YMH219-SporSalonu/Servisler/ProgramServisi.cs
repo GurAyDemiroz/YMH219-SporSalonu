@@ -12,7 +12,8 @@ namespace YMH219_SporSalonu.Servisler;
 /// </summary>
 /// <remarks>
 /// Model yalnız <see cref="IMetinUretici"/> arayüzüyle tanınır; varsayılan uygulama yerel Ollama'dır.
-/// İstem üyenin yaşından, cinsiyetinden, hedefinden, sağlık notundan ve son vücut ölçümünden kurulur.
+/// İstem üyenin yaşından, cinsiyetinden, hedefinden ve son vücut ölçümünden kurulur; sağlık notu yalnız
+/// model yerelse (<see cref="IMetinUretici.Yerel"/>) eklenir, internetteki API'ye gönderilmez.
 /// Cevap şemaya uyarsa egzersizler <see cref="ProgramSatiri"/> olarak ayrıca saklanır; uymazsa program
 /// düz metin olarak kalır. Antrenör yalnız kendine bağlı üyelerin programlarını görür ve üretir.
 /// </remarks>
@@ -40,6 +41,11 @@ public class ProgramServisi
     /// Programı üretecek modelin adı (formda gösterilir).
     /// </summary>
     public string ModelAdi => uretici.ModelAdi;
+
+    /// <summary>
+    /// Model bu bilgisayarda mı; formdaki gizlilik cümlesi buna göre seçilir.
+    /// </summary>
+    public bool Yerel => uretici.Yerel;
 
     /// <summary>
     /// Hedefin ekranda ve istemde kullanılan Türkçe adı.
@@ -178,7 +184,7 @@ public class ProgramServisi
                 .FirstOrDefault();
         }
 
-        string istem = IstemKur(uye, olcum, seviye, haftalikGun, ekNot);
+        string istem = IstemKur(uye, olcum, seviye, haftalikGun, ekNot, uretici.Yerel);
         string cevap = await uretici.UretAsync(istem, ProgramAyristirici.Sema, iptal);
         if (string.IsNullOrWhiteSpace(cevap))
             throw new MetinUretilemediException("Model boş cevap verdi. Bir kez daha deneyin.");
@@ -221,15 +227,17 @@ public class ProgramServisi
     }
 
     /// <summary>
-    /// Modele gönderilen Türkçe istem. Kişisel bilgilerden yalnız yaş, cinsiyet, ölçüler ve sağlık notu gider;
-    /// ad, telefon ve e-posta gönderilmez.
+    /// Modele gönderilen Türkçe istem. Kişisel bilgilerden yalnız yaş, cinsiyet ve ölçüler gider; ad, telefon
+    /// ve e-posta hiç gönderilmez, sağlık notu yalnız yerel modele gider.
     /// </summary>
+    /// <param name="saglikNotuEkle">Model yerelse <see langword="true"/>; API'de sağlık notu isteme konmaz.</param>
     public static string IstemKur(
         Uye uye,
         VucutOlcumu? olcum,
         string seviye,
         int haftalikGun,
-        string? ekNot
+        string? ekNot,
+        bool saglikNotuEkle
     )
     {
         StringBuilder s = new StringBuilder();
@@ -257,7 +265,7 @@ public class ProgramServisi
         }
         else
             s.AppendLine("- Vücut ölçümü yok.");
-        if (!string.IsNullOrWhiteSpace(uye.SaglikNotu))
+        if (saglikNotuEkle && !string.IsNullOrWhiteSpace(uye.SaglikNotu))
             s.AppendLine($"- Sağlık notu: {uye.SaglikNotu.Trim()}");
         if (!string.IsNullOrWhiteSpace(ekNot))
             s.AppendLine($"- Antrenörün isteği: {ekNot.Trim()}");

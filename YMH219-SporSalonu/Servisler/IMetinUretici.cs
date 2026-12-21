@@ -4,9 +4,9 @@ namespace YMH219_SporSalonu.Servisler;
 /// İstemi alıp yapay zekâ modelinden metin cevabı üreten sınıfların ortak sözleşmesi.
 /// </summary>
 /// <remarks>
-/// Program servisi modeli yalnız bu arayüz üzerinden tanır. Bugün tek uygulaması
-/// <see cref="OllamaIstemcisi"/>; başka bir model sağlayıcısı eklemek için yalnız bu arayüzü
-/// uygulayan yeni bir sınıf yazmak yeter, servis değişmez.
+/// Program servisi modeli yalnız bu arayüz üzerinden tanır. İki uygulaması var: aynı bilgisayardaki
+/// <see cref="OllamaIstemcisi"/> ve internetteki <see cref="ApiIstemcisi"/>. Hangisinin kullanılacağını
+/// kullanıcı seçer; servis yalnız arayüzü bilir (çok biçimlilik).
 /// </remarks>
 public interface IMetinUretici
 {
@@ -14,6 +14,12 @@ public interface IMetinUretici
     /// Cevabı üreten modelin adı; programla birlikte veritabanına yazılır.
     /// </summary>
     string ModelAdi { get; }
+
+    /// <summary>
+    /// İstem bu bilgisayarda mı kalıyor. <see langword="false"/> ise istem internete gider; üyenin sağlık
+    /// notu gibi hassas bilgiler isteme konmaz.
+    /// </summary>
+    bool Yerel { get; }
 
     /// <summary>
     /// İstemi modele gönderir ve cevabı döndürür.
