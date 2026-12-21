@@ -1,12 +1,13 @@
 /* Üye kartı (uygulama A): gri dairede baş harfler, ad ve numara, paket ve bitiş,
-   kalan gün çubuğu, noktalı durum. */
+   kalan gün çubuğu, noktalı durum. 21.12'de biraz büyütüldü (Güray): kart dolgusu, avatar ve yazılar
+   bir adım büyük; sütun genişlikleri 1024x768'de paket sütununa ~115 px kalacak kadar. */
 
 .kart {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin: 4px 8px;
-    padding: 10px 12px;
+    margin: 5px 8px;
+    padding: 13px 14px;
     border-radius: 12px;
     border: 1px solid rgba(128, 128, 128, 0.28);
     background-color: @Window;
@@ -17,12 +18,12 @@
 }
 
 .avatar, .avatar-pasif {
-    width: 40px;
-    height: 40px;
-    border-radius: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
     background-color: @Control;
     color: @ControlText;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -33,7 +34,7 @@
 /* Ad sütunu sabit, paket sütunu esnek: dar pencerede ad alt satıra kaymasın, uzun ad üç noktayla kısalır.
    Sütun genişlikleri en küçük pencereye (1000 px, içerik ~744 px) göre seçildi. */
 .kisi {
-    width: 156px;
+    width: 168px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -41,7 +42,7 @@
 }
 
 .ad, .ad-pasif {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: bold;
     white-space: nowrap;
     overflow: hidden;
@@ -49,7 +50,7 @@
 }
 
 .alt {
-    font-size: 12px;
+    font-size: 13px;
     margin-top: 2px;
 }
 
@@ -66,7 +67,7 @@
 }
 
 .paket-ad {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -79,7 +80,7 @@
 }
 
 .kalan-yazi {
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .durum-kutusu {
@@ -96,16 +97,16 @@
 
 /* Düğmelerin genişliği yazıya göre değişmez ("Pasife al" / "Geri al"), kartlar arasında hiza kaymaz. */
 .kart-dugme {
-    width: 64px;
+    width: 66px;
     display: flex;
     justify-content: center;
     text-align: center;
     white-space: nowrap;
-    padding: 4px 0;
+    padding: 5px 0;
     margin-left: 6px;
     border-radius: 8px;
     border: 1px solid rgba(128, 128, 128, 0.28);
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .kart-dugme:hover {
