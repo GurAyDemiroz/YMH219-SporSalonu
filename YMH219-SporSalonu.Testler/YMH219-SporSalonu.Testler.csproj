@@ -24,4 +24,10 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <!-- Servis testleri uygulamanın sporsalonu.db'sine değil, test klasöründeki testler.db'ye yazar
+       (Ayarlar bu dosyayı appsettings.ornek.json'dan sonra okur). -->
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

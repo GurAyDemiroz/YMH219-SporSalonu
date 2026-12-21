@@ -483,6 +483,8 @@ $RECYCLE.BIN/
 
 # Proje ayarlari ve yerel veritabani (depoda yalnizca appsettings.ornek.json durur)
 appsettings.json
+# Test projesinin ayari gizli degil (yalniz testler.db yolunu verir), depoda durur
+!YMH219-SporSalonu.Testler/appsettings.json
 *.db
 *.db-shm
 *.db-wal
