@@ -98,6 +98,16 @@ public static class Vurgu
         dugme.Appearance.ForeColor = ColorTranslator.FromHtml(UstundekiYazi(Secili.Renk));
         dugme.Appearance.Options.UseBackColor = true;
         dugme.Appearance.Options.UseForeColor = true;
+
+        // Devre dışı düğme (örneğin istek sürerken "Hazırla") vurgu renginde kalırsa basılabilir sanılır:
+        // rengi griye karıştırılır, yazı soluk olur.
+        string soluk = Karistir(Secili.Renk, "#808080", 0.7);
+        dugme.AppearanceDisabled.BackColor = ColorTranslator.FromHtml(soluk);
+        dugme.AppearanceDisabled.ForeColor = ColorTranslator.FromHtml(
+            Karistir(UstundekiYazi(soluk), soluk, 0.45)
+        );
+        dugme.AppearanceDisabled.Options.UseBackColor = true;
+        dugme.AppearanceDisabled.Options.UseForeColor = true;
     }
 
     /// <summary>

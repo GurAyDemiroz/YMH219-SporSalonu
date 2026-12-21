@@ -65,13 +65,15 @@ public class PanoServisi
             ozet.DorduncuBaslik = "Açık borç";
             ozet.DorduncuDeger = tutar.ToString("N0", turkce) + " ₺";
             ozet.DorduncuAlt = $"{sayi} üyelikte";
+            ozet.DorduncuSimge = "\uE8C7";
         }
         else
         {
             Dictionary<RiskSinifi, int> siniflar = new TahminServisi().SinifSayilari();
             ozet.DorduncuBaslik = "Yüksek riskli üye";
             ozet.DorduncuDeger = siniflar.GetValueOrDefault(RiskSinifi.Yuksek).ToString(turkce);
-            ozet.DorduncuAlt = "yenilemeyebilir (tahmin)";
+            ozet.DorduncuAlt = "ML.NET tahmini";
+            ozet.DorduncuSimge = "\uE7BA";
         }
         return ozet;
     }
@@ -138,4 +140,9 @@ public class PanoOzeti
     public string DorduncuBaslik { get; set; } = "";
     public string DorduncuDeger { get; set; } = "";
     public string DorduncuAlt { get; set; } = "";
+
+    /// <summary>
+    /// Dördüncü kutunun Segoe MDL2 simgesi: ödeme kartı (açık borç) ya da uyarı (yüksek risk).
+    /// </summary>
+    public string DorduncuSimge { get; set; } = "";
 }
