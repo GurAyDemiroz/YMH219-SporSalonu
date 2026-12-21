@@ -11,6 +11,7 @@ namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
 /// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), altta yenilemeyebilecek üyeler.
+/// Gelir ve tahmin iki ayrı bölümdür: her birinin kendi başlığı var, aralarında boşluk bırakılır.
 /// </summary>
 /// <remarks>
 /// Riskli üyeler ML.NET tahmininden gelir (TahminServisi). Bugün tahmin yapılmadıysa model arka planda
@@ -23,6 +24,9 @@ public class PanoModulu : ModulTemeli
     private readonly PanoServisi servis = new PanoServisi();
     private readonly TahminServisi tahminServisi = new TahminServisi();
     private readonly HtmlContentControl serit = new HtmlContentControl();
+    private readonly PanelControl gelirPaneli = new PanelControl();
+    private readonly LabelControl gelirBasligi = new LabelControl();
+    private readonly PanelControl bolumArasi = new PanelControl();
     private readonly ChartControl grafik = new ChartControl();
     private readonly Series gelirSerisi = new Series("Net tahsilat", ViewType.Bar);
     private readonly PanelControl riskPaneli = new PanelControl();
@@ -41,15 +45,18 @@ public class PanoModulu : ModulTemeli
         RiskPaneliniKur();
 
         bool gelirGorunur = Yetki.GelirGorebilir;
+        // Yerleştirme sırası: önce eklenen Fill en altta kalır, Top olanlar sonradan eklenen en üstte olacak biçimde dizilir.
+        Controls.Add(riskPaneli);
         if (gelirGorunur)
         {
             GrafigiKur();
-            Controls.Add(grafik);
-            Resize += (s, e) => RiskYuksekliginiAyarla();
+            bolumArasi.Dock = DockStyle.Top;
+            bolumArasi.Height = Olcekli(14);
+            bolumArasi.BorderStyle = BorderStyles.NoBorder;
+            Controls.Add(bolumArasi);
+            Controls.Add(gelirPaneli);
+            Resize += (s, e) => GelirYuksekliginiAyarla();
         }
-        else
-            riskPaneli.Dock = DockStyle.Fill;
-        Controls.Add(riskPaneli);
         Controls.Add(serit);
 
         StilDegisince(() => gelirSerisi.View.Color = SeciliRenk());
@@ -78,16 +85,18 @@ public class PanoModulu : ModulTemeli
 
     private void GrafigiKur()
     {
+        gelirPaneli.Dock = DockStyle.Top;
+        gelirPaneli.BorderStyle = BorderStyles.NoBorder;
+        BolumBasligiKur(gelirBasligi, "Aylık gelir · son 12 ay, iadeler düşülmüş");
+
         grafik.Dock = DockStyle.Fill;
         grafik.BorderOptions.Visibility = DefaultBoolean.False;
         grafik.Legend.Visibility = DefaultBoolean.False;
-        grafik.Titles.Add(
-            new ChartTitle
-            {
-                Text = "Aylık gelir (son 12 ay, iadeler düşülmüş)",
-                Alignment = StringAlignment.Near,
-            }
-        );
+        // Uyarlamalı yerleşim kapalı: alan daralınca (büyük yazı boyutunda) ay etiketleri gizlenmesin.
+        grafik.AutoLayout = false;
+
+        gelirPaneli.Controls.Add(grafik);
+        gelirPaneli.Controls.Add(gelirBasligi);
 
         gelirSerisi.ArgumentDataMember = nameof(AylikGelir.Ay);
         gelirSerisi.ValueDataMembers.AddRange(nameof(AylikGelir.Tutar));
@@ -107,34 +116,48 @@ public class PanoModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Sayı kutularının altında kalan yüksekliğin %55'ini risk paneline verir; kalanını grafik doldurur.
+    /// Sayı kutularının altında kalan yüksekliğin %60'ını gelir bölümüne (başlık + grafik) verir; kalanını
+    /// yenilemeyebilecek üyeler doldurur. Önceden grafik %45 alıyordu, Güray büyük ve uzun görünmesini istedi.
     /// </summary>
-    private void RiskYuksekliginiAyarla()
+    private void GelirYuksekliginiAyarla()
     {
-        riskPaneli.Height = Math.Max(0, (ClientSize.Height - serit.Height) * 55 / 100);
+        int kalan = ClientSize.Height - serit.Height - bolumArasi.Height;
+        gelirPaneli.Height = Math.Max(0, kalan * 60 / 100);
+    }
+
+    /// <summary>
+    /// Bölüm başlığı: kalın, bölümün en üstünde, solda biraz boşlukla. Gelir ve tahmin bölümleri aynı biçimde.
+    /// </summary>
+    private void BolumBasligiKur(LabelControl baslik, string metin)
+    {
+        baslik.Dock = DockStyle.Top;
+        baslik.AutoSizeMode = LabelAutoSizeMode.None;
+        baslik.Height = Olcekli(34);
+        baslik.Padding = new Padding(Olcekli(10), Olcekli(8), 0, 0);
+        baslik.Appearance.Font = YaziBoyutu.Olcekle(new Font("Segoe UI", 11F, FontStyle.Bold));
+        baslik.Text = metin;
     }
 
     private void RiskPaneliniKur()
     {
-        riskPaneli.Dock = DockStyle.Bottom;
+        riskPaneli.Dock = DockStyle.Fill;
         riskPaneli.BorderStyle = BorderStyles.NoBorder;
 
-        riskBasligi.Dock = DockStyle.Top;
-        riskBasligi.AutoSizeMode = LabelAutoSizeMode.None;
-        riskBasligi.Height = Olcekli(34);
-        riskBasligi.Padding = new Padding(10, 8, 0, 0);
-        riskBasligi.Appearance.Font = YaziBoyutu.Olcekle(new Font("Segoe UI", 11F, FontStyle.Bold));
-        riskBasligi.Text = "Yenilemeyebilecek üyeler";
+        BolumBasligiKur(riskBasligi, "Yenilemeyebilecek üyeler");
 
-        modelBilgisi.Dock = DockStyle.Bottom;
+        // Yüzdenin ne olduğu başlığın hemen altında, listeden ayrı; önceden listenin altına bitişikti
+        // ve son kartı yarıya kadar örtüyordu.
+        modelBilgisi.Dock = DockStyle.Top;
         modelBilgisi.AutoSizeMode = LabelAutoSizeMode.Vertical;
-        modelBilgisi.Padding = new Padding(10, 6, 10, 10);
+        modelBilgisi.Padding = new Padding(Olcekli(10), 0, Olcekli(10), Olcekli(6));
         Tema.IkincilYaziyaBoya(modelBilgisi);
         modelBilgisi.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
         riskGrid.Dock = DockStyle.Fill;
         riskGrid.MainView = riskListesi;
         riskListesi.GridControl = riskGrid;
+        // Liste çerçevesiz: bölümün içinde ikinci bir kutu gibi (iç içe) görünmesin.
+        riskListesi.BorderStyle = BorderStyles.NoBorder;
         Sablon.Yukle(riskListesi.HtmlTemplate, "RiskListesi");
         riskListesi.CustomizeItem += (s, e) =>
         {
