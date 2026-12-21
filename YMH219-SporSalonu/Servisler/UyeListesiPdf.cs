@@ -1,8 +1,7 @@
 using System.Diagnostics;
+using System.Drawing.Printing;
 using System.Globalization;
-using DevExpress.Drawing;
-using DevExpress.Drawing.Printing;
-using DevExpress.XtraPrinting;
+using Parca = YMH219_SporSalonu.Servisler.BaskiBelgesi.Parca;
 
 namespace YMH219_SporSalonu.Servisler;
 
@@ -10,20 +9,19 @@ namespace YMH219_SporSalonu.Servisler;
 /// Üye listesini A4 yatay sayfalara tablo olarak çizer ve Belgelerim\SporSalonu\Listeler klasörüne PDF kaydeder.
 /// </summary>
 /// <remarks>
-/// Makbuzdaki yol kullanılır (<see cref="MakbuzOlusturucu"/>): PrintingSystemBase + LinkBase, ek paket yok.
-/// Bu kez belgenin bölümleri ayrı olaylarda çizilir: başlık bir kez (ReportHeader), sütun adları her sayfanın
-/// üstünde (DetailHeader), satırlar (Detail) ve sayfa numarası (MarginalFooter). Satırlar sayfaya sığmayınca
-/// yazdırma çekirdeği sonraki sayfaya kendisi taşır.
+/// Makbuzdaki yol kullanılır (<see cref="MakbuzOlusturucu"/>): PrintDocument + "Microsoft Print to PDF", ek paket
+/// yok. Belge parçalardan kurulur: başlık bir kez, sütun adları, her üye için bir satır. Satırlar sayfaya sığmayınca
+/// <see cref="BaskiBelgesi"/> sonraki sayfaya geçirir, sütun adlarını o sayfanın başında yineler ve her sayfanın
+/// altına "Sayfa 2 / 5" yazar.
 /// </remarks>
 public static class UyeListesiPdf
 {
     private static readonly CultureInfo turkce = new CultureInfo("tr-TR");
-    private static readonly Color yaziRengi = Color.FromArgb(33, 37, 41);
-    private static readonly Color solukRenk = Color.FromArgb(134, 142, 150);
-    private static readonly Color cizgiRengi = Color.FromArgb(222, 226, 230);
-    private static readonly Color baslikZemini = Color.FromArgb(241, 243, 245);
-    private static readonly Color satirZemini = Color.FromArgb(248, 249, 250);
-    private const string yaziTipi = "Segoe UI";
+    private static readonly Color yaziRengi = BaskiBelgesi.YaziRengi;
+    private static readonly Color solukRenk = BaskiBelgesi.SolukRenk;
+    private static readonly Color cizgiRengi = BaskiBelgesi.CizgiRengi;
+    private static readonly Color baslikZemini = BaskiBelgesi.BaslikZemini;
+    private static readonly Color satirZemini = BaskiBelgesi.SatirZemini;
     private const float satirBoyu = 22;
 
     /// <summary>
@@ -56,25 +54,22 @@ public static class UyeListesiPdf
     /// <param name="kartlar">Listede o an görünen kartlar (arama ve süzgeç uygulanmış).</param>
     /// <param name="suzgec">Başlığın altında yazacak süzgeç açıklaması, örneğin "Durum: Aktif".</param>
     /// <returns>Kaydedilen dosyanın tam yolu.</returns>
+    /// <exception cref="IOException">PDF yazıcısı yok ya da dosya yazılamadı.</exception>
     public static string Olustur(IReadOnlyList<UyeKarti> kartlar, string suzgec)
     {
         Directory.CreateDirectory(Klasor);
         DateTime simdi = DateTime.Now;
         string yol = Path.Combine(Klasor, $"uye-listesi-{simdi:yyyy-MM-dd-HHmmss}.pdf");
 
-        using PrintingSystemBase ps = new PrintingSystemBase();
-        LinkBase link = new LinkBase(ps)
-        {
-            PaperKind = DXPaperKind.A4,
-            Landscape = true,
-            Margins = new DXMargins(40, 40, 40, 50),
-        };
-        link.CreateReportHeaderArea += (s, e) => BaslikCiz(e.Graph, kartlar, suzgec, simdi);
-        link.CreateDetailHeaderArea += (s, e) => SutunAdlariniCiz(e.Graph);
-        link.CreateDetailArea += (s, e) => SatirlariCiz(e.Graph, kartlar);
-        link.CreateMarginalFooterArea += (s, e) => AltBilgiCiz(e.Graph);
-        link.CreateDocument();
-        ps.ExportToPdf(yol, new PdfExportOptions { DocumentOptions = { Title = "Üye listesi" } });
+        using BaskiBelgesi belge = new BaskiBelgesi(
+            "Üye listesi",
+            PaperKind.A4,
+            true,
+            new Margins(40, 40, 40, 50),
+            true,
+            (olcer, genislik) => Parcalar(kartlar, suzgec, simdi, genislik)
+        );
+        belge.PdfKaydet(yol);
         return yol;
     }
 
@@ -90,43 +85,91 @@ public static class UyeListesiPdf
     }
 
     /// <summary>
+    /// Belgenin parçaları: başlık, sütun adları ve her kart için bir satır (liste boşsa bir ileti).
+    /// </summary>
+    private static List<Parca> Parcalar(
+        IReadOnlyList<UyeKarti> kartlar,
+        string suzgec,
+        DateTime simdi,
+        float genislik
+    )
+    {
+        // Başlıkla tablo arasında 12 birim boşluk kalır (çizgi 78'de, parça 90 boyunda).
+        List<Parca> parcalar = new List<Parca>
+        {
+            new Parca(90, (g, y) => BaslikCiz(g, y, kartlar, suzgec, simdi, genislik)),
+        };
+        Parca sutunAdlari = new Parca(
+            satirBoyu,
+            (g, y) => SutunAdlariniCiz(g, y, genislik),
+            SonrakiyleKalsin: true
+        );
+        parcalar.Add(sutunAdlari);
+        for (int i = 0; i < kartlar.Count; i++)
+        {
+            UyeKarti kart = kartlar[i];
+            bool cift = i % 2 == 1;
+            parcalar.Add(
+                new Parca(satirBoyu, (g, y) => SatiriCiz(g, kart, cift, y, genislik), sutunAdlari)
+            );
+        }
+        if (kartlar.Count == 0)
+            parcalar.Add(
+                new Parca(satirBoyu + 8, (g, y) =>
+                    Yaz(
+                        g,
+                        "Bu süzgeçle eşleşen üye yok.",
+                        0,
+                        y + 8,
+                        genislik,
+                        satirBoyu,
+                        10,
+                        FontStyle.Italic,
+                        solukRenk,
+                        StringAlignment.Center
+                    )
+                )
+            );
+        return parcalar;
+    }
+
+    /// <summary>
     /// İlk sayfanın başı: salon adı, belge adı, oluşturma zamanı, süzgeç ve durumlara göre sayılar.
     /// </summary>
     private static void BaslikCiz(
-        BrickGraphics g,
+        Graphics g,
+        float y,
         IReadOnlyList<UyeKarti> kartlar,
         string suzgec,
-        DateTime simdi
+        DateTime simdi,
+        float genislik
     )
     {
-        float genislik = g.ClientPageSize.Width;
-        g.BackColor = Color.Transparent;
-
-        Yaz(g, Ayarlar.SalonAdi, 0, 0, genislik / 2, 28, 15, DXFontStyle.Bold, yaziRengi);
+        Yaz(g, Ayarlar.SalonAdi, 0, y, genislik / 2, 28, 15, FontStyle.Bold, yaziRengi);
         Yaz(
             g,
             "ÜYE LİSTESİ",
             genislik / 2,
-            4,
+            y + 4,
             genislik / 2,
             24,
             11,
-            DXFontStyle.Bold,
+            FontStyle.Bold,
             yaziRengi,
-            DXStringAlignment.Far
+            StringAlignment.Far
         );
-        Yaz(g, suzgec, 0, 32, genislik / 2, 18, 9, DXFontStyle.Regular, solukRenk);
+        Yaz(g, suzgec, 0, y + 32, genislik / 2, 18, 9, FontStyle.Regular, solukRenk);
         Yaz(
             g,
             simdi.ToString("dd.MM.yyyy HH:mm", turkce),
             genislik / 2,
-            32,
+            y + 32,
             genislik / 2,
             18,
             9,
-            DXFontStyle.Regular,
+            FontStyle.Regular,
             solukRenk,
-            DXStringAlignment.Far
+            StringAlignment.Far
         );
 
         // Durumlara göre sayılar: "120 üye · Aktif 84 · Süresi doldu 20 · …" (yalnız listede olan durumlar).
@@ -135,132 +178,70 @@ public static class UyeListesiPdf
             .OrderByDescending(grup => grup.Count())
             .Select(grup => $"{grup.Key} {grup.Count()}");
         string ozet = string.Join(" · ", new[] { $"{kartlar.Count} üye" }.Concat(dagilim));
-        Yaz(g, ozet, 0, 52, genislik * 0.6f, 18, 9, DXFontStyle.Bold, yaziRengi);
+        Yaz(g, ozet, 0, y + 52, genislik * 0.6f, 18, 9, FontStyle.Bold, yaziRengi);
         Yaz(
             g,
             "Kişisel veri içerir; salon dışına verilmez.",
             genislik * 0.6f,
-            52,
+            y + 52,
             genislik * 0.4f,
             18,
             8,
-            DXFontStyle.Italic,
+            FontStyle.Italic,
             solukRenk,
-            DXStringAlignment.Far
+            StringAlignment.Far
         );
-        g.DrawLine(new PointF(0, 78), new PointF(genislik, 78), cizgiRengi, 1);
-        // Başlıkla tablo arasında boşluk kalsın diye görünmez bir alt sınır.
-        g.DrawEmptyBrick(new RectangleF(0, 78, genislik, 12));
+        BaskiBelgesi.Cizgi(g, 0, y + 78, genislik, y + 78, cizgiRengi);
     }
 
     /// <summary>
-    /// Sütun adları; DetailHeader bölümü olduğu için her sayfanın üstünde yinelenir.
+    /// Sütun adları; satırların başlığı olduğu için her sayfanın üstünde yinelenir.
     /// </summary>
-    private static void SutunAdlariniCiz(BrickGraphics g)
+    private static void SutunAdlariniCiz(Graphics g, float y, float genislik)
     {
-        float genislik = g.ClientPageSize.Width;
-        g.DrawRect(
-            new RectangleF(0, 0, genislik, satirBoyu),
-            BorderSide.Bottom,
-            baslikZemini,
+        BaskiBelgesi.Kutu(g, new RectangleF(0, y, genislik, satirBoyu), baslikZemini, cizgiRengi);
+        float x = 0;
+        foreach (var sutun in sutunlar)
+        {
+            float en = genislik * sutun.Pay;
+            Yaz(g, sutun.Baslik, x + 6, y, en - 6, satirBoyu, 9, FontStyle.Bold, solukRenk);
+            x += en;
+        }
+    }
+
+    /// <summary>
+    /// Bir kartın satırı; okunması kolay olsun diye çift satırların zemini hafif gri.
+    /// </summary>
+    private static void SatiriCiz(Graphics g, UyeKarti kart, bool cift, float y, float genislik)
+    {
+        BaskiBelgesi.Kutu(
+            g,
+            new RectangleF(0, y, genislik, satirBoyu),
+            cift ? satirZemini : Color.White,
             cizgiRengi
         );
         float x = 0;
         foreach (var sutun in sutunlar)
         {
             float en = genislik * sutun.Pay;
-            Yaz(g, sutun.Baslik, x + 6, 0, en - 6, satirBoyu, 9, DXFontStyle.Bold, solukRenk);
+            Yaz(g, sutun.Deger(kart), x + 6, y, en - 6, satirBoyu, 9, FontStyle.Regular, yaziRengi);
             x += en;
         }
     }
 
     /// <summary>
-    /// Her kart için bir satır; okunması kolay olsun diye çift satırların zemini hafif gri.
-    /// </summary>
-    private static void SatirlariCiz(BrickGraphics g, IReadOnlyList<UyeKarti> kartlar)
-    {
-        float genislik = g.ClientPageSize.Width;
-        float y = 0;
-        for (int i = 0; i < kartlar.Count; i++)
-        {
-            g.DrawRect(
-                new RectangleF(0, y, genislik, satirBoyu),
-                BorderSide.Bottom,
-                i % 2 == 1 ? satirZemini : Color.White,
-                cizgiRengi
-            );
-            float x = 0;
-            foreach (var sutun in sutunlar)
-            {
-                float en = genislik * sutun.Pay;
-                Yaz(
-                    g,
-                    sutun.Deger(kartlar[i]),
-                    x + 6,
-                    y,
-                    en - 6,
-                    satirBoyu,
-                    9,
-                    DXFontStyle.Regular,
-                    yaziRengi
-                );
-                x += en;
-            }
-            y += satirBoyu;
-        }
-        if (kartlar.Count == 0)
-            Yaz(
-                g,
-                "Bu süzgeçle eşleşen üye yok.",
-                0,
-                8,
-                genislik,
-                satirBoyu,
-                10,
-                DXFontStyle.Italic,
-                solukRenk,
-                DXStringAlignment.Center
-            );
-    }
-
-    /// <summary>
-    /// Her sayfanın altı: ortada "Sayfa 2 / 5".
-    /// </summary>
-    /// <remarks>
-    /// Sayfa numarası çizim anında bilinmez; PageInfoBrick, sayfalar dizildikten sonra doldurulur.
-    /// </remarks>
-    private static void AltBilgiCiz(BrickGraphics g)
-    {
-        float genislik = g.ClientPageSize.Width;
-        g.Font = new DXFont(yaziTipi, 8, DXFontStyle.Regular);
-        g.StringFormat = new BrickStringFormat(DXStringAlignment.Center, DXStringAlignment.Center);
-        g.DrawPageInfo(
-            PageInfo.NumberOfTotal,
-            "Sayfa {0} / {1}",
-            solukRenk,
-            new RectangleF(0, 0, genislik, 18),
-            BorderSide.None
-        );
-    }
-
-    /// <summary>
-    /// Verilen dikdörtgene tek satır yazı yerleştirir.
+    /// Verilen dikdörtgene yazı yerleştirir (<see cref="BaskiBelgesi.Yaz"/>).
     /// </summary>
     private static void Yaz(
-        BrickGraphics g,
+        Graphics g,
         string metin,
         float x,
         float y,
         float en,
         float boy,
         float punto,
-        DXFontStyle stil,
+        FontStyle stil,
         Color renk,
-        DXStringAlignment hiza = DXStringAlignment.Near
-    )
-    {
-        g.Font = new DXFont(yaziTipi, punto, stil);
-        g.StringFormat = new BrickStringFormat(hiza, DXStringAlignment.Center);
-        g.DrawString(metin, renk, new RectangleF(x, y, en, boy), BorderSide.None);
-    }
+        StringAlignment hiza = StringAlignment.Near
+    ) => BaskiBelgesi.Yaz(g, metin, x, y, en, boy, punto, stil, renk, hiza);
 }

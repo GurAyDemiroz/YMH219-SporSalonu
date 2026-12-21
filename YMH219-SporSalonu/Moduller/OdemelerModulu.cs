@@ -148,8 +148,8 @@ public class OdemelerModulu : ModulTemeli
     /// Makbuzu PDF olarak Belgelerim\SporSalonu\Makbuzlar klasörüne kaydeder ve açar.
     /// </summary>
     /// <remarks>
-    /// Dosya yazılamazsa (klasör izni, aynı PDF başka programda açık) ya da bilgisayarda PDF görüntüleyici yoksa
-    /// program çökmez, hata kullanıcıya gösterilir.
+    /// Dosya yazılamazsa (klasör izni, aynı PDF başka programda açık, "Microsoft Print to PDF" yazıcısı yok) ya da
+    /// bilgisayarda PDF görüntüleyici yoksa program çökmez, hata kullanıcıya gösterilir.
     /// </remarks>
     private void MakbuzAc(int odemeId)
     {

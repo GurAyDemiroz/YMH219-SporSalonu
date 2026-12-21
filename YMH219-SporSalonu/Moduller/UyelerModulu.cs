@@ -172,7 +172,7 @@ public class UyelerModulu : ModulTemeli
     /// Listede o an görünen üyeleri (arama ve durum süzgeci uygulanmış) PDF'e yazar ve açar.
     /// </summary>
     /// <remarks>
-    /// Makbuzdaki gibi: dosya yazılamazsa ya da PDF görüntüleyici yoksa program çökmez, hata gösterilir.
+    /// Makbuzdaki gibi: dosya yazılamazsa, PDF yazıcısı ya da görüntüleyici yoksa program çökmez, hata gösterilir.
     /// </remarks>
     private void PdfKaydet()
     {
