@@ -105,7 +105,8 @@ public class UyeliklerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Karttaki Yenile düğmesi yenileme penceresini, Dondur düğmesi dondurma penceresini açar.
+    /// Karttaki Yenile düğmesi yenileme penceresini, Dondur düğmesi dondurma penceresini açar;
+    /// Dondurmayı bitir açık dondurmayı onayla bitirir.
     /// </summary>
     private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
     {
@@ -115,6 +116,58 @@ public class UyeliklerModulu : ModulTemeli
             SatisFormunuAc(kart.Id);
         else if (e.ElementId == "dondur" && kart.Dondurulabilir)
             DondurmaFormunuAc(kart.Id);
+        else if (e.ElementId == "bitir" && kart.AcikDondurmaId != null)
+            DondurmayiBitir(kart);
+    }
+
+    /// <summary>
+    /// Açık dondurmayı onay sorusundan sonra bugünden itibaren bitirir: üye erken döndüyse ya da ileri tarihli
+    /// dondurmadan vazgeçildiyse.
+    /// </summary>
+    /// <remarks>
+    /// Kullanılmayan gün sayısı soruda gösterilir; hesap <see cref="DondurmaServisi.Bitir"/> ile aynıdır
+    /// (henüz başlamamış dondurmanın hepsi, süren dondurmanın bugünden son gününe kadarki kısmı).
+    /// </remarks>
+    private void DondurmayiBitir(UyelikKarti kart)
+    {
+        DondurmaHakki? hak = dondurmaServisi.HakkiGetir(kart.Id);
+        if (hak?.AcikDondurmaId == null || hak.AcikBaslangic == null || hak.AcikBitis == null)
+            return;
+
+        DateTime bugun = DateTime.Today;
+        DateTime ilk = hak.AcikBaslangic.Value.Date;
+        DateTime son = hak.AcikBitis.Value.Date;
+        bool baslamadi = ilk >= bugun;
+        int kullanilmayan = baslamadi ? (son - ilk).Days + 1 : (son - bugun).Days + 1;
+        string soru =
+            (
+                baslamadi
+                    ? $"{hak.UyeMetni} için {ilk:dd.MM.yyyy} – {son:dd.MM.yyyy} dondurması iptal edilsin mi?"
+                    : $"{hak.UyeMetni} bugün döndü mü? {ilk:dd.MM.yyyy} – {son:dd.MM.yyyy} dondurması dün bitmiş sayılır."
+            )
+            + $"\n\nKullanılmayan {kullanilmayan} gün bitişten düşer ({hak.Bitis:dd.MM.yyyy} → "
+            + $"{hak.Bitis.AddDays(-kullanilmayan):dd.MM.yyyy}) ve dondurma hakkına geri döner.";
+
+        DialogResult cevap = XtraMessageBox.Show(
+            FindForm(),
+            soru,
+            "Dondurmayı bitir",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        );
+        if (cevap != DialogResult.Yes)
+            return;
+
+        string? hata = dondurmaServisi.Bitir(hak.AcikDondurmaId.Value);
+        if (hata != null)
+            XtraMessageBox.Show(
+                FindForm(),
+                hata,
+                "Dondurmayı bitir",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
+        Yenile();
     }
 
     /// <summary>
@@ -152,7 +205,7 @@ public class UyeliklerModulu : ModulTemeli
 
     /// <summary>
     /// Her kart çizilirken durum noktasının rengini üyelik durumuna göre ayarlar; yenilenemeyen kartta Yenile,
-    /// dondurulamayan kartta Dondur düğmesini gizler.
+    /// dondurulamayan kartta Dondur, açık dondurması olmayan kartta Dondurmayı bitir düğmesini gizler.
     /// </summary>
     /// <remarks>
     /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
@@ -170,5 +223,8 @@ public class UyeliklerModulu : ModulTemeli
         var dondur = e.Element.FindElementById("dondur");
         if (dondur != null)
             dondur.Hidden = !kart.Dondurulabilir;
+        var bitir = e.Element.FindElementById("bitir");
+        if (bitir != null)
+            bitir.Hidden = kart.AcikDondurmaId == null;
     }
 }
