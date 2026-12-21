@@ -7,7 +7,8 @@ using YMH219_SporSalonu.Veri;
 namespace YMH219_SporSalonu.Servisler;
 
 /// <summary>
-/// Pano ekranının sayıları: aktif üye, bu hafta bitecekler, bugünkü giriş, açık borç ve aylık gelir.
+/// Pano ekranının sayıları: aktif üye, bu hafta bitecekler, salonda şu an bulunan kişi (ve bugünkü giriş),
+/// açık borç ve aylık gelir.
 /// </summary>
 /// <remarks>
 /// Antrenör yalnız kendine bağlı üyelerin sayılarını görür; açık borç ona gösterilmez (Yetki.UyeIsleri).
@@ -47,11 +48,15 @@ public class PanoServisi
             girisler = girisler.Where(g => g.Uye.AntrenorId == antrenorId);
         int bugunGiris = girisler.Count();
 
+        // İçerideki kişi turnikeyle aynı tanımdan sayılır (GirisServisi.Icerideki); pano her açılışta yenilenir.
+        int salonda = new GirisServisi().SalondakiKisiSayisi();
+
         PanoOzeti ozet = new PanoOzeti
         {
             AktifUye = aktifUye.ToString("N0", turkce),
             Bitecek = bitecek.ToString("N0", turkce),
-            BugunGiris = bugunGiris.ToString("N0", turkce),
+            Salonda = salonda.ToString("N0", turkce),
+            BugunGiris = $"bugün {bugunGiris.ToString("N0", turkce)} giriş",
         };
 
         if (Yetki.UyeIsleri)
@@ -116,6 +121,15 @@ public class PanoOzeti
 {
     public string AktifUye { get; set; } = "";
     public string Bitecek { get; set; } = "";
+
+    /// <summary>
+    /// Şu an salonda bulunan kişi sayısı (üçüncü kutunun büyük sayısı).
+    /// </summary>
+    public string Salonda { get; set; } = "";
+
+    /// <summary>
+    /// Üçüncü kutunun alt yazısı, örneğin "bugün 14 giriş".
+    /// </summary>
     public string BugunGiris { get; set; } = "";
 
     /// <summary>
