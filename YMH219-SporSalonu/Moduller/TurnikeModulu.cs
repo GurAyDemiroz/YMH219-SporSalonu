@@ -7,8 +7,8 @@ using YMH219_SporSalonu.Servisler;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Turnike ekranı: üye numarası yazılır ya da okutulur, büyük kart yeşil (kabul) ya da kırmızı (ret) yanar;
-/// altta bugünkü bütün denemeler listelenir.
+/// Turnike ekranı: üye numarası yazılır ya da okutulur, büyük kart yeşil (kabul), mavi (çıkış) ya da kırmızı (ret)
+/// yanar; altta bugünkü bütün denemeler listelenir. İçerideki üye numarasını yeniden okutursa çıkış sayılır.
 /// </summary>
 /// <remarks>
 /// Gerçek turnikede kart okuyucu klavye gibi davranır: numarayı yazar ve Enter'a basar. Bu yüzden kutu
@@ -48,22 +48,23 @@ public class TurnikeModulu : ModulTemeli
 
     public override string Baslik => "Turnike";
 
-    public override string Aciklama => "Giriş kontrolü ve bugünkü girişler";
+    public override string Aciklama => "Giriş-çıkış kontrolü ve bugünkü girişler";
 
     /// <summary>
-    /// Bugünkü girişleri ve sayacı yeniden okur, numara kutusuna odaklanır.
+    /// Bugünkü girişleri, salondaki kişi sayısını ve sayacı yeniden okur, numara kutusuna odaklanır.
     /// </summary>
     public override void Yenile()
     {
         kartlar = servis.BugunkuGirisler();
         grid.DataSource = kartlar;
         int ret = kartlar.Count(k => !k.Kabul);
-        sayac.Text = $"Bugün {kartlar.Count - ret} giriş · {ret} ret";
+        int salonda = servis.SalondakiKisiSayisi();
+        sayac.Text = $"Salonda {salonda} kişi · bugün {kartlar.Count - ret} giriş · {ret} ret";
         uyeNoKutusu.Focus();
     }
 
     /// <summary>
-    /// Üstte numara kutusunu, Giriş düğmesini ve günün sayacını yerleştirir.
+    /// Üstte numara kutusunu, Giriş / Çıkış düğmesini ve günün sayacını yerleştirir.
     /// </summary>
     private void UstSeridiKur()
     {
@@ -83,13 +84,13 @@ public class TurnikeModulu : ModulTemeli
             GirisYap();
         };
 
-        girisDugmesi.Text = "Giriş";
-        girisDugmesi.Size = new Size(90, 30);
+        girisDugmesi.Text = "Giriş / Çıkış";
+        girisDugmesi.Size = new Size(110, 30);
         girisDugmesi.Location = new Point(246, 15);
         Vurgu.DugmeyiBoya(girisDugmesi);
         girisDugmesi.Click += (s, e) => GirisYap();
 
-        sayac.Location = new Point(356, 22);
+        sayac.Location = new Point(376, 22);
         sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
 
         ustSerit.Controls.Add(uyeNoKutusu);
@@ -98,7 +99,7 @@ public class TurnikeModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Kutudaki numarayla turnikeden geçmeyi dener, sonucu kartta gösterir, listeyi yeniler.
+    /// Kutudaki numarayla turnikeden geçmeyi (ya da içerideyse çıkmayı) dener, sonucu kartta gösterir, listeyi yeniler.
     /// </summary>
     /// <remarks>
     /// Yeni deneme listenin en üstüne girer; günde en çok birkaç yüz satır olduğu için liste baştan bağlanır.
@@ -124,6 +125,7 @@ public class TurnikeModulu : ModulTemeli
     {
         string sinif =
             sonuc == null ? "bekliyor"
+            : sonuc.Cikis ? "cikis"
             : sonuc.Kabul ? "kabul"
             : "ret";
         sonucKarti.HtmlTemplate.Template = Sablon
@@ -136,10 +138,12 @@ public class TurnikeModulu : ModulTemeli
                     "",
                     "Üye numarası bekleniyor",
                     "Numarayı yazıp Enter'a basın",
-                    "Kart okuyucu da numarayı yazıp Enter'a basar."
+                    "İçerideki üye numarasını yeniden okutursa çıkış sayılır."
                 )
                 : new SonucGorunumu(
-                    sonuc.Kabul ? "" : "",
+                    sonuc.Cikis ? ""
+                        : sonuc.Kabul ? ""
+                        : "",
                     sonuc.Mesaj,
                     sonuc.Baslik,
                     sonuc.Ayrinti

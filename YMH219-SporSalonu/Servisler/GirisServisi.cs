@@ -7,24 +7,28 @@ using YMH219_SporSalonu.Veri;
 namespace YMH219_SporSalonu.Servisler;
 
 /// <summary>
-/// Turnike işleri: üyenin içeri girip giremeyeceğine karar verir, her denemeyi (kabul ya da ret) Giris tablosuna yazar.
+/// Turnike işleri: üyenin içeri girip giremeyeceğine karar verir, her denemeyi (kabul ya da ret) Giris tablosuna yazar;
+/// içerideki üye numarasını yeniden okutursa çıkışını yazar.
 /// </summary>
 /// <remarks>
 /// Kurallar <see cref="Degerlendir"/> metodunda, veritabanından bağımsızdır: üye ve üyelikleri verilir, karar döner.
-/// Böylece kural sırası tek yerde okunur ve veritabanı olmadan denenebilir.
+/// Böylece kural sırası tek yerde okunur ve veritabanı olmadan denenebilir. "Salonda kim var" sorusu da tek yerde,
+/// <see cref="Icerideki"/> metodunda; pano ve turnike aynı tanımı kullanır.
 /// </remarks>
 public class GirisServisi
 {
     private static readonly CultureInfo turkce = new CultureInfo("tr-TR");
 
     /// <summary>
-    /// Üye numarası (SS-0042) ya da kayıt numarasıyla turnikeden geçmeyi dener.
+    /// Üye numarası (SS-0042) ya da kayıt numarasıyla turnikeden geçmeyi dener; üye içerideyse çıkış yapar.
     /// </summary>
     /// <param name="uyeNo">Okutulan ya da yazılan üye numarası; büyük-küçük harf ve boşluk önemsiz.</param>
     /// <returns>Ekranda gösterilecek sonuç.</returns>
     /// <remarks>
     /// Kabulde girişin sayıldığı üyeliğin kalan giriş hakkı bir azalır, başlama günü gelmiş bekleyen üyelik Aktif olur.
     /// Bulunamayan üye numarası kaydedilmez (Giris.UyeId zorunlu); reddedilen bütün denemeler nedeniyle birlikte kaydedilir.
+    /// Bugün içeri girmiş ve henüz çıkmamış üye yeniden okutulursa bu bir çıkıştır: açık kaydın çıkış saati yazılır,
+    /// giriş hakkı düşmez, üyelik kurallarına bakılmaz (dondurulmuş ya da pasif üye de çıkabilir).
     /// </remarks>
     public TurnikeSonucu GirisYap(string uyeNo)
     {
@@ -40,12 +44,19 @@ public class GirisServisi
                 "Numarayı kontrol edin ya da üyeyi Üyeler ekranından arayın."
             );
 
+        DateTime simdi = DateTime.Now;
+        List<Giris> aciklar = Icerideki(db.Girisler, simdi)
+            .Where(g => g.UyeId == uye.Id)
+            .OrderBy(g => g.GirisZamani)
+            .ToList();
+        if (aciklar.Count > 0)
+            return CikisYap(db, uye, aciklar, simdi);
+
         List<Uyelik> uyelikler = db
             .Uyelikler.Include(u => u.Paket)
             .Include(u => u.Dondurmalar)
             .Where(u => u.UyeId == uye.Id)
             .ToList();
-        DateTime simdi = DateTime.Now;
         (Uyelik? gecerli, string? redNedeni, string ayrinti) = Degerlendir(uye, uyelikler, simdi);
 
         Giris giris = new Giris
@@ -77,11 +88,74 @@ public class GirisServisi
     }
 
     /// <summary>
-    /// Bugünkü bütün giriş denemeleri (kabul ve ret); en yenisi önce.
+    /// İçerideki üyenin açık giriş kayıtlarını kapatır (çıkış saati = şimdi).
+    /// </summary>
+    /// <remarks>
+    /// Normalde açık kayıt tektir (içerideki üye ikinci kez giremez, okutunca çıkar); birden çoksa hepsi kapanır,
+    /// süre en eskisinden hesaplanır.
+    /// </remarks>
+    private static TurnikeSonucu CikisYap(
+        SporSalonuContext db,
+        Uye uye,
+        List<Giris> aciklar,
+        DateTime simdi
+    )
+    {
+        foreach (Giris acik in aciklar)
+            acik.CikisZamani = simdi;
+        db.SaveChanges();
+
+        DateTime girisAni = aciklar[0].GirisZamani;
+        return new TurnikeSonucu(
+            true,
+            $"{uye.Ad} {uye.Soyad} · {uye.UyeNo}",
+            "Çıkış yapıldı · " + SureMetni(simdi - girisAni),
+            $"Giriş {girisAni.ToString("HH:mm", turkce)}, çıkış {simdi.ToString("HH:mm", turkce)}. Giriş hakkı düşmedi.",
+            Cikis: true
+        );
+    }
+
+    /// <summary>
+    /// Şu an salonda olanların giriş kayıtları: bugün kabul edilmiş, giriş anı gelmiş, çıkışı yazılmamış
+    /// (ya da çıkış anı henüz gelmemiş) kayıtlar.
+    /// </summary>
+    /// <param name="girisler">Süzülecek kayıtlar (izlenen ya da AsNoTracking, istenirse önceden süzülmüş).</param>
+    /// <param name="simdi">Şu an.</param>
+    /// <remarks>
+    /// Dünden açık kalan kayıt sayılmaz: çıkış okutmadan giden üye gün sonuna kadar içeride görünür, ertesi gün
+    /// sayımdan düşer. Uydurma bir çıkış saati yazılmaz.
+    /// </remarks>
+    public static IQueryable<Giris> Icerideki(IQueryable<Giris> girisler, DateTime simdi)
+    {
+        DateTime bugun = simdi.Date;
+        return girisler.Where(g =>
+            g.Sonuc == GirisSonucu.Kabul
+            && g.GirisZamani >= bugun
+            && g.GirisZamani <= simdi
+            && (g.CikisZamani == null || g.CikisZamani > simdi)
+        );
+    }
+
+    /// <summary>
+    /// Şu an salonda kaç kişi var; Antrenör yalnız kendi üyelerini sayar.
+    /// </summary>
+    public int SalondakiKisiSayisi()
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        IQueryable<Giris> girisler = db.Girisler.AsNoTracking();
+        int? antrenorId = Yetki.AntrenorSuzgeci;
+        if (antrenorId != null)
+            girisler = girisler.Where(g => g.Uye.AntrenorId == antrenorId);
+        return Icerideki(girisler, DateTime.Now).Select(g => g.UyeId).Distinct().Count();
+    }
+
+    /// <summary>
+    /// Bugünkü bütün giriş denemeleri (kabul ve ret); en yenisi önce. Çıkış yapılmışsa ayrıntıda çıkış saati görünür.
     /// </summary>
     public List<GirisKarti> BugunkuGirisler()
     {
-        DateTime bugun = DateTime.Today;
+        DateTime simdi = DateTime.Now;
+        DateTime bugun = simdi.Date;
         using SporSalonuContext db = new SporSalonuContext();
         return db
             .Girisler.AsNoTracking()
@@ -97,6 +171,7 @@ public class GirisServisi
                 PaketAdi = g.Uyelik != null ? g.Uyelik.Paket.Ad : null,
                 g.Sonuc,
                 g.RedNedeni,
+                g.CikisZamani,
             })
             .ToList()
             .Select(g => new GirisKarti
@@ -104,7 +179,11 @@ public class GirisServisi
                 Id = g.Id,
                 SaatMetni = g.GirisZamani.ToString("HH:mm", turkce),
                 UyeMetni = $"{g.Ad} {g.Soyad} · {g.UyeNo}",
-                AyrintiMetni = g.Sonuc == GirisSonucu.Kabul ? g.PaketAdi ?? "" : g.RedNedeni ?? "",
+                AyrintiMetni =
+                    g.Sonuc != GirisSonucu.Kabul ? g.RedNedeni ?? ""
+                    : g.CikisZamani <= simdi
+                        ? $"{g.PaketAdi} · çıkış {g.CikisZamani.Value.ToString("HH:mm", turkce)}"
+                    : g.PaketAdi ?? "",
                 SonucMetni = g.Sonuc == GirisSonucu.Kabul ? "Kabul" : "Ret",
                 Kabul = g.Sonuc == GirisSonucu.Kabul,
             })
@@ -204,6 +283,15 @@ public class GirisServisi
         if (uyelik.KalanGiris != null)
             metin += $" · {uyelik.KalanGiris} giriş hakkı";
         return metin;
+    }
+
+    /// <summary>
+    /// Salonda kalınan süre, örneğin "1 sa 12 dk" ya da "45 dk".
+    /// </summary>
+    private static string SureMetni(TimeSpan sure)
+    {
+        int dakika = Math.Max(0, (int)sure.TotalMinutes);
+        return dakika < 60 ? $"{dakika} dk" : $"{dakika / 60} sa {dakika % 60} dk";
     }
 
     private static string Tarih(DateTime tarih)
