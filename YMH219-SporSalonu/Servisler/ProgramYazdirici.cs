@@ -105,6 +105,8 @@ public static class ProgramYazdirici
             WindowState = FormWindowState.Maximized,
             UseAntiAlias = true,
         };
+        // A4 dikey: 8,27 inç.
+        OnizlemeKolayligi.Kur(onizleme, 827);
         onizleme.ShowDialog(sahip);
         return true;
     }
