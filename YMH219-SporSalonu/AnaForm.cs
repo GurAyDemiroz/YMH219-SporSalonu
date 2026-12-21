@@ -31,7 +31,7 @@ public partial class AnaForm : XtraForm
         Logo.SimgeyiKoy(this);
         modulUreticileri = new Dictionary<string, Func<ModulTemeli>>
         {
-            ["pano"] = () => new HazirlaniyorModulu("Pano"),
+            ["pano"] = () => new PanoModulu(),
             ["uyeler"] = () => new UyelerModulu(),
             ["paketler"] = () => new PaketlerModulu(),
             ["uyelikler"] = () => new UyeliklerModulu(),

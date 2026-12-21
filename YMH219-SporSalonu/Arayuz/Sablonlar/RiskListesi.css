@@ -1,0 +1,60 @@
+/* Riskli üye satırı: baş harfler, ad ve paket, yenilememe olasılığı rozeti (yüksek kırmızı, orta turuncu). */
+.satir {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background-color: @Window;
+}
+
+.satir:hover {
+    border: 1px solid VURGU_RENGI;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background-color: @Control;
+    color: @ControlText;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+}
+
+.bilgi {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.alt {
+    font-size: 11px;
+}
+
+.rozet-kirmizi-dolu, .rozet-turuncu {
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+}
+
+.rozet-kirmizi-dolu {
+    background-color: #E03131;
+}
+
+.rozet-turuncu {
+    background-color: #F08C00;
+}
