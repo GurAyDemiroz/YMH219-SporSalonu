@@ -51,7 +51,7 @@ public class ProgramlarModulu : ModulTemeli
     public override string Aciklama =>
         Yetki.AntrenorSuzgeci != null
             ? "Size bağlı üyelerin yapay zekâyla hazırlanan programları"
-            : "Yapay zekâyla (Ollama) hazırlanan programlar";
+            : "Yapay zekâyla hazırlanan programlar";
 
     public override void Yenile()
     {

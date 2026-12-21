@@ -1,9 +1,10 @@
-/* Ayarlar ekranı. Kökte dolgu yok (taşma ve kaydırma çubuğu olmasın); boşluk içteki kutuda. */
+/* Ayarlar ekranı. Kökte dolgu yok; boşluk içteki kutuda. Kök height:100% DEĞİL, min-height:100%:
+   üç bölüm küçük pencereye sığmayınca içerik uzasın ve denetim kaydırma çubuğu göstersin. */
 
 .ayarlar {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100%;
     background-color: @Control;
 }
 
@@ -148,4 +149,28 @@ VURGU_KAROLARI
     font-size: 13px;
     font-weight: bold;
     margin-top: 8px;
+}
+
+/* Yapay zekâ bölümü: solda kaynağın adı ve açıklaması, sağda "Değiştir" düğmesi. */
+.yz-satir {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.yz-bilgi {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-right: 16px;
+}
+
+.yz-kaynak {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.yz-yazi {
+    font-size: 12px;
+    margin-top: 4px;
 }

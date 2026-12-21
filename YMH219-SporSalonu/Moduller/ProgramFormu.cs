@@ -12,10 +12,16 @@ namespace YMH219_SporSalonu.Moduller;
 /// Yeni programda solda üye, seviye, gün ve ek istek seçilir; "Programı hazırla" modeli arka planda çağırır
 /// (async/await), pencere bu sırada donmaz. Model cevap veremezse hata Türkçe gösterilir, hiçbir şey kaydedilmez.
 /// Hazır program açılınca sol taraf salt okunur olur, sağda gün gün egzersizler ve onay kutusu görünür.
+/// Yeni programda o anki kaynak (Ollama ya da API) yazar ve "Kaynağı değiştir…" ile değiştirilebilir.
 /// </remarks>
 public partial class ProgramFormu : XtraForm
 {
-    private readonly ProgramServisi servis = new ProgramServisi();
+    private ProgramServisi servis = new ProgramServisi();
+
+    /// <summary>
+    /// Sağlık notu olan üyelerin Id'leri: API seçiliyken bu üyelerde uyarı gösterilir.
+    /// </summary>
+    private readonly HashSet<int> saglikNotuOlanlar = new HashSet<int>();
 
     /// <summary>
     /// Pencere kapanırsa süren isteği keser.
@@ -48,13 +54,63 @@ public partial class ProgramFormu : XtraForm
     private void UyeleriDoldur()
     {
         foreach (Uye uye in servis.UygunUyeler())
+        {
+            if (!string.IsNullOrWhiteSpace(uye.SaglikNotu))
+                saglikNotuOlanlar.Add(uye.Id);
             uyeSecici.Properties.Items.Add(
                 new Secenek<int>(
                     uye.Id,
                     $"{uye.AdSoyad} · {uye.UyeNo} · {ProgramServisi.HedefAdi(uye.Hedef)}"
                 )
             );
-        durumEtiketi.Text = $"Model: {servis.ModelAdi}";
+        }
+        uyeSecici.SelectedIndexChanged += (_, _) => SaglikUyarisiniGoster();
+        KaynagiGoster();
+    }
+
+    /// <summary>
+    /// Seçili kaynağı ve modele hangi bilgilerin gittiğini yazar.
+    /// </summary>
+    private void KaynagiGoster()
+    {
+        bilgiEtiketi.Text =
+            $"Kaynak: {MetinUreticiSecici.Tanim(YapayZekaAyari.Oku())}. "
+            + (
+                servis.Yerel
+                    ? "Bilgi bilgisayardan çıkmaz; modele üyenin adı gitmez, yaşı, hedefi, sağlık notu ve son ölçümü gider."
+                    : "İstem internete gider; üyenin adı, telefonu ve sağlık notu gönderilmez, yaşı, hedefi ve son ölçümü gider."
+            );
+        SaglikUyarisiniGoster();
+    }
+
+    /// <summary>
+    /// API seçiliyken sağlık notu olan üye seçilirse antrenörü uyarır: not modele gitmeyecek.
+    /// </summary>
+    private void SaglikUyarisiniGoster()
+    {
+        bool uyar =
+            !servis.Yerel
+            && uyeSecici.SelectedItem is Secenek<int> uye
+            && saglikNotuOlanlar.Contains(uye.Deger);
+        durumEtiketi.Text = uyar
+            ? "Bu üyenin sağlık notu var ve API'ye gönderilmeyecek. Programı nota göre siz denetleyin; "
+                + "gerekirse \"Antrenörün isteği\" kutusuna kişisel bilgi içermeyen bir kısıt yazın."
+            : "";
+    }
+
+    /// <summary>
+    /// Kaynak penceresini açar; değişirse servis yeni kaynakla yeniden kurulur.
+    /// </summary>
+    private void KaynakBaglantisi_HyperlinkClick(
+        object? sender,
+        DevExpress.Utils.HyperlinkClickEventArgs e
+    )
+    {
+        using YapayZekaFormu form = new YapayZekaFormu();
+        form.ShowDialog(this);
+        // Vazgeç'le kapansa da anahtar silinmiş olabilir; servis her durumda kayıtlı ayarla yeniden kurulur.
+        servis = new ProgramServisi();
+        KaynagiGoster();
     }
 
     /// <summary>
@@ -78,6 +134,7 @@ public partial class ProgramFormu : XtraForm
         foreach (Control denetim in new Control[] { uyeSecici, seviyeSecici, gunSecici, notKutusu })
             denetim.Enabled = false;
         hazirlaDugmesi.Visible = false;
+        kaynakBaglantisi.Visible = false;
         bilgiEtiketi.Text =
             $"{ProgramServisi.HedefAdi(program.Hedef)} hedefiyle {program.OlusturmaTarihi:dd.MM.yyyy HH:mm}'de "
             + $"{program.Model} modeliyle hazırlandı."
@@ -120,8 +177,12 @@ public partial class ProgramFormu : XtraForm
             );
             Degisti = true;
             DurumuAyarla(calisiyor: false);
-            durumEtiketi.Text = "Program kaydedildi.";
             ProgramiGoster(id);
+            // ProgramiGoster üye listesini yeniden kurduğu için mesaj ondan sonra yazılır.
+            durumEtiketi.Text =
+                !servis.Yerel && saglikNotuOlanlar.Contains(uye.Deger)
+                    ? "Program kaydedildi. Sağlık notu API'ye gönderilmedi: programı nota göre denetleyin."
+                    : "Program kaydedildi.";
         }
         catch (OperationCanceledException)
         {
@@ -155,6 +216,7 @@ public partial class ProgramFormu : XtraForm
                 gunSecici,
                 notKutusu,
                 hazirlaDugmesi,
+                kaynakBaglantisi,
             }
         )
             denetim.Enabled = !calisiyor;

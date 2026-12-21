@@ -10,9 +10,10 @@ namespace YMH219_SporSalonu.Servisler;
 public static class MetinUreticiSecici
 {
     /// <summary>
-    /// API cevabı için en çok beklenecek süre (bulut modelleri yerel modelden çok daha hızlı cevap verir).
+    /// API cevabı için en çok beklenecek süre. Bulut modelleri birkaç saniyede cevap verir; ama "Özel" adres
+    /// ekran kartı olmayan bir sunucudaki yerel model de olabilir (VM'deki Ollama /v1 ucunda 120 sn yetmedi).
     /// </summary>
-    public static readonly TimeSpan ApiZamanAsimi = TimeSpan.FromSeconds(120);
+    public static readonly TimeSpan ApiZamanAsimi = TimeSpan.FromSeconds(300);
 
     /// <summary>
     /// Kayıtlı ayara göre üreticiyi kurar.

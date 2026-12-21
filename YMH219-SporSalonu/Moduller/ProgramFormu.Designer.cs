@@ -38,6 +38,7 @@ partial class ProgramFormu
         notEtiketi = new DevExpress.XtraEditors.LabelControl();
         notKutusu = new DevExpress.XtraEditors.MemoEdit();
         bilgiEtiketi = new DevExpress.XtraEditors.LabelControl();
+        kaynakBaglantisi = new DevExpress.XtraEditors.HyperlinkLabelControl();
         hazirlaDugmesi = new DevExpress.XtraEditors.SimpleButton();
         ilerleme = new DevExpress.XtraEditors.MarqueeProgressBarControl();
         durumEtiketi = new DevExpress.XtraEditors.LabelControl();
@@ -124,14 +125,22 @@ partial class ProgramFormu
         // 
         bilgiEtiketi.Location = new Point(24, 268);
         bilgiEtiketi.Name = "bilgiEtiketi";
-        bilgiEtiketi.Size = new Size(300, 64);
+        bilgiEtiketi.Size = new Size(300, 72);
         bilgiEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
         bilgiEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        bilgiEtiketi.Text = "Program yerel yapay zekâ modeliyle (Ollama) hazırlanır. Modele üyenin adı gitmez; yaşı, hedefi, sağlık notu ve son ölçümü gider.";
+        bilgiEtiketi.Text = "Kaynak ve modele giden bilgiler burada yazar.";
+        // 
+        // kaynakBaglantisi
+        // 
+        kaynakBaglantisi.Location = new Point(24, 346);
+        kaynakBaglantisi.Name = "kaynakBaglantisi";
+        kaynakBaglantisi.TabIndex = 8;
+        kaynakBaglantisi.Text = "<href>Kaynağı değiştir…</href>";
+        kaynakBaglantisi.HyperlinkClick += KaynakBaglantisi_HyperlinkClick;
         // 
         // hazirlaDugmesi
         // 
-        hazirlaDugmesi.Location = new Point(24, 344);
+        hazirlaDugmesi.Location = new Point(24, 370);
         hazirlaDugmesi.Name = "hazirlaDugmesi";
         hazirlaDugmesi.Size = new Size(300, 34);
         hazirlaDugmesi.TabIndex = 4;
@@ -140,16 +149,16 @@ partial class ProgramFormu
         // 
         // ilerleme
         // 
-        ilerleme.Location = new Point(24, 392);
+        ilerleme.Location = new Point(24, 414);
         ilerleme.Name = "ilerleme";
         ilerleme.Size = new Size(300, 12);
         ilerleme.Visible = false;
         // 
         // durumEtiketi
         // 
-        durumEtiketi.Location = new Point(24, 412);
+        durumEtiketi.Location = new Point(24, 432);
         durumEtiketi.Name = "durumEtiketi";
-        durumEtiketi.Size = new Size(300, 80);
+        durumEtiketi.Size = new Size(300, 76);
         durumEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
         // 
         // programEtiketi
@@ -210,6 +219,7 @@ partial class ProgramFormu
         Controls.Add(notEtiketi);
         Controls.Add(notKutusu);
         Controls.Add(bilgiEtiketi);
+        Controls.Add(kaynakBaglantisi);
         Controls.Add(hazirlaDugmesi);
         Controls.Add(ilerleme);
         Controls.Add(durumEtiketi);
@@ -239,6 +249,7 @@ partial class ProgramFormu
     private DevExpress.XtraEditors.LabelControl notEtiketi;
     private DevExpress.XtraEditors.MemoEdit notKutusu;
     private DevExpress.XtraEditors.LabelControl bilgiEtiketi;
+    private DevExpress.XtraEditors.HyperlinkLabelControl kaynakBaglantisi;
     private DevExpress.XtraEditors.SimpleButton hazirlaDugmesi;
     private DevExpress.XtraEditors.MarqueeProgressBarControl ilerleme;
     private DevExpress.XtraEditors.LabelControl durumEtiketi;
