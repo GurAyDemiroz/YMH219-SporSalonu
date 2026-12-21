@@ -1,4 +1,4 @@
-﻿; Spor Salonu Yönetim Paneli kurulum betiği (Inno Setup 7).
+﻿; Spor Salonu Yönetim Sistemi kurulum betiği (Inno Setup 7).
 ;
 ; Önce uygulamayı bu klasörün altındaki "yayim" klasörüne yayımlayın (depo kökünden):
 ;   dotnet publish YMH219-SporSalonu -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
@@ -11,7 +11,7 @@
 ; tutulduğu için uygulama, normal kullanıcının yazabildiği %LOCALAPPDATA%\Programs altına kurulur.
 ; Kaldırma, programın kendi dosyalarını siler; sonradan oluşan veritabanı kullanıcı verisi olduğu için kalır.
 
-#define UygulamaAdi "Spor Salonu Yönetim Paneli"
+#define UygulamaAdi "Spor Salonu Yönetim Sistemi"
 #define UygulamaSurumu "1.0.0"
 #define Yayinci "Güray Demiröz"
 #define ExeAdi "YMH219-SporSalonu.exe"
@@ -21,7 +21,7 @@ AppId={{B08B0D45-157C-4AE4-A088-B1597575B670}
 AppName={#UygulamaAdi}
 AppVersion={#UygulamaSurumu}
 AppPublisher={#Yayinci}
-DefaultDirName={autopf}\Spor Salonu Yönetim Paneli
+DefaultDirName={autopf}\Spor Salonu Yönetim Sistemi
 DefaultGroupName={#UygulamaAdi}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest

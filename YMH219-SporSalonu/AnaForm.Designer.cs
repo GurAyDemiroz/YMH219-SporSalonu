@@ -68,7 +68,7 @@ partial class AnaForm
         ClientSize = new Size(1200, 760);
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "Spor Salonu Yönetim Paneli";
+        Text = "Spor Salonu Yönetim Sistemi";
         WindowState = FormWindowState.Maximized;
         Controls.Add(icerikPaneli);
         Controls.Add(ustBaslik);

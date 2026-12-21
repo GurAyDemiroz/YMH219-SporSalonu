@@ -42,7 +42,7 @@ public class GirisFormu : XtraForm
 
     public GirisFormu()
     {
-        Text = "Spor Salonu Yönetim Paneli";
+        Text = "Spor Salonu Yönetim Sistemi";
         ClientSize = new Size(980, 620);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
