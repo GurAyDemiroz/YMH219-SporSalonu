@@ -28,6 +28,7 @@ public class OlcumlerModulu : ModulTemeli
     private readonly ChartControl grafik = new ChartControl();
     private readonly Series kiloSerisi = new Series("Kilo (kg)", ViewType.Line);
     private readonly Series yagSerisi = new Series("Yağ oranı (%)", ViewType.Line);
+    private readonly SecondaryAxisY yagEkseni = new SecondaryAxisY("Yağ oranı");
     private readonly GridControl grid = new GridControl();
     private readonly ItemsView liste = new ItemsView();
 
@@ -128,6 +129,14 @@ public class OlcumlerModulu : ModulTemeli
         kiloSerisi.View.Color = ColorTranslator.FromHtml(Vurgu.Secili.Renk);
         bool karisir = Vurgu.Secili.Kod is "turuncu" or "kirmizi";
         yagSerisi.View.Color = ColorTranslator.FromHtml(karisir ? "#1C7ED6" : "#F08C00");
+        // İki eksen iki ayrı ölçek: her eksenin yazısı kendi çizgisinin renginde, hangisinin hangisi olduğu okunur.
+        if (grafik.Diagram is XYDiagram diyagram)
+        {
+            diyagram.AxisY.Label.TextColor = kiloSerisi.View.Color;
+            diyagram.AxisY.Title.TextColor = kiloSerisi.View.Color;
+        }
+        yagEkseni.Label.TextColor = yagSerisi.View.Color;
+        yagEkseni.Title.TextColor = yagSerisi.View.Color;
     }
 
     /// <summary>
@@ -166,12 +175,16 @@ public class OlcumlerModulu : ModulTemeli
             diyagram.AxisY.WholeRange.AlwaysShowZeroLevel = false;
             diyagram.AxisY.GridLines.Visible = true;
 
-            SecondaryAxisY yagEkseni = new SecondaryAxisY("Yağ oranı");
+            diyagram.AxisY.Title.Text = "Kilo (kg)";
+            diyagram.AxisY.Title.Visibility = DefaultBoolean.True;
+            yagEkseni.Title.Text = "Yağ oranı (%)";
+            yagEkseni.Title.Visibility = DefaultBoolean.True;
             yagEkseni.Label.TextPattern = "%{V:0.#}";
             yagEkseni.WholeRange.AlwaysShowZeroLevel = false;
             diyagram.SecondaryAxesY.Add(yagEkseni);
             if (yagSerisi.View is LineSeriesView yagCizgisi)
                 yagCizgisi.AxisY = yagEkseni;
+            SeriRenkleriniVer();
         }
         grafik.CrosshairOptions.ShowArgumentLine = false;
     }
@@ -191,8 +204,33 @@ public class OlcumlerModulu : ModulTemeli
         grid.DataSource = kartlar;
         yeniDugmesi.Enabled = seciliUyeId != null;
         // Grafik soldan sağa eskiden yeniye; kartlar en yeni üstte.
-        grafik.DataSource = kartlar.OrderBy(k => k.Tarih).ToList();
+        List<OlcumKarti> sirali = kartlar.OrderBy(k => k.Tarih).ToList();
+        grafik.DataSource = sirali;
+        TarihEkseniniSinirla(sirali);
         ozet.Text = OzetMetni();
+    }
+
+    /// <summary>
+    /// Tarih ekseni ilk ölçümle başlar, son ölçümde biter; otomatik aralık ay başına yuvarlayıp veriden
+    /// aylarca ileri gidiyordu (01.01.27). Tek ölçümde aralık otomatik kalır.
+    /// </summary>
+    private void TarihEkseniniSinirla(List<OlcumKarti> sirali)
+    {
+        if (grafik.Diagram is not XYDiagram diyagram)
+            return;
+        AxisX eksen = diyagram.AxisX;
+        if (sirali.Count < 2)
+        {
+            eksen.WholeRange.Auto = true;
+            eksen.VisualRange.Auto = true;
+            return;
+        }
+        DateTime ilk = sirali[0].Tarih;
+        DateTime son = sirali[^1].Tarih;
+        eksen.WholeRange.AutoSideMargins = false;
+        eksen.WholeRange.SideMarginsValue = 0;
+        eksen.WholeRange.SetMinMaxValues(ilk, son);
+        eksen.VisualRange.SetMinMaxValues(ilk, son);
     }
 
     /// <summary>
