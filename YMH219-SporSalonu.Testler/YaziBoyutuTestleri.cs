@@ -61,7 +61,7 @@ public class YaziBoyutuTestleri
         string sonuc = YaziBoyutu.MenuCssOlcekle(css, 1.4f);
 
         Assert.Equal(
-            ".oge { padding: 6px 7px; margin-bottom: 3px; font-size: 20px; width: 24px; }",
+            ".oge { padding: 9px 10px; margin-bottom: 4px; font-size: 20px; width: 24px; }",
             sonuc
         );
     }

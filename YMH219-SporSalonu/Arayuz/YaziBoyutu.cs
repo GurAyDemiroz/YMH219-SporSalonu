@@ -130,13 +130,14 @@ public static class YaziBoyutu
     }
 
     /// <summary>
-    /// Menü için CSS büyütme: yazı boyutları oranla büyür, iç ve dış boşluklar oranın karesiyle küçülür.
+    /// Menü için CSS büyütme: yazı boyutları oranla büyür, iç ve dış boşluklar aynı oranla küçülür.
     /// </summary>
     /// <remarks>
     /// Menü pencerenin bütün yüksekliğini kullanıyor (%125 ekranda 947 px'te %100 yazıyla bile ~%96'sı dolu);
     /// her şey oranla büyüseydi %110'da Personel ve Ayarlar pencerenin altında kalırdı. Satır yazıları büyür,
-    /// satır araları daralır; %140'ta da menü aynı yüksekliğe sığar. Genişlik ve logo gibi öbür px değerleri değişmez
-    /// (menünün genişliği koddan, oranla verilir).
+    /// satır araları daralır; %140'ta da menü aynı yüksekliğe sığar. Boşluklar oranın karesiyle daraltıldığında
+    /// (ilk deneme) yatay boşluklar da çok sıkışıyordu, menünün altında ~150 px boş kalıyordu. Genişlik ve
+    /// logo gibi öbür px değerleri değişmez (menünün genişliği koddan, oranla verilir).
     /// </remarks>
     /// <param name="css">Menü şablonunun stil metni.</param>
     /// <param name="oran">Çarpan; 1 ise metin değişmez.</param>
@@ -148,7 +149,7 @@ public static class YaziBoyutu
         return bildirimDeseni.Replace(css, bildirim =>
         {
             bool yazi = bildirim.Groups[1].Value == "font-size";
-            float carpan = yazi ? oran : 1f / (oran * oran);
+            float carpan = yazi ? oran : 1f / oran;
             return bildirim.Groups[1].Value
                 + bildirim.Groups[2].Value
                 + CssOlcekle(bildirim.Groups[3].Value, carpan);
