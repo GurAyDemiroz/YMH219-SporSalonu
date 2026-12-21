@@ -45,6 +45,7 @@ partial class ProgramFormu
         programEtiketi = new DevExpress.XtraEditors.LabelControl();
         programKutusu = new DevExpress.XtraEditors.MemoEdit();
         onayKutusu = new DevExpress.XtraEditors.CheckEdit();
+        yazdirDugmesi = new DevExpress.XtraEditors.SimpleButton();
         kapatDugmesi = new DevExpress.XtraEditors.SimpleButton();
         ((System.ComponentModel.ISupportInitialize)uyeSecici.Properties).BeginInit();
         ((System.ComponentModel.ISupportInitialize)seviyeSecici.Properties).BeginInit();
@@ -186,6 +187,16 @@ partial class ProgramFormu
         onayKutusu.Enabled = false;
         onayKutusu.CheckedChanged += OnayKutusu_CheckedChanged;
         // 
+        // yazdirDugmesi
+        // 
+        yazdirDugmesi.Location = new Point(736, 518);
+        yazdirDugmesi.Name = "yazdirDugmesi";
+        yazdirDugmesi.Size = new Size(100, 32);
+        yazdirDugmesi.TabIndex = 8;
+        yazdirDugmesi.Text = "Yazdır";
+        yazdirDugmesi.Enabled = false;
+        yazdirDugmesi.Click += YazdirDugmesi_Click;
+        // 
         // kapatDugmesi
         // 
         kapatDugmesi.Location = new Point(848, 518);
@@ -225,6 +236,7 @@ partial class ProgramFormu
         Controls.Add(programEtiketi);
         Controls.Add(programKutusu);
         Controls.Add(onayKutusu);
+        Controls.Add(yazdirDugmesi);
         Controls.Add(kapatDugmesi);
         ((System.ComponentModel.ISupportInitialize)uyeSecici.Properties).EndInit();
         ((System.ComponentModel.ISupportInitialize)seviyeSecici.Properties).EndInit();
@@ -255,5 +267,6 @@ partial class ProgramFormu
     private DevExpress.XtraEditors.LabelControl programEtiketi;
     private DevExpress.XtraEditors.MemoEdit programKutusu;
     private DevExpress.XtraEditors.CheckEdit onayKutusu;
+    private DevExpress.XtraEditors.SimpleButton yazdirDugmesi;
     private DevExpress.XtraEditors.SimpleButton kapatDugmesi;
 }

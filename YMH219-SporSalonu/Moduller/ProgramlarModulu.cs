@@ -110,8 +110,12 @@ public class ProgramlarModulu : ModulTemeli
 
     private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
     {
-        if (e.ElementId == "ac" && liste.GetRow(e.RowHandle) is ProgramKarti kart)
+        if (liste.GetRow(e.RowHandle) is not ProgramKarti kart)
+            return;
+        if (e.ElementId == "ac")
             ProgramiAc(kart.Id);
+        else if (e.ElementId == "yazdir")
+            ProgramYazdirici.OnizlemeAc(kart.Id, FindForm()!);
     }
 
     /// <summary>

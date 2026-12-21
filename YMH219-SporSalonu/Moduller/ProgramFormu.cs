@@ -11,7 +11,8 @@ namespace YMH219_SporSalonu.Moduller;
 /// <remarks>
 /// Yeni programda solda üye, seviye, gün ve ek istek seçilir; "Programı hazırla" modeli arka planda çağırır
 /// (async/await), pencere bu sırada donmaz. Model cevap veremezse hata Türkçe gösterilir, hiçbir şey kaydedilmez.
-/// Hazır program açılınca sol taraf salt okunur olur, sağda gün gün egzersizler ve onay kutusu görünür.
+/// Hazır program açılınca sol taraf salt okunur olur, sağda gün gün egzersizler ve onay kutusu görünür;
+/// "Yazdır" programın baskı önizlemesini açar (<see cref="ProgramYazdirici"/>).
 /// Yeni programda o anki kaynak (Ollama ya da API) yazar ve "Kaynağı değiştir…" ile değiştirilebilir.
 /// </remarks>
 public partial class ProgramFormu : XtraForm
@@ -150,6 +151,7 @@ public partial class ProgramFormu : XtraForm
         onayKutusu.Checked = program.Onaylandi;
         yukleniyor = false;
         onayKutusu.Enabled = Yetki.ProgramIsleri;
+        yazdirDugmesi.Enabled = true;
     }
 
     /// <summary>
@@ -244,6 +246,15 @@ public partial class ProgramFormu : XtraForm
                 MessageBoxIcon.Warning
             );
         }
+    }
+
+    /// <summary>
+    /// Kayıtlı programın baskı önizlemesini açar; düğme yalnız program gösterilirken açıktır.
+    /// </summary>
+    private void YazdirDugmesi_Click(object? sender, EventArgs e)
+    {
+        if (programId != 0)
+            ProgramYazdirici.OnizlemeAc(programId, this);
     }
 
     private void ProgramFormu_FormClosing(object? sender, FormClosingEventArgs e)
