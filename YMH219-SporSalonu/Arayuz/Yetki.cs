@@ -74,6 +74,12 @@ public static class Yetki
     public static bool ProgramIsleri => Rol is KullaniciRolu.Yonetici or KullaniciRolu.Antrenor;
 
     /// <summary>
+    /// Vücut ölçümü görme ve ekleme: Yönetici ve Antrenör (antrenör yalnız kendi üyelerine). Ölçümü antrenör yapar;
+    /// resepsiyon görmez.
+    /// </summary>
+    public static bool OlcumIsleri => Rol is KullaniciRolu.Yonetici or KullaniciRolu.Antrenor;
+
+    /// <summary>
     /// Personel ekranı (kullanıcı ekleme, rol ve PIN verme): yalnız Yönetici.
     /// </summary>
     public static bool PersonelYonetebilir => Rol == KullaniciRolu.Yonetici;
