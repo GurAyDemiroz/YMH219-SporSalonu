@@ -64,11 +64,13 @@
     justify-content: flex-end;
 }
 
+/* Düğmeler alt alta: kartın bilgi alanı dar pencerede de sığsın. */
 .islemler {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    align-items: flex-end;
     margin-left: 16px;
-    width: 72px;
+    width: 112px;
 }
 
 .kart-dugme {
@@ -77,6 +79,7 @@
     border-radius: 8px;
     border: 1px solid rgba(128, 128, 128, 0.28);
     font-size: 12px;
+    margin: 2px 0;
 }
 
 .kart-dugme:hover {

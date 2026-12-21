@@ -55,4 +55,14 @@ public class UyelikKarti
     /// Kartta Yenile düğmesi görünsün mü: iptal edilmemiş ve henüz yenilenmemiş (zincirin son halkası).
     /// </summary>
     public bool Yenilenebilir { get; set; }
+
+    /// <summary>
+    /// Kartta Dondur düğmesi görünsün mü: üyelik sürüyor, pakette kalan dondurma hakkı var ve açık dondurma yok.
+    /// </summary>
+    public bool Dondurulabilir { get; set; }
+
+    /// <summary>
+    /// Süren ya da ileride başlayacak dondurmanın kaydı; varsa kartta "Dondurmayı bitir" düğmesi görünür.
+    /// </summary>
+    public int? AcikDondurmaId { get; set; }
 }

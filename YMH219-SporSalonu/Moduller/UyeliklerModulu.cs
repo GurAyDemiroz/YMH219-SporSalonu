@@ -18,6 +18,7 @@ namespace YMH219_SporSalonu.Moduller;
 public class UyeliklerModulu : ModulTemeli
 {
     private readonly UyelikServisi servis = new UyelikServisi();
+    private readonly DondurmaServisi dondurmaServisi = new DondurmaServisi();
     private readonly GridControl grid = new GridControl();
     private readonly ItemsView liste = new ItemsView();
     private readonly PanelControl ustSerit = new PanelControl();
@@ -104,14 +105,32 @@ public class UyeliklerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Karttaki Yenile düğmesine tıklanınca o üyeliğin yenileme penceresini açar.
+    /// Karttaki Yenile düğmesi yenileme penceresini, Dondur düğmesi dondurma penceresini açar.
     /// </summary>
     private void Liste_ElementMouseClick(object? sender, ItemsViewHtmlElementMouseEventArgs e)
     {
-        if (e.ElementId != "yenile" || liste.GetRow(e.RowHandle) is not UyelikKarti kart)
+        if (liste.GetRow(e.RowHandle) is not UyelikKarti kart)
             return;
-        if (kart.Yenilenebilir)
+        if (e.ElementId == "yenile" && kart.Yenilenebilir)
             SatisFormunuAc(kart.Id);
+        else if (e.ElementId == "dondur" && kart.Dondurulabilir)
+            DondurmaFormunuAc(kart.Id);
+    }
+
+    /// <summary>
+    /// Dondurma penceresini açar; dondurma kaydedilirse listeyi yeniden okur.
+    /// </summary>
+    /// <remarks>
+    /// Dondurma bitişi uzattığı için kart listedeki yerini değiştirir; satıştaki gibi liste baştan bağlanır.
+    /// </remarks>
+    private void DondurmaFormunuAc(int uyelikId)
+    {
+        DondurmaHakki? hak = dondurmaServisi.HakkiGetir(uyelikId);
+        if (hak == null)
+            return;
+        using DondurmaFormu form = new DondurmaFormu(hak);
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            Yenile();
     }
 
     /// <summary>
@@ -132,7 +151,8 @@ public class UyeliklerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Her kart çizilirken durum noktasının rengini üyelik durumuna göre ayarlar, yenilenemeyen kartta Yenile düğmesini gizler.
+    /// Her kart çizilirken durum noktasının rengini üyelik durumuna göre ayarlar; yenilenemeyen kartta Yenile,
+    /// dondurulamayan kartta Dondur düğmesini gizler.
     /// </summary>
     /// <remarks>
     /// Sınıf öğenin kendisine verilir; üst öğenin sınıfını değiştirmek iç öğeleri yenilemiyor (VM'de görüldü).
@@ -147,5 +167,8 @@ public class UyeliklerModulu : ModulTemeli
         var yenile = e.Element.FindElementById("yenile");
         if (yenile != null)
             yenile.Hidden = !kart.Yenilenebilir;
+        var dondur = e.Element.FindElementById("dondur");
+        if (dondur != null)
+            dondur.Hidden = !kart.Dondurulabilir;
     }
 }

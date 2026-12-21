@@ -177,6 +177,15 @@ public class UyelikServisi
                 Yenilendi = db.Uyelikler.Any(x =>
                     x.OncekiUyelikId == u.Id && x.Durum != UyelikDurumu.IptalEdildi
                 ),
+                DondurmaHakki = u.Paket.DondurmaHakkiGun,
+                Dondurmalar = u
+                    .Dondurmalar.Select(d => new
+                    {
+                        d.Id,
+                        d.Baslangic,
+                        d.Bitis,
+                    })
+                    .ToList(),
             })
             .ToList();
 
@@ -184,28 +193,54 @@ public class UyelikServisi
         return satirlar
             .OrderByDescending(s => SuruyorMu(s.Durum))
             .ThenBy(s => s.Bitis)
-            .Select(s => new UyelikKarti
+            .Select(s =>
             {
-                Id = s.Id,
-                UyeMetni = $"{s.Ad} {s.Soyad} · {s.UyeNo}",
-                PaketMetni = s.OncekiUyelikId == null ? s.PaketAdi : s.PaketAdi + " · yenileme",
-                TarihMetni =
-                    s.Baslangic.ToString("dd.MM.yyyy", turkce)
-                    + " – "
-                    + s.Bitis.ToString("dd.MM.yyyy", turkce),
-                KalanMetni = KalanMetni(
-                    s.Durum,
-                    s.Baslangic,
-                    s.Bitis,
-                    s.KalanGiris,
-                    s.KalanPtSeans,
-                    bugun
-                ),
-                FiyatMetni = s.Fiyat.ToString("N0", turkce) + " ₺",
-                Durum = DurumAdi(s.Durum),
-                DurumSinifi = DurumSinifi(s.Durum),
-                Suruyor = SuruyorMu(s.Durum),
-                Yenilenebilir = !s.Yenilendi && s.Durum != UyelikDurumu.IptalEdildi,
+                // Açık dondurma: bugün süren ya da ileride başlayacak olan (DondurmaServisi ile aynı tanım).
+                var acik = s
+                    .Dondurmalar.Where(d => d.Bitis.Date >= bugun)
+                    .OrderBy(d => d.Baslangic)
+                    .FirstOrDefault();
+                int kalanHak =
+                    s.DondurmaHakki
+                    - s.Dondurmalar.Sum(d => (d.Bitis.Date - d.Baslangic.Date).Days + 1);
+                bool suruyor = SuruyorMu(s.Durum) && s.Bitis.Date >= bugun;
+                return new UyelikKarti
+                {
+                    Id = s.Id,
+                    UyeMetni = $"{s.Ad} {s.Soyad} · {s.UyeNo}",
+                    PaketMetni = s.OncekiUyelikId == null ? s.PaketAdi : s.PaketAdi + " · yenileme",
+                    TarihMetni =
+                        s.Baslangic.ToString("dd.MM.yyyy", turkce)
+                        + " – "
+                        + s.Bitis.ToString("dd.MM.yyyy", turkce),
+                    KalanMetni =
+                        KalanMetni(
+                            s.Durum,
+                            s.Baslangic,
+                            s.Bitis,
+                            s.KalanGiris,
+                            s.KalanPtSeans,
+                            bugun
+                        )
+                        + (
+                            SuruyorMu(s.Durum)
+                                ? DondurmaMetni(
+                                    s.DondurmaHakki,
+                                    kalanHak,
+                                    acik?.Baslangic,
+                                    acik?.Bitis,
+                                    bugun
+                                )
+                                : ""
+                        ),
+                    FiyatMetni = s.Fiyat.ToString("N0", turkce) + " ₺",
+                    Durum = DurumAdi(s.Durum),
+                    DurumSinifi = DurumSinifi(s.Durum),
+                    Suruyor = SuruyorMu(s.Durum),
+                    Yenilenebilir = !s.Yenilendi && s.Durum != UyelikDurumu.IptalEdildi,
+                    Dondurulabilir = suruyor && kalanHak > 0 && acik == null,
+                    AcikDondurmaId = acik?.Id,
+                };
             })
             .ToList();
     }
@@ -318,5 +353,26 @@ public class UyelikServisi
         if (kalanPt > 0)
             parcalar.Add($"{kalanPt} PT seansı");
         return string.Join(" · ", parcalar);
+    }
+
+    /// <summary>
+    /// Kalan metninin sonuna eklenen dondurma bilgisi: açık dondurma varsa tarihi, yoksa kalan hak.
+    /// </summary>
+    /// <returns>Paket dondurma hakkı vermiyorsa ve açık dondurma yoksa boş; değilse " · " ile başlar.</returns>
+    private static string DondurmaMetni(
+        int toplamHak,
+        int kalanHak,
+        DateTime? acikBaslangic,
+        DateTime? acikBitis,
+        DateTime bugun
+    )
+    {
+        if (acikBaslangic != null && acikBitis != null)
+            return acikBaslangic.Value.Date > bugun
+                ? $" · dondurma başlangıcı {acikBaslangic.Value.ToString("dd.MM", turkce)}"
+                : $" · dondurulmuş, son gün {acikBitis.Value.ToString("dd.MM", turkce)}";
+        if (toplamHak == 0)
+            return "";
+        return $" · dondurma hakkı {Math.Max(0, kalanHak)} gün";
     }
 }
