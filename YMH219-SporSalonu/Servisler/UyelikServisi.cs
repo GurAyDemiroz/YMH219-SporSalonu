@@ -211,6 +211,52 @@ public class UyelikServisi
     }
 
     /// <summary>
+    /// Süren üyeliklerin durumunu bugünün tarihine göre düzeltir; uygulama açılırken bir kez çağrılır.
+    /// </summary>
+    /// <returns>Durumu değişen üyelik sayısı.</returns>
+    /// <remarks>
+    /// Durum alanı gün geçtikçe kendiliğinden değişmez: ileri tarihli dondurma başlayınca "Donduruldu",
+    /// dondurma bitince yeniden "Aktif", başlangıç günü gelen "Bekliyor" üyelik "Aktif", bitişi geçen üyelik "Bitti" olur.
+    /// İptal edilmiş ve bitmiş üyeliklere dokunulmaz. Turnike kararı yine tarihlere bakar; bu yalnız listelerdeki
+    /// durum yazısının ve sayaçların doğru kalması için.
+    /// </remarks>
+    public static int DurumlariEsitle(SporSalonuContext db, DateTime bugun)
+    {
+        List<Uyelik> surenler = db
+            .Uyelikler.Include(u => u.Dondurmalar)
+            .Where(u =>
+                u.Durum == UyelikDurumu.Bekliyor
+                || u.Durum == UyelikDurumu.Aktif
+                || u.Durum == UyelikDurumu.Donduruldu
+            )
+            .ToList();
+
+        int degisen = 0;
+        foreach (Uyelik uyelik in surenler)
+        {
+            UyelikDurumu yeni;
+            if (uyelik.Bitis.Date < bugun)
+                yeni = UyelikDurumu.Bitti;
+            else if (uyelik.Baslangic.Date > bugun)
+                yeni = UyelikDurumu.Bekliyor;
+            else if (
+                uyelik.Dondurmalar.Any(d => d.Baslangic.Date <= bugun && bugun <= d.Bitis.Date)
+            )
+                yeni = UyelikDurumu.Donduruldu;
+            else
+                yeni = UyelikDurumu.Aktif;
+
+            if (yeni == uyelik.Durum)
+                continue;
+            uyelik.Durum = yeni;
+            degisen++;
+        }
+        if (degisen > 0)
+            db.SaveChanges();
+        return degisen;
+    }
+
+    /// <summary>
     /// Bekleyen, aktif ya da dondurulmuş üyelik henüz sona ermemiştir.
     /// </summary>
     public static bool SuruyorMu(UyelikDurumu durum)

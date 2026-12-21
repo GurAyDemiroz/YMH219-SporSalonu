@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Moduller;
+using YMH219_SporSalonu.Servisler;
 using YMH219_SporSalonu.Veri;
 
 namespace YMH219_SporSalonu;
@@ -39,5 +40,7 @@ static class Program
         // Kullanıcı yoksa (yeni ya da eski veritabanı) en az ilk yönetici eklenir; yoksa kimse giriş yapamaz.
         if (!db.Kullanicilar.Any())
             OrnekVeri.KullanicilariOlustur(db, Ayarlar.OrnekVeriOlustur);
+        // Dün açık bırakılan uygulamada değişmeyen durumlar (başlayan dondurma, biten üyelik) bugüne göre düzeltilir.
+        UyelikServisi.DurumlariEsitle(db, DateTime.Today);
     }
 }
