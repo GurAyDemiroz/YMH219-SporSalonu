@@ -488,3 +488,7 @@ appsettings.json
 *.db
 *.db-shm
 *.db-wal
+
+# Kurulum betiginin ara ciktilari (yayimlanan uygulama ve setup.exe depoya girmez)
+kurulum/yayim/
+kurulum/cikti/
