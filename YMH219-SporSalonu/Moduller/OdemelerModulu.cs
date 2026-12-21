@@ -73,7 +73,7 @@ public class OdemelerModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        donemSecici.Location = new Point(16, 18);
+        donemSecici.Location = Konum(16, 18);
         donemSecici.Width = LogicalToDeviceUnits(140);
         donemSecici.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         donemSecici.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Combo));
@@ -89,20 +89,20 @@ public class OdemelerModulu : ModulTemeli
         donemSecici.SelectedIndex = 1;
         donemSecici.SelectedIndexChanged += (s, e) => Yenile();
 
-        ozet.Location = new Point(172, 22);
+        ozet.Location = Konum(172, 22);
         Tema.IkincilYaziyaBoya(ozet);
 
         borc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         borc.AutoSizeMode = LabelAutoSizeMode.None;
         borc.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
         borc.Appearance.ForeColor = Color.FromArgb(224, 49, 49);
-        borc.Size = new Size(300, 20);
-        borc.Location = new Point(ustSerit.Width - 452, 22);
+        borc.Size = Boyut(300, 20);
+        borc.Location = SagKonum(ustSerit, 452, 22);
 
         odemeAlDugmesi.Text = "+  Ödeme al";
-        odemeAlDugmesi.Size = new Size(120, 32);
+        odemeAlDugmesi.Size = Boyut(120, 32);
         odemeAlDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        odemeAlDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        odemeAlDugmesi.Location = SagKonum(ustSerit, 136, 14);
         Vurgu.DugmeyiBoya(odemeAlDugmesi);
         odemeAlDugmesi.Click += (s, e) => OdemeFormunuAc();
 

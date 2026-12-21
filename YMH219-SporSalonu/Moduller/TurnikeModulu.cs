@@ -72,8 +72,10 @@ public class TurnikeModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
 
-        uyeNoKutusu.Location = new Point(16, 16);
-        uyeNoKutusu.Width = LogicalToDeviceUnits(220);
+        // Kutu düğmeyle aynı yükseklikte: kendi yüksekliğini yazıya göre seçerse ikisi ayrı boyda kalıyordu.
+        uyeNoKutusu.Properties.AutoHeight = false;
+        uyeNoKutusu.Location = Konum(16, 15);
+        uyeNoKutusu.Size = Boyut(220, 30);
         uyeNoKutusu.Properties.NullValuePrompt = "Üye no, örn. SS-0042";
         uyeNoKutusu.Properties.CharacterCasing = CharacterCasing.Upper;
         uyeNoKutusu.KeyDown += (s, e) =>
@@ -85,12 +87,15 @@ public class TurnikeModulu : ModulTemeli
         };
 
         girisDugmesi.Text = "Giriş / Çıkış";
-        girisDugmesi.Size = new Size(110, 30);
-        girisDugmesi.Location = new Point(246, 15);
+        girisDugmesi.Size = Boyut(110, 30);
+        girisDugmesi.Location = Konum(246, 15);
         Vurgu.DugmeyiBoya(girisDugmesi);
         girisDugmesi.Click += (s, e) => GirisYap();
 
-        sayac.Location = new Point(376, 22);
+        // Salondaki kişi sayısı turnikenin baş bilgisi; öbür ekranların sayacından iki punto büyük.
+        sayac.Appearance.FontSizeDelta = 2;
+        sayac.Appearance.Options.UseFont = true;
+        sayac.Location = Konum(376, 20);
         Tema.IkincilYaziyaBoya(sayac);
 
         ustSerit.Controls.Add(uyeNoKutusu);

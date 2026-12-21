@@ -73,18 +73,18 @@ public class UyeliklerModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        bitenlerKutusu.Location = new Point(16, 20);
+        bitenlerKutusu.Location = Konum(16, 20);
         bitenlerKutusu.Width = LogicalToDeviceUnits(260);
         bitenlerKutusu.Text = "Biten ve iptal edilenleri de göster";
         bitenlerKutusu.CheckedChanged += (s, e) => Suz();
 
-        sayac.Location = new Point(292, 22);
+        sayac.Location = Konum(292, 22);
         Tema.IkincilYaziyaBoya(sayac);
 
         yeniUyelikDugmesi.Text = "+  Yeni üyelik";
-        yeniUyelikDugmesi.Size = new Size(120, 32);
+        yeniUyelikDugmesi.Size = Boyut(120, 32);
         yeniUyelikDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        yeniUyelikDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        yeniUyelikDugmesi.Location = SagKonum(ustSerit, 136, 14);
         Vurgu.DugmeyiBoya(yeniUyelikDugmesi);
         yeniUyelikDugmesi.Click += (s, e) => SatisFormunuAc(null);
 

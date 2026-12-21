@@ -97,7 +97,7 @@ public class UyelerModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        aramaKutusu.Location = new Point(16, 16);
+        aramaKutusu.Location = Konum(16, 16);
         aramaKutusu.Width = LogicalToDeviceUnits(200);
         aramaKutusu.Properties.NullValuePrompt = "Ad, soyad, üye no ya da telefon ara";
         aramaKutusu.EditValueChanged += (s, e) =>
@@ -107,7 +107,7 @@ public class UyelerModulu : ModulTemeli
             aramaZamanlayicisi.Start();
         };
 
-        durumSuzgeci.Location = new Point(226, 16);
+        durumSuzgeci.Location = Konum(226, 16);
         durumSuzgeci.Width = LogicalToDeviceUnits(130);
         durumSuzgeci.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         durumSuzgeci.Properties.Items.AddRange(
@@ -125,22 +125,22 @@ public class UyelerModulu : ModulTemeli
         durumSuzgeci.SelectedIndex = 0;
         durumSuzgeci.SelectedIndexChanged += (s, e) => Suz();
 
-        sayac.Location = new Point(368, 20);
+        sayac.Location = Konum(368, 20);
         Tema.IkincilYaziyaBoya(sayac);
 
         yeniUyeDugmesi.Text = "+  Yeni üye";
-        yeniUyeDugmesi.Size = new Size(120, 32);
+        yeniUyeDugmesi.Size = Boyut(120, 32);
         yeniUyeDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        yeniUyeDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        yeniUyeDugmesi.Location = SagKonum(ustSerit, 136, 14);
         Vurgu.DugmeyiBoya(yeniUyeDugmesi);
         yeniUyeDugmesi.Click += (s, e) => UyeFormunuAc(null);
 
         // PDF düğmesi "Yeni üye"nin soluna; Antrenör'de o düğme gizli olduğu için onun yerine geçer.
         pdfDugmesi.Text = "PDF";
         pdfDugmesi.ToolTip = "Listede görünen üyeleri PDF olarak kaydet ve aç";
-        pdfDugmesi.Size = new Size(72, 32);
+        pdfDugmesi.Size = Boyut(72, 32);
         pdfDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        pdfDugmesi.Location = new Point(ustSerit.Width - (Yetki.UyeIsleri ? 136 + 82 : 88), 14);
+        pdfDugmesi.Location = SagKonum(ustSerit, Yetki.UyeIsleri ? 136 + 82 : 88, 14);
         pdfDugmesi.Click += (s, e) => PdfKaydet();
 
         ustSerit.Controls.Add(pdfDugmesi);

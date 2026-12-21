@@ -82,18 +82,18 @@ public class PaketlerModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        satisDisiKutusu.Location = new Point(16, 20);
+        satisDisiKutusu.Location = Konum(16, 20);
         satisDisiKutusu.Width = LogicalToDeviceUnits(220);
         satisDisiKutusu.Text = "Satış dışı paketleri de göster";
         satisDisiKutusu.CheckedChanged += (s, e) => Suz();
 
-        sayac.Location = new Point(252, 22);
+        sayac.Location = Konum(252, 22);
         Tema.IkincilYaziyaBoya(sayac);
 
         yeniPaketDugmesi.Text = "+  Yeni paket";
-        yeniPaketDugmesi.Size = new Size(120, 32);
+        yeniPaketDugmesi.Size = Boyut(120, 32);
         yeniPaketDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        yeniPaketDugmesi.Location = new Point(ustSerit.Width - 136, 14);
+        yeniPaketDugmesi.Location = SagKonum(ustSerit, 136, 14);
         Vurgu.DugmeyiBoya(yeniPaketDugmesi);
         yeniPaketDugmesi.Click += (s, e) => PaketFormunuAc(null);
 

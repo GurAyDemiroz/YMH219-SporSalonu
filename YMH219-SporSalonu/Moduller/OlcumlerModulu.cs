@@ -98,19 +98,19 @@ public class OlcumlerModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        uyeSecici.Location = new Point(16, 18);
+        uyeSecici.Location = Konum(16, 18);
         uyeSecici.Width = LogicalToDeviceUnits(300);
         uyeSecici.Properties.AutoComplete = true;
         uyeSecici.Properties.CaseSensitiveSearch = false;
         uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
 
-        ozet.Location = new Point(332, 22);
+        ozet.Location = Konum(332, 22);
         Tema.IkincilYaziyaBoya(ozet);
 
         yeniDugmesi.Text = "+  Yeni ölçüm";
-        yeniDugmesi.Size = new Size(124, 32);
+        yeniDugmesi.Size = Boyut(124, 32);
         yeniDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        yeniDugmesi.Location = new Point(ustSerit.Width - 140, 14);
+        yeniDugmesi.Location = SagKonum(ustSerit, 140, 14);
         yeniDugmesi.Enabled = false;
         Vurgu.DugmeyiBoya(yeniDugmesi);
         yeniDugmesi.Click += (s, e) => YeniOlcum();

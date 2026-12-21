@@ -70,13 +70,13 @@ public class ProgramlarModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        ozet.Location = new Point(16, 22);
+        ozet.Location = Konum(16, 22);
         Tema.IkincilYaziyaBoya(ozet);
 
         yeniDugmesi.Text = "+  Program hazırla";
-        yeniDugmesi.Size = new Size(150, 32);
+        yeniDugmesi.Size = Boyut(150, 32);
         yeniDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        yeniDugmesi.Location = new Point(ustSerit.Width - 166, 14);
+        yeniDugmesi.Location = SagKonum(ustSerit, 166, 14);
         Vurgu.DugmeyiBoya(yeniDugmesi);
         yeniDugmesi.Click += (s, e) => ProgramiAc(null);
 

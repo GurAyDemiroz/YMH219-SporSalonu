@@ -67,18 +67,18 @@ public class PersonelModulu : ModulTemeli
         ustSerit.Height = LogicalToDeviceUnits(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        pasifKutusu.Location = new Point(16, 20);
+        pasifKutusu.Location = Konum(16, 20);
         pasifKutusu.Width = LogicalToDeviceUnits(220);
         pasifKutusu.Text = "Pasif personeli de göster";
         pasifKutusu.CheckedChanged += (s, e) => Suz();
 
-        sayac.Location = new Point(252, 22);
+        sayac.Location = Konum(252, 22);
         Tema.IkincilYaziyaBoya(sayac);
 
         yeniDugmesi.Text = "+  Yeni personel";
-        yeniDugmesi.Size = new Size(136, 32);
+        yeniDugmesi.Size = Boyut(136, 32);
         yeniDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        yeniDugmesi.Location = new Point(ustSerit.Width - 152, 14);
+        yeniDugmesi.Location = SagKonum(ustSerit, 152, 14);
         Vurgu.DugmeyiBoya(yeniDugmesi);
         yeniDugmesi.Click += (s, e) => FormuAc(null);
 
