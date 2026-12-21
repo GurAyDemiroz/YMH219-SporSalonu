@@ -214,6 +214,6 @@ public class PersonelModulu : ModulTemeli
             nokta.ClassName = kart.NoktaSinifi;
         var pin = e.Element.FindElementById("pin");
         if (pin != null)
-            pin.ClassName = kart.PinVar ? "kart-dugme" : "kart-dugme-gizli";
+            pin.ClassName = kart.PinVar ? "kart-dugme dugme-genis" : "kart-dugme-gizli";
     }
 }

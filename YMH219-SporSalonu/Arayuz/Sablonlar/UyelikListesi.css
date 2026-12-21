@@ -70,7 +70,8 @@
     justify-content: flex-end;
 }
 
-/* Düğmeler alt alta: kartın bilgi alanı dar pencerede de sığsın. */
+/* Düğmeler alt alta: kartın bilgi alanı dar pencerede de sığsın.
+   Hepsi aynı genişlikte ve yazı ortada ("Dondurmayı bitir" en uzunu); genişlik yazıya göre değişmez. */
 .islemler {
     display: flex;
     flex-direction: column;
@@ -80,8 +81,12 @@
 }
 
 .kart-dugme {
+    width: 108px;
+    display: flex;
+    justify-content: center;
+    text-align: center;
     white-space: nowrap;
-    padding: 4px 10px;
+    padding: 4px 0;
     border-radius: 8px;
     border: 1px solid rgba(128, 128, 128, 0.28);
     font-size: 12px;
