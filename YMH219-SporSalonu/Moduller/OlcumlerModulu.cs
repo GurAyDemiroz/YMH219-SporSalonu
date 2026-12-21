@@ -54,7 +54,7 @@ public class OlcumlerModulu : ModulTemeli
         Controls.Add(grafik);
         Controls.Add(ustSerit);
 
-        Sablon.StillerYenilendi += () => kiloSerisi.View.Color = SeciliRenk();
+        Sablon.StillerYenilendi += SeriRenkleriniVer;
     }
 
     public override string Baslik => "Vücut ölçümleri";
@@ -119,13 +119,19 @@ public class OlcumlerModulu : ModulTemeli
         ustSerit.Controls.Add(ozet);
     }
 
-    private static Color SeciliRenk()
+    /// <summary>
+    /// Kilo çizgisi vurgu renginde, yağ oranı turuncu (panodaki orta risk rengi).
+    /// Vurgu turuncu ya da kırmızıysa iki çizgi karışmasın diye yağ oranı mavi çizilir.
+    /// </summary>
+    private void SeriRenkleriniVer()
     {
-        return ColorTranslator.FromHtml(Vurgu.Secili.Renk);
+        kiloSerisi.View.Color = ColorTranslator.FromHtml(Vurgu.Secili.Renk);
+        bool karisir = Vurgu.Secili.Kod is "turuncu" or "kirmizi";
+        yagSerisi.View.Color = ColorTranslator.FromHtml(karisir ? "#1C7ED6" : "#F08C00");
     }
 
     /// <summary>
-    /// Kilo (sol eksen, vurgu renginde) ve yağ oranı (sağ eksen, gri) çizgileri; tarih ekseni gün gün, gruplamasız.
+    /// Kilo (sol eksen, vurgu renginde) ve yağ oranı (sağ eksen, turuncu) çizgileri; tarih ekseni gün gün, gruplamasız.
     /// </summary>
     private void GrafigiKur()
     {
@@ -146,8 +152,7 @@ public class OlcumlerModulu : ModulTemeli
         }
         kiloSerisi.ValueDataMembers.AddRange(nameof(OlcumKarti.KiloKg));
         yagSerisi.ValueDataMembers.AddRange(nameof(OlcumKarti.YagOrani));
-        kiloSerisi.View.Color = SeciliRenk();
-        yagSerisi.View.Color = Color.FromArgb(150, 150, 160);
+        SeriRenkleriniVer();
         kiloSerisi.CrosshairLabelPattern = "{A:dd.MM.yyyy}: {V:0.#} kg";
         yagSerisi.CrosshairLabelPattern = "Yağ %{V:0.#}";
         grafik.Series.AddRange(new[] { kiloSerisi, yagSerisi });
