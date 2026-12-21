@@ -40,7 +40,8 @@
     align-items: center;
 }
 
-/* İki sütun yarı yarıya büyür; en küçük genişlikleri yan yana sığmazsa ızgara alt satıra iner. */
+/* İki sütun 1'e 2 oranında büyür (ızgaranın altı hücresi geniş kartta bir satıra sığsın); en küçük
+   genişlikleri yan yana sığmazsa ızgara alt satıra iner. */
 .sol {
     flex-grow: 1;
     width: 0;
@@ -51,17 +52,18 @@
 }
 
 .degerler {
-    flex-grow: 1;
+    flex-grow: 2;
     width: 0;
-    min-width: 336px;
+    min-width: 288px;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
 }
 
-/* Izgaranın bir hücresi: üstte soluk ad, altında değer. Geniş kartta altısı bir satırda, darda 3 x 2. */
+/* Izgaranın bir hücresi: üstte soluk ad, altında değer. Geniş kartta altısı bir satırda, darda 3 x 2.
+   96 px: %125 ekranda 6 x 120 px; 112 px'te altıncı hücre (Kol) alt satıra iniyordu (VM). */
 .deger {
-    width: 112px;
+    width: 96px;
     display: flex;
     flex-direction: column;
     padding: 4px 0px;
