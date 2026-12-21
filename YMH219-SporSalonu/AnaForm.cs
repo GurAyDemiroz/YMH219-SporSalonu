@@ -32,9 +32,10 @@ public partial class AnaForm : XtraForm
     private static readonly Size EnKucukBoyut = new Size(1000, 640);
 
     /// <summary>
-    /// Sol menünün genişliği, 96 DPI'da ve %100 yazıda.
+    /// Sol menünün genişliği, 96 DPI'da ve %100 yazıda. %125 ekranda 280 px; önceden 240 px (~196 birim)
+    /// idi ve menü dar görünüyordu.
     /// </summary>
-    private const int MenuGenisligi = 196;
+    private const int MenuGenisligi = 224;
 
     /// <summary>
     /// Üst başlığın (ekran adı ve açıklaması) yüksekliği, 96 DPI'da ve %100 yazıda.
