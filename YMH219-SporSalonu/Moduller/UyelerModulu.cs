@@ -28,6 +28,7 @@ public class UyelerModulu : ModulTemeli
     private readonly ComboBoxEdit durumSuzgeci = new ComboBoxEdit();
     private readonly LabelControl sayac = new LabelControl();
     private readonly SimpleButton yeniUyeDugmesi = new SimpleButton();
+    private readonly SimpleButton pdfDugmesi = new SimpleButton();
     private readonly System.Windows.Forms.Timer aramaZamanlayicisi =
         new System.Windows.Forms.Timer();
 
@@ -134,6 +135,15 @@ public class UyelerModulu : ModulTemeli
         Vurgu.DugmeyiBoya(yeniUyeDugmesi);
         yeniUyeDugmesi.Click += (s, e) => UyeFormunuAc(null);
 
+        // PDF düğmesi "Yeni üye"nin soluna; Antrenör'de o düğme gizli olduğu için onun yerine geçer.
+        pdfDugmesi.Text = "PDF";
+        pdfDugmesi.ToolTip = "Listede görünen üyeleri PDF olarak kaydet ve aç";
+        pdfDugmesi.Size = new Size(72, 32);
+        pdfDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        pdfDugmesi.Location = new Point(ustSerit.Width - (Yetki.UyeIsleri ? 136 + 82 : 88), 14);
+        pdfDugmesi.Click += (s, e) => PdfKaydet();
+
+        ustSerit.Controls.Add(pdfDugmesi);
         ustSerit.Controls.Add(yeniUyeDugmesi);
         ustSerit.Controls.Add(aramaKutusu);
         ustSerit.Controls.Add(durumSuzgeci);
@@ -156,6 +166,55 @@ public class UyelerModulu : ModulTemeli
         grid.DataSource = gorunen;
         int aktifSayisi = kartlar.Count(k => k.Durum == "Aktif");
         sayac.Text = $"{gorunen.Count} / {kartlar.Count} üye · {aktifSayisi} aktif";
+    }
+
+    /// <summary>
+    /// Listede o an görünen üyeleri (arama ve durum süzgeci uygulanmış) PDF'e yazar ve açar.
+    /// </summary>
+    /// <remarks>
+    /// Makbuzdaki gibi: dosya yazılamazsa ya da PDF görüntüleyici yoksa program çökmez, hata gösterilir.
+    /// </remarks>
+    private void PdfKaydet()
+    {
+        try
+        {
+            Cursor = Cursors.WaitCursor;
+            UyeListesiPdf.OlusturVeAc(gorunen, SuzgecAciklamasi());
+        }
+        catch (Exception ex)
+            when (ex
+                    is IOException
+                        or UnauthorizedAccessException
+                        or System.ComponentModel.Win32Exception
+            )
+        {
+            XtraMessageBox.Show(
+                FindForm(),
+                "Üye listesi PDF'i oluşturulamadı: " + ex.Message,
+                "Üye listesi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
+        }
+        finally
+        {
+            Cursor = Cursors.Default;
+        }
+    }
+
+    /// <summary>
+    /// PDF başlığının altına yazılan açıklama, örneğin "Durum: Aktif · Arama: ali".
+    /// </summary>
+    private string SuzgecAciklamasi()
+    {
+        List<string> parcalar = new List<string>();
+        if (!Yetki.UyeIsleri)
+            parcalar.Add($"Antrenör: {Oturum.Kullanici?.AdSoyad}");
+        parcalar.Add("Durum: " + durumSuzgeci.Text);
+        string aranan = (aramaKutusu.Text ?? "").Trim();
+        if (aranan != "")
+            parcalar.Add("Arama: " + aranan);
+        return string.Join(" · ", parcalar);
     }
 
     /// <summary>
