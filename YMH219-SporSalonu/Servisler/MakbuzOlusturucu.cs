@@ -197,7 +197,7 @@ public static class MakbuzOlusturucu
         y += 40;
         Yaz(
             g,
-            "Bu makbuz Spor Salonu Üyelik Takibi programıyla oluşturulmuştur.",
+            "Bu makbuz Spor Salonu Yönetim Paneli programıyla oluşturulmuştur.",
             0,
             y,
             genislik,

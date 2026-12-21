@@ -36,9 +36,6 @@ public class UyeKarti
     public string DurumSinifi { get; set; } = "rozet-gri";
 
     /// <summary>
-    /// Kişi aktif mi; pasif üyenin kartında "Geri al" düğmesi görünür.
-    /// </summary>
-    /// <summary>
     /// Kalan gün çubuğunun üstündeki yazı, örneğin "24 gün kaldı" ya da "Süresi doldu".
     /// </summary>
     public string KalanYazisi { get; set; } = "";
@@ -48,6 +45,9 @@ public class UyeKarti
     /// </summary>
     public string CubukSinifi { get; set; } = "dolgu g0";
 
+    /// <summary>
+    /// Kişi aktif mi; pasif üyenin kartında "Geri al" düğmesi görünür.
+    /// </summary>
     public bool Aktif { get; set; }
 
     /// <summary>
