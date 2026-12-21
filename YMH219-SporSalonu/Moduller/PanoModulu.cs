@@ -14,8 +14,9 @@ namespace YMH219_SporSalonu.Moduller;
 /// </summary>
 /// <remarks>
 /// Riskli üyeler ML.NET tahmininden gelir (TahminServisi). Bugün tahmin yapılmadıysa model arka planda
-/// (Task.Run) eğitilip tahminler kaydedilir; pencere bu sırada donmaz. Antrenör gelir grafiğini görmez,
-/// riskli üye listesi ve sayılar yalnız kendi üyelerinden oluşur.
+/// (Task.Run) eğitilip tahminler kaydedilir; pencere bu sırada donmaz. Gelir grafiğini yalnız Yönetici görür
+/// (Yetki.GelirGorebilir); Resepsiyon ve Antrenörde risk paneli o alanı doldurur. Antrenörün riskli üye
+/// listesi ve sayıları yalnız kendi üyelerinden oluşur.
 /// </remarks>
 public class PanoModulu : ModulTemeli
 {
@@ -39,7 +40,7 @@ public class PanoModulu : ModulTemeli
 
         RiskPaneliniKur();
 
-        bool gelirGorunur = Yetki.UyeIsleri;
+        bool gelirGorunur = Yetki.GelirGorebilir;
         if (gelirGorunur)
         {
             GrafigiKur();
@@ -55,12 +56,15 @@ public class PanoModulu : ModulTemeli
 
     public override string Baslik => "Pano";
 
-    public override string Aciklama => "Günün özeti, aylık gelir ve yenilemeyebilecek üyeler";
+    public override string Aciklama =>
+        Yetki.GelirGorebilir
+            ? "Günün özeti, aylık gelir ve yenilemeyebilecek üyeler"
+            : "Günün özeti ve yenilemeyebilecek üyeler";
 
     public override void Yenile()
     {
         serit.DataContext = servis.OzetGetir();
-        if (Yetki.UyeIsleri)
+        if (Yetki.GelirGorebilir)
             grafik.DataSource = servis.AylikGelirler();
         RiskleriGoster();
         _ = TahminleriHazirlaAsync();

@@ -63,6 +63,12 @@ public static class Yetki
     public static bool UyeIsleri => Rol is KullaniciRolu.Yonetici or KullaniciRolu.Resepsiyon;
 
     /// <summary>
+    /// Panodaki aylık gelir grafiği: yalnız Yönetici. Resepsiyon tahsilat yaptığı için açık borcu görür,
+    /// salonun toplam gelirini görmez.
+    /// </summary>
+    public static bool GelirGorebilir => Rol == KullaniciRolu.Yonetici;
+
+    /// <summary>
     /// Antrenman programı hazırlama ve onaylama: Yönetici ve Antrenör (antrenör yalnız kendi üyelerine).
     /// </summary>
     public static bool ProgramIsleri => Rol is KullaniciRolu.Yonetici or KullaniciRolu.Antrenor;

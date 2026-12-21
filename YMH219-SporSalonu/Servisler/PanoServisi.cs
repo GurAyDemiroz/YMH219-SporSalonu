@@ -10,7 +10,8 @@ namespace YMH219_SporSalonu.Servisler;
 /// Pano ekranının sayıları: aktif üye, bu hafta bitecekler, bugünkü giriş, açık borç ve aylık gelir.
 /// </summary>
 /// <remarks>
-/// Antrenör yalnız kendine bağlı üyelerin sayılarını görür; gelir ve borç ona gösterilmez (Yetki.UyeIsleri).
+/// Antrenör yalnız kendine bağlı üyelerin sayılarını görür; açık borç ona gösterilmez (Yetki.UyeIsleri).
+/// Aylık gelir yalnız Yöneticiye açıktır (Yetki.GelirGorebilir); Resepsiyon borcu görür, geliri görmez.
 /// </remarks>
 public class PanoServisi
 {
@@ -75,7 +76,7 @@ public class PanoServisi
     /// </summary>
     public List<AylikGelir> AylikGelirler()
     {
-        Yetki.Denetle(Yetki.UyeIsleri, "Gelir bilgisini görmek");
+        Yetki.Denetle(Yetki.GelirGorebilir, "Gelir bilgisini görmek");
         DateTime buAy = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         DateTime ilkAy = buAy.AddMonths(-11);
         using SporSalonuContext db = new SporSalonuContext();
