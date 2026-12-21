@@ -1,0 +1,212 @@
+using DevExpress.Utils;
+using DevExpress.XtraCharts;
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Items;
+using YMH219_SporSalonu.Arayuz;
+using YMH219_SporSalonu.Servisler;
+using YMH219_SporSalonu.Varliklar;
+
+namespace YMH219_SporSalonu.Moduller;
+
+/// <summary>
+/// Vücut ölçümleri: üst şeritte üye seçimi, altında kilo ve yağ oranı gelişim grafiği (ChartControl),
+/// en altta ölçüm kartları (HTML).
+/// </summary>
+/// <remarks>
+/// Yönetici bütün aktif üyeleri, antrenör yalnız kendine bağlı üyeleri seçebilir (OlcumServisi süzer).
+/// Kilo ve yağ oranının birimleri farklı olduğu için yağ oranı ikinci (sağ) Y ekseninde çizilir.
+/// </remarks>
+public class OlcumlerModulu : ModulTemeli
+{
+    private readonly OlcumServisi servis = new OlcumServisi();
+    private readonly PanelControl ustSerit = new PanelControl();
+    private readonly ComboBoxEdit uyeSecici = new ComboBoxEdit();
+    private readonly LabelControl ozet = new LabelControl();
+    private readonly ChartControl grafik = new ChartControl();
+    private readonly Series kiloSerisi = new Series("Kilo (kg)", ViewType.Line);
+    private readonly Series yagSerisi = new Series("Yağ oranı (%)", ViewType.Line);
+    private readonly GridControl grid = new GridControl();
+    private readonly ItemsView liste = new ItemsView();
+
+    private List<OlcumKarti> kartlar = new List<OlcumKarti>();
+
+    /// <summary>
+    /// Seçili üyenin id'si; liste yeniden okununca seçim korunur.
+    /// </summary>
+    private int? seciliUyeId;
+
+    public OlcumlerModulu()
+    {
+        UstSeridiKur();
+        GrafigiKur();
+
+        grid.Dock = DockStyle.Fill;
+        grid.MainView = liste;
+        liste.GridControl = grid;
+        Sablon.Yukle(liste.HtmlTemplate, "OlcumListesi");
+        liste.CustomizeItem += Liste_CustomizeItem;
+
+        // Yerleştirme sırası: önce eklenen en altta kalır (Fill), Top olanlar sırayla üste dizilir.
+        Controls.Add(grid);
+        Controls.Add(grafik);
+        Controls.Add(ustSerit);
+
+        Sablon.StillerYenilendi += () => kiloSerisi.View.Color = SeciliRenk();
+    }
+
+    public override string Baslik => "Vücut ölçümleri";
+
+    public override string Aciklama =>
+        Yetki.AntrenorSuzgeci != null
+            ? "Size bağlı üyelerin ölçümleri ve gelişimi"
+            : "Üyelerin ölçümleri ve gelişimi";
+
+    /// <summary>
+    /// Üye listesini (ölçüm sayılarıyla) yeniden okur; seçili üye yoksa ölçümü olan ilk üyeyi seçer.
+    /// </summary>
+    public override void Yenile()
+    {
+        List<(Uye Uye, int OlcumSayisi)> uyeler = servis.Uyeler();
+        uyeSecici.SelectedIndexChanged -= UyeSecici_SelectedIndexChanged;
+        uyeSecici.Properties.Items.Clear();
+        foreach ((Uye uye, int sayi) in uyeler)
+            uyeSecici.Properties.Items.Add(
+                new Secenek<int>(
+                    uye.Id,
+                    $"{uye.AdSoyad} · {uye.UyeNo} · {(sayi == 0 ? "ölçüm yok" : sayi + " ölçüm")}"
+                )
+            );
+
+        seciliUyeId ??= uyeler
+            .Where(x => x.OlcumSayisi > 0)
+            .Select(x => (int?)x.Uye.Id)
+            .FirstOrDefault();
+        uyeSecici.SelectedItem = uyeSecici
+            .Properties.Items.OfType<Secenek<int>>()
+            .FirstOrDefault(s => s.Deger == seciliUyeId);
+        uyeSecici.SelectedIndexChanged += UyeSecici_SelectedIndexChanged;
+        OlcumleriGoster();
+    }
+
+    private void UstSeridiKur()
+    {
+        ustSerit.Dock = DockStyle.Top;
+        ustSerit.Height = 60;
+        ustSerit.BorderStyle = BorderStyles.NoBorder;
+
+        uyeSecici.Location = new Point(16, 18);
+        uyeSecici.Width = 340;
+        uyeSecici.Properties.AutoComplete = true;
+        uyeSecici.Properties.CaseSensitiveSearch = false;
+        uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
+
+        ozet.Location = new Point(372, 22);
+        ozet.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+
+        ustSerit.Controls.Add(uyeSecici);
+        ustSerit.Controls.Add(ozet);
+    }
+
+    private static Color SeciliRenk()
+    {
+        return ColorTranslator.FromHtml(Vurgu.Secili.Renk);
+    }
+
+    /// <summary>
+    /// Kilo (sol eksen, vurgu renginde) ve yağ oranı (sağ eksen, gri) çizgileri; tarih ekseni gün gün, gruplamasız.
+    /// </summary>
+    private void GrafigiKur()
+    {
+        grafik.Dock = DockStyle.Top;
+        grafik.Height = 240;
+        grafik.BorderOptions.Visibility = DefaultBoolean.False;
+        grafik.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
+        grafik.Legend.AlignmentVertical = LegendAlignmentVertical.Top;
+        grafik.Legend.Direction = LegendDirection.LeftToRight;
+
+        foreach (Series seri in new[] { kiloSerisi, yagSerisi })
+        {
+            seri.ArgumentDataMember = nameof(OlcumKarti.Tarih);
+            seri.ArgumentScaleType = ScaleType.DateTime;
+            seri.LabelsVisibility = DefaultBoolean.False;
+            if (seri.View is LineSeriesView cizgi)
+                cizgi.MarkerVisibility = DefaultBoolean.True;
+        }
+        kiloSerisi.ValueDataMembers.AddRange(nameof(OlcumKarti.KiloKg));
+        yagSerisi.ValueDataMembers.AddRange(nameof(OlcumKarti.YagOrani));
+        kiloSerisi.View.Color = SeciliRenk();
+        yagSerisi.View.Color = Color.FromArgb(150, 150, 160);
+        kiloSerisi.CrosshairLabelPattern = "{A:dd.MM.yyyy}: {V:0.#} kg";
+        yagSerisi.CrosshairLabelPattern = "Yağ %{V:0.#}";
+        grafik.Series.AddRange(new[] { kiloSerisi, yagSerisi });
+
+        if (grafik.Diagram is XYDiagram diyagram)
+        {
+            // Ölçümler düzensiz aralıklı; gruplama (ay ay ortalama) kapalı, her ölçüm kendi gününde.
+            diyagram.AxisX.DateTimeScaleOptions.ScaleMode = ScaleMode.Continuous;
+            diyagram.AxisX.Label.TextPattern = "{A:dd.MM.yy}";
+            diyagram.AxisY.Label.TextPattern = "{V:0.#} kg";
+            diyagram.AxisY.WholeRange.AlwaysShowZeroLevel = false;
+            diyagram.AxisY.GridLines.Visible = true;
+
+            SecondaryAxisY yagEkseni = new SecondaryAxisY("Yağ oranı");
+            yagEkseni.Label.TextPattern = "%{V:0.#}";
+            yagEkseni.WholeRange.AlwaysShowZeroLevel = false;
+            diyagram.SecondaryAxesY.Add(yagEkseni);
+            if (yagSerisi.View is LineSeriesView yagCizgisi)
+                yagCizgisi.AxisY = yagEkseni;
+        }
+        grafik.CrosshairOptions.ShowArgumentLine = false;
+    }
+
+    private void UyeSecici_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        seciliUyeId = (uyeSecici.SelectedItem as Secenek<int>)?.Deger;
+        OlcumleriGoster();
+    }
+
+    /// <summary>
+    /// Seçili üyenin ölçümlerini listeye ve grafiğe bağlar, üstteki özeti yazar.
+    /// </summary>
+    private void OlcumleriGoster()
+    {
+        kartlar = seciliUyeId is int uyeId ? servis.KartlariGetir(uyeId) : new List<OlcumKarti>();
+        grid.DataSource = kartlar;
+        // Grafik soldan sağa eskiden yeniye; kartlar en yeni üstte.
+        grafik.DataSource = kartlar.OrderBy(k => k.Tarih).ToList();
+        ozet.Text = OzetMetni();
+    }
+
+    /// <summary>
+    /// "6 ölçüm · ilk 12.03.2026 · kilo −4,2 kg" gibi kısa özet.
+    /// </summary>
+    private string OzetMetni()
+    {
+        if (seciliUyeId == null)
+            return "Ölçümlerini görmek için bir üye seçin.";
+        if (kartlar.Count == 0)
+            return "Bu üyenin henüz ölçümü yok.";
+        OlcumKarti ilk = kartlar[^1];
+        OlcumKarti son = kartlar[0];
+        double fark = Math.Round(son.KiloKg - ilk.KiloKg, 1);
+        string degisim =
+            kartlar.Count == 1 ? ""
+            : fark == 0 ? " · kilo değişmedi"
+            : $" · kilo {(fark > 0 ? "+" : "−")}{Math.Abs(fark):0.#} kg";
+        return $"{kartlar.Count} ölçüm · ilk {ilk.Tarih:dd.MM.yyyy}{degisim}";
+    }
+
+    /// <summary>
+    /// Notu olmayan kartta not satırını gizler.
+    /// </summary>
+    private void Liste_CustomizeItem(object? sender, CustomizeItemArgs e)
+    {
+        if (liste.GetRow(e.RowHandle) is not OlcumKarti kart)
+            return;
+        var not = e.Element.FindElementById("not");
+        if (not != null)
+            not.Hidden = kart.Not.Length == 0;
+    }
+}

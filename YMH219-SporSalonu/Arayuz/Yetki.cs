@@ -31,6 +31,7 @@ public static class Yetki
             "odemeler",
             "turnike",
             "programlar",
+            "olcumler",
             "personel",
             "ayarlar",
         ],
@@ -44,7 +45,7 @@ public static class Yetki
             "turnike",
             "ayarlar",
         ],
-        [KullaniciRolu.Antrenor] = ["pano", "uyeler", "programlar", "ayarlar"],
+        [KullaniciRolu.Antrenor] = ["pano", "uyeler", "programlar", "olcumler", "ayarlar"],
     };
 
     /// <summary>

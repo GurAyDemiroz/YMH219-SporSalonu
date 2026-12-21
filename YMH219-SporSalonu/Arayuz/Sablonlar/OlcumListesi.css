@@ -1,0 +1,48 @@
+/* Ölçüm kartı: simge, kilo-BMI-değişim, öbür değerler, tarih ve ölçen, varsa antrenörün notu. */
+.kart {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background-color: @Window;
+}
+
+.kart:hover {
+    border: 1px solid VURGU_RENGI;
+}
+
+.olcum-simge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: @Control;
+    color: @ControlText;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+}
+
+.bilgi {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.alt {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.not {
+    font-style: italic;
+}
