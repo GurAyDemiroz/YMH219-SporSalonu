@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="YMH219-SporSalonu/YMH219-SporSalonu.csproj" />
+  <Project Path="YMH219-SporSalonu.Testler/YMH219-SporSalonu.Testler.csproj" />
 </Solution>
