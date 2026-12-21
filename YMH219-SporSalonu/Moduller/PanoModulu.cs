@@ -10,7 +10,7 @@ using YMH219_SporSalonu.Servisler;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), sağda yenilemeyebilecek üyeler.
+/// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), altta yenilemeyebilecek üyeler.
 /// </summary>
 /// <remarks>
 /// Riskli üyeler ML.NET tahmininden gelir (TahminServisi). Bugün tahmin yapılmadıysa model arka planda
@@ -45,6 +45,7 @@ public class PanoModulu : ModulTemeli
         {
             GrafigiKur();
             Controls.Add(grafik);
+            Resize += (s, e) => RiskYuksekliginiAyarla();
         }
         else
             riskPaneli.Dock = DockStyle.Fill;
@@ -104,10 +105,17 @@ public class PanoModulu : ModulTemeli
         gelirSerisi.CrosshairLabelPattern = "{A}: {V:N0} ₺";
     }
 
+    /// <summary>
+    /// Sayı kutularının altında kalan yüksekliğin %55'ini risk paneline verir; kalanını grafik doldurur.
+    /// </summary>
+    private void RiskYuksekliginiAyarla()
+    {
+        riskPaneli.Height = Math.Max(0, (ClientSize.Height - serit.Height) * 55 / 100);
+    }
+
     private void RiskPaneliniKur()
     {
-        riskPaneli.Dock = DockStyle.Right;
-        riskPaneli.Width = 380;
+        riskPaneli.Dock = DockStyle.Bottom;
         riskPaneli.BorderStyle = BorderStyles.NoBorder;
 
         riskBasligi.Dock = DockStyle.Top;
