@@ -8,8 +8,8 @@ using YMH219_SporSalonu.Servisler;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Ayarlar ekranı: dokuz vurgu rengi, açık/koyu tema ve (program hazırlayabilen rollerde) yapay zekâ kaynağı.
-/// Renk ve tema hemen uygulanır ve kalıcı saklanır.
+/// Ayarlar ekranı: dokuz vurgu rengi, açık/koyu tema, yazı boyutu ve (program hazırlayabilen rollerde) yapay zekâ kaynağı.
+/// Renk, tema ve yazı boyutu hemen uygulanır ve kalıcı saklanır.
 /// </summary>
 /// <remarks>
 /// Herkes açabilir; yapay zekâ bölümü yalnız <see cref="Yetki.ProgramIsleri"/> olan rollerde görünür. Karolar <see cref="Vurgu.Renkler"/> listesinden üretilip şablondaki
@@ -30,7 +30,9 @@ public class AyarlarModulu : ModulTemeli
     public override string Baslik => "Ayarlar";
 
     public override string Aciklama =>
-        Yetki.ProgramIsleri ? "Vurgu rengi, tema ve yapay zekâ" : "Vurgu rengi ve tema";
+        Yetki.ProgramIsleri
+            ? "Vurgu rengi, tema, yazı boyutu ve yapay zekâ"
+            : "Vurgu rengi, tema ve yazı boyutu";
 
     public override void Yenile()
     {
@@ -47,6 +49,7 @@ public class AyarlarModulu : ModulTemeli
             .Replace("KAROLAR", Karolar())
             .Replace("TEMA_ACIK", Tema.Koyu ? "tema-karti" : "tema-karti-secili")
             .Replace("TEMA_KOYU", Tema.Koyu ? "tema-karti-secili" : "tema-karti")
+            .Replace("BOYUTLAR", Boyutlar())
             .Replace("YAPAY_ZEKA", Yetki.ProgramIsleri ? YapayZekaBolumu() : "");
         Sablon.StilYukle(icerik.HtmlTemplate, "Ayarlar");
     }
@@ -64,6 +67,23 @@ public class AyarlarModulu : ModulTemeli
             html.Append($"<div id=\"renk-{renk.Kod}\" class=\"karo\">")
                 .Append($"<div class=\"{sinif}\">{(secili ? "\uE73E" : "")}</div>")
                 .Append($"<div class=\"karo-ad\">{renk.Ad}</div>")
+                .Append("</div>");
+        }
+        return html.ToString();
+    }
+
+    /// <summary>
+    /// Yazı boyutu seçeneklerinin HTML'i: her biri kendi boyutunda bir "Aa" ve yüzdesi; seçili olan çerçeveli.
+    /// </summary>
+    private static string Boyutlar()
+    {
+        StringBuilder html = new StringBuilder();
+        foreach (int yuzde in YaziBoyutu.Secenekler())
+        {
+            string sinif = yuzde == YaziBoyutu.Yuzde ? "boyut-secili" : "boyut";
+            html.Append($"<div id=\"yazi-{yuzde}\" class=\"{sinif}\">")
+                .Append($"<div class=\"boyut-ornek ornek-{yuzde}\">Aa</div>")
+                .Append($"<div class=\"boyut-ad\">%{yuzde}</div>")
                 .Append("</div>");
         }
         return html.ToString();
@@ -106,6 +126,8 @@ public class AyarlarModulu : ModulTemeli
             Vurgu.Uygula(id.Substring("renk-".Length));
         else if (id == "tema-acik" || id == "tema-koyu")
             Tema.Uygula(id == "tema-koyu");
+        else if (id.StartsWith("yazi-") && int.TryParse(id.AsSpan("yazi-".Length), out int yuzde))
+            YaziBoyutu.Uygula(yuzde);
         else if (id == "yz-degistir")
         {
             using YapayZekaFormu form = new YapayZekaFormu();

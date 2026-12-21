@@ -67,11 +67,11 @@ public class ProgramlarModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
-        ozet.Location = Konum(16, 22);
-        Tema.IkincilYaziyaBoya(ozet);
+        ozet.Location = Konum(16, 20);
+        SayacBicimle(ozet);
 
         yeniDugmesi.Text = "+  Program hazırla";
         yeniDugmesi.Size = Boyut(150, 32);

@@ -35,7 +35,7 @@ public class PanoModulu : ModulTemeli
     public PanoModulu()
     {
         serit.Dock = DockStyle.Top;
-        serit.Height = LogicalToDeviceUnits(164);
+        serit.Height = Olcekli(164);
         Sablon.Yukle(serit.HtmlTemplate, "Pano");
 
         RiskPaneliniKur();
@@ -52,7 +52,7 @@ public class PanoModulu : ModulTemeli
         Controls.Add(riskPaneli);
         Controls.Add(serit);
 
-        Sablon.StillerYenilendi += () => gelirSerisi.View.Color = SeciliRenk();
+        StilDegisince(() => gelirSerisi.View.Color = SeciliRenk());
     }
 
     public override string Baslik => "Pano";
@@ -103,6 +103,7 @@ public class PanoModulu : ModulTemeli
         }
         grafik.CrosshairOptions.ShowArgumentLine = false;
         gelirSerisi.CrosshairLabelPattern = "{A}: {V:N0} ₺";
+        YaziBoyutu.GrafigiOlcekle(grafik);
     }
 
     /// <summary>
@@ -120,9 +121,9 @@ public class PanoModulu : ModulTemeli
 
         riskBasligi.Dock = DockStyle.Top;
         riskBasligi.AutoSizeMode = LabelAutoSizeMode.None;
-        riskBasligi.Height = LogicalToDeviceUnits(34);
+        riskBasligi.Height = Olcekli(34);
         riskBasligi.Padding = new Padding(10, 8, 0, 0);
-        riskBasligi.Appearance.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        riskBasligi.Appearance.Font = YaziBoyutu.Olcekle(new Font("Segoe UI", 11F, FontStyle.Bold));
         riskBasligi.Text = "Yenilemeyebilecek üyeler";
 
         modelBilgisi.Dock = DockStyle.Bottom;

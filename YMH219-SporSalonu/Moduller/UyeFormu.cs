@@ -26,6 +26,7 @@ public partial class UyeFormu : XtraForm
     public UyeFormu(Uye? duzenlenecek)
     {
         InitializeComponent();
+        Pencere.Hazirla(this);
         uye = duzenlenecek
             ?? new Uye
             {

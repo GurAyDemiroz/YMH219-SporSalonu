@@ -45,14 +45,19 @@ public static class Sablon
     }
 
     /// <summary>
-    /// Yalnız stili yükler: Ortak.css ve ekranın kendi CSS'i, vurgu rengi yerine konmuş olarak.
+    /// Yalnız stili yükler: Ortak.css ve ekranın kendi CSS'i, vurgu rengi yerine konmuş ve px değerleri
+    /// seçili yazı boyutuyla büyütülmüş olarak (sol menüde yalnız yazılar büyür, boşluklar daralır).
     /// </summary>
     /// <param name="sablon">Stili kurulacak şablon.</param>
     /// <param name="ad">Uzantısız şablon adı.</param>
     public static void StilYukle(HtmlTemplate sablon, string ad)
     {
         yuklenenler[sablon] = ad;
-        sablon.Styles = Vurgu.CssUygula(Oku("Ortak.css") + Environment.NewLine + Oku(ad + ".css"));
+        string css = Vurgu.CssUygula(Oku("Ortak.css") + Environment.NewLine + Oku(ad + ".css"));
+        sablon.Styles =
+            ad == "AnaMenu"
+                ? YaziBoyutu.MenuCssOlcekle(css, YaziBoyutu.Oran)
+                : YaziBoyutu.CssOlcekle(css, YaziBoyutu.Oran);
     }
 
     /// <summary>
@@ -62,7 +67,7 @@ public static class Sablon
     public static event Action? StillerYenilendi;
 
     /// <summary>
-    /// Daha önce yüklenen bütün şablonların stilini seçili vurgu rengi ve temayla yeniden kurar.
+    /// Daha önce yüklenen bütün şablonların stilini seçili vurgu rengi, tema ve yazı boyutuyla yeniden kurar.
     /// </summary>
     public static void StilleriYenile()
     {

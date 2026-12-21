@@ -151,6 +151,51 @@ VURGU_KAROLARI
     margin-top: 8px;
 }
 
+/* Yazı boyutu: her seçenekte o boyutta bir "Aa" örneği ve altında yüzdesi. */
+.boyutlar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.boyut, .boyut-secili {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 84px;
+    height: 84px;
+    margin-right: 12px;
+    margin-bottom: 8px;
+    border-radius: 16px;
+    border: 2px solid rgba(128, 128, 128, 0.28);
+}
+
+.boyut:hover {
+    border: 2px solid VURGU_RENGI;
+}
+
+.boyut-secili {
+    border: 2px solid @ControlText;
+}
+
+.boyut-ornek {
+    font-weight: bold;
+}
+
+.ornek-100 { font-size: 18px; }
+.ornek-110 { font-size: 20px; }
+.ornek-120 { font-size: 22px; }
+.ornek-130 { font-size: 23px; }
+.ornek-140 { font-size: 25px; }
+
+.boyut-ad {
+    font-size: 12px;
+    margin-top: 4px;
+    margin-bottom: 10px;
+}
+
 /* Yapay zekâ bölümü: solda kaynağın adı ve açıklaması, sağda "Değiştir" düğmesi. */
 .yz-satir {
     display: flex;

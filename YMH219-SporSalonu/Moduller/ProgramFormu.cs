@@ -36,6 +36,7 @@ public partial class ProgramFormu : XtraForm
     public ProgramFormu(int? acilacakProgramId)
     {
         InitializeComponent();
+        Pencere.Hazirla(this);
         Tema.IkincilYaziyaBoya(bilgiEtiketi);
         Vurgu.DugmeyiBoya(hazirlaDugmesi);
         foreach (string seviye in ProgramServisi.Seviyeler)

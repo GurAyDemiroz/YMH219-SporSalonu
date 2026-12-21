@@ -31,6 +31,8 @@ public partial class OlcumFormu : XtraForm
     public OlcumFormu(int uyeId, string uyeMetni)
     {
         InitializeComponent();
+        Pencere.Hazirla(this);
+        uyeEtiketi.Appearance.Font = YaziBoyutu.Olcekle(uyeEtiketi.Appearance.Font);
         Tema.IkincilYaziyaBoya(sonEtiketi);
         Tema.IkincilYaziyaBoya(ozetEtiketi);
         this.uyeId = uyeId;

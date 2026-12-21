@@ -70,16 +70,16 @@ public class UyeliklerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         bitenlerKutusu.Location = Konum(16, 20);
-        bitenlerKutusu.Width = LogicalToDeviceUnits(260);
+        bitenlerKutusu.Width = Olcekli(260);
         bitenlerKutusu.Text = "Biten ve iptal edilenleri de göster";
         bitenlerKutusu.CheckedChanged += (s, e) => Suz();
 
-        sayac.Location = Konum(292, 22);
-        Tema.IkincilYaziyaBoya(sayac);
+        sayac.Location = Konum(292, 20);
+        SayacBicimle(sayac);
 
         yeniUyelikDugmesi.Text = "+  Yeni üyelik";
         yeniUyelikDugmesi.Size = Boyut(120, 32);

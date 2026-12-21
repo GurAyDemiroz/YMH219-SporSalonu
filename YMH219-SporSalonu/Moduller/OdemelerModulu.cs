@@ -70,11 +70,11 @@ public class OdemelerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         donemSecici.Location = Konum(16, 18);
-        donemSecici.Width = LogicalToDeviceUnits(140);
+        donemSecici.Width = Olcekli(140);
         donemSecici.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         donemSecici.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Combo));
         donemSecici.Properties.Items.AddRange(
@@ -89,15 +89,18 @@ public class OdemelerModulu : ModulTemeli
         donemSecici.SelectedIndex = 1;
         donemSecici.SelectedIndexChanged += (s, e) => Yenile();
 
-        ozet.Location = Konum(172, 22);
-        Tema.IkincilYaziyaBoya(ozet);
+        ozet.Location = Konum(172, 20);
+        SayacBicimle(ozet);
 
         borc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         borc.AutoSizeMode = LabelAutoSizeMode.None;
         borc.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
         borc.Appearance.ForeColor = Color.FromArgb(224, 49, 49);
-        borc.Size = Boyut(300, 20);
-        borc.Location = SagKonum(ustSerit, 452, 22);
+        // Açık borç da şeridin özet yazısı; sayaçlarla aynı boyda.
+        borc.Appearance.FontSizeDelta = 2;
+        borc.Appearance.Options.UseFont = true;
+        borc.Size = Boyut(300, 24);
+        borc.Location = SagKonum(ustSerit, 452, 18);
 
         odemeAlDugmesi.Text = "+  Ödeme al";
         odemeAlDugmesi.Size = Boyut(120, 32);

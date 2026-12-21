@@ -28,6 +28,8 @@ public partial class DondurmaFormu : XtraForm
     public DondurmaFormu(DondurmaHakki hak)
     {
         InitializeComponent();
+        Pencere.Hazirla(this);
+        uyeEtiketi.Appearance.Font = YaziBoyutu.Olcekle(uyeEtiketi.Appearance.Font);
         Tema.IkincilYaziyaBoya(hakEtiketi);
         this.hak = hak;
 

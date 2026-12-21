@@ -1,0 +1,88 @@
+using System.Text.Json;
+using YMH219_SporSalonu.Arayuz;
+
+namespace YMH219_SporSalonu.Testler;
+
+/// <summary>
+/// Yazı boyutu tercihi: aralık sınırı, CSS büyütme ve eski tercih dosyasıyla uyum.
+/// </summary>
+public class YaziBoyutuTestleri
+{
+    [Theory]
+    [InlineData(40, 100)]
+    [InlineData(100, 100)]
+    [InlineData(114, 110)]
+    [InlineData(115, 120)]
+    [InlineData(140, 140)]
+    [InlineData(400, 140)]
+    public void YuzdeAraligaVeAdimaCekilir(int istenen, int beklenen)
+    {
+        Assert.Equal(beklenen, YaziBoyutu.Sinirla(istenen));
+    }
+
+    [Fact]
+    public void SeceneklerYuzdenYuzKirkaOnarOnarArtar()
+    {
+        Assert.Equal([100, 110, 120, 130, 140], YaziBoyutu.Secenekler());
+    }
+
+    [Fact]
+    public void CssDekiPikselDegerleriOranlaBuyur()
+    {
+        string css = ".kart { font-size: 13px; padding: 10px 20px; margin-top: -4px; }";
+
+        string sonuc = YaziBoyutu.CssOlcekle(css, 1.2f);
+
+        Assert.Equal(".kart { font-size: 16px; padding: 12px 24px; margin-top: -5px; }", sonuc);
+    }
+
+    [Fact]
+    public void InceCizgilerVeSifirOlduguGibiKalir()
+    {
+        string css = ".kart { border: 1px solid #333; margin: 0px; }";
+
+        Assert.Equal(css, YaziBoyutu.CssOlcekle(css, 1.4f));
+    }
+
+    [Fact]
+    public void YuzdeYuzdeCssDegismez()
+    {
+        string css = ".ust-baslik { font-size: 30px; }";
+
+        Assert.Same(css, YaziBoyutu.CssOlcekle(css, 1f));
+    }
+
+    [Fact]
+    public void MenudeYaziBuyurBosluklarDaralirGenislikKalir()
+    {
+        string css =
+            ".oge { padding: 12px 14px; margin-bottom: 5px; font-size: 14px; width: 24px; }";
+
+        string sonuc = YaziBoyutu.MenuCssOlcekle(css, 1.4f);
+
+        Assert.Equal(
+            ".oge { padding: 6px 7px; margin-bottom: 3px; font-size: 20px; width: 24px; }",
+            sonuc
+        );
+    }
+
+    [Fact]
+    public void YaziBoyutuOlmayanEskiTercihDosyasiYuzdeYuzSayilir()
+    {
+        Tercihler? tercihler = JsonSerializer.Deserialize<Tercihler>(
+            "{\"Renk\":\"mavi\",\"Koyu\":true}"
+        );
+
+        Assert.NotNull(tercihler);
+        Assert.Equal(100, tercihler.YaziBoyutu);
+        Assert.True(tercihler.Koyu);
+    }
+
+    [Fact]
+    public void YaziBoyutuTercihDosyasinaYazilipGeriOkunur()
+    {
+        string json = JsonSerializer.Serialize(new Tercihler { Renk = "yesil", YaziBoyutu = 130 });
+
+        Assert.Equal(130, JsonSerializer.Deserialize<Tercihler>(json)!.YaziBoyutu);
+    }
+}

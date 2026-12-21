@@ -3,12 +3,13 @@ using System.Text.Json;
 namespace YMH219_SporSalonu.Arayuz;
 
 /// <summary>
-/// Kullanıcının görünüş tercihleri: vurgu rengi ve açık/koyu tema. Uygulama kapanıp açılınca korunur.
+/// Kullanıcının görünüş tercihleri: vurgu rengi, açık/koyu tema ve yazı boyutu. Uygulama kapanıp açılınca korunur.
 /// </summary>
 /// <remarks>
 /// Windows kullanıcısının yerel uygulama verisi klasöründe (%LOCALAPPDATA%\SporSalonu\tercihler.json)
 /// saklanır: program klasörüne yazma izni olmayabilir, tercih de bilgisayarı kullanan kişiye aittir.
-/// Dosya yoksa ya da bozuksa varsayılanlar (neon yeşil, açık tema) kullanılır.
+/// Dosya yoksa ya da bozuksa varsayılanlar (neon yeşil, açık tema, %100 yazı) kullanılır; yazı boyutu
+/// alanı eklenmeden önce kaydedilmiş dosyada bu alan yoktur ve %100 sayılır.
 /// </remarks>
 public class Tercihler
 {
@@ -21,6 +22,11 @@ public class Tercihler
     /// Koyu tema seçili mi.
     /// </summary>
     public bool Koyu { get; set; }
+
+    /// <summary>
+    /// Yazı boyutu, yüzde olarak (100 = bugünkü görünüm). Okunurken <see cref="YaziBoyutu.Sinirla"/> ile sınırlanır.
+    /// </summary>
+    public int YaziBoyutu { get; set; } = Arayuz.YaziBoyutu.EnKucuk;
 
     private static readonly string dosyaYolu = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -48,11 +54,16 @@ public class Tercihler
     }
 
     /// <summary>
-    /// Şu anki vurgu rengini ve temayı dosyaya yazar.
+    /// Şu anki vurgu rengini, temayı ve yazı boyutunu dosyaya yazar.
     /// </summary>
     public static void Kaydet()
     {
-        Tercihler tercihler = new Tercihler { Renk = Vurgu.Secili.Kod, Koyu = Tema.Koyu };
+        Tercihler tercihler = new Tercihler
+        {
+            Renk = Vurgu.Secili.Kod,
+            Koyu = Tema.Koyu,
+            YaziBoyutu = Arayuz.YaziBoyutu.Yuzde,
+        };
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(dosyaYolu)!);

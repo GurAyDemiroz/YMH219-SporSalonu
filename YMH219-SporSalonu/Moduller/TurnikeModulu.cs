@@ -32,7 +32,7 @@ public class TurnikeModulu : ModulTemeli
         UstSeridiKur();
 
         sonucKarti.Dock = DockStyle.Top;
-        sonucKarti.Height = LogicalToDeviceUnits(150);
+        sonucKarti.Height = Olcekli(150);
         SonucuGoster(null);
 
         grid.Dock = DockStyle.Fill;
@@ -69,7 +69,7 @@ public class TurnikeModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
 
         // Kutu düğmeyle aynı yükseklikte: kendi yüksekliğini yazıya göre seçerse ikisi ayrı boyda kalıyordu.
@@ -92,11 +92,8 @@ public class TurnikeModulu : ModulTemeli
         Vurgu.DugmeyiBoya(girisDugmesi);
         girisDugmesi.Click += (s, e) => GirisYap();
 
-        // Salondaki kişi sayısı turnikenin baş bilgisi; öbür ekranların sayacından iki punto büyük.
-        sayac.Appearance.FontSizeDelta = 2;
-        sayac.Appearance.Options.UseFont = true;
         sayac.Location = Konum(376, 20);
-        Tema.IkincilYaziyaBoya(sayac);
+        SayacBicimle(sayac);
 
         ustSerit.Controls.Add(uyeNoKutusu);
         ustSerit.Controls.Add(girisDugmesi);

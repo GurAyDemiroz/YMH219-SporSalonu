@@ -55,7 +55,7 @@ public class OlcumlerModulu : ModulTemeli
         Controls.Add(grafik);
         Controls.Add(ustSerit);
 
-        Sablon.StillerYenilendi += SeriRenkleriniVer;
+        StilDegisince(SeriRenkleriniVer);
     }
 
     public override string Baslik => "Vücut ölçümleri";
@@ -95,17 +95,17 @@ public class OlcumlerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         uyeSecici.Location = Konum(16, 18);
-        uyeSecici.Width = LogicalToDeviceUnits(300);
+        uyeSecici.Width = Olcekli(300);
         uyeSecici.Properties.AutoComplete = true;
         uyeSecici.Properties.CaseSensitiveSearch = false;
         uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
 
-        ozet.Location = Konum(332, 22);
-        Tema.IkincilYaziyaBoya(ozet);
+        ozet.Location = Konum(332, 20);
+        SayacBicimle(ozet);
 
         yeniDugmesi.Text = "+  Yeni ölçüm";
         yeniDugmesi.Size = Boyut(124, 32);
@@ -145,7 +145,7 @@ public class OlcumlerModulu : ModulTemeli
     private void GrafigiKur()
     {
         grafik.Dock = DockStyle.Top;
-        grafik.Height = LogicalToDeviceUnits(240);
+        grafik.Height = Olcekli(240);
         grafik.BorderOptions.Visibility = DefaultBoolean.False;
         grafik.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
         grafik.Legend.AlignmentVertical = LegendAlignmentVertical.Top;
@@ -187,6 +187,7 @@ public class OlcumlerModulu : ModulTemeli
             SeriRenkleriniVer();
         }
         grafik.CrosshairOptions.ShowArgumentLine = false;
+        YaziBoyutu.GrafigiOlcekle(grafik);
     }
 
     private void UyeSecici_SelectedIndexChanged(object? sender, EventArgs e)

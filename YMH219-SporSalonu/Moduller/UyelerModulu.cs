@@ -94,11 +94,11 @@ public class UyelerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         aramaKutusu.Location = Konum(16, 16);
-        aramaKutusu.Width = LogicalToDeviceUnits(200);
+        aramaKutusu.Width = Olcekli(200);
         aramaKutusu.Properties.NullValuePrompt = "Ad, soyad, üye no ya da telefon ara";
         aramaKutusu.EditValueChanged += (s, e) =>
         {
@@ -108,7 +108,7 @@ public class UyelerModulu : ModulTemeli
         };
 
         durumSuzgeci.Location = Konum(226, 16);
-        durumSuzgeci.Width = LogicalToDeviceUnits(130);
+        durumSuzgeci.Width = Olcekli(130);
         durumSuzgeci.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         durumSuzgeci.Properties.Items.AddRange(
             new[]
@@ -126,7 +126,7 @@ public class UyelerModulu : ModulTemeli
         durumSuzgeci.SelectedIndexChanged += (s, e) => Suz();
 
         sayac.Location = Konum(368, 20);
-        Tema.IkincilYaziyaBoya(sayac);
+        SayacBicimle(sayac);
 
         yeniUyeDugmesi.Text = "+  Yeni üye";
         yeniUyeDugmesi.Size = Boyut(120, 32);

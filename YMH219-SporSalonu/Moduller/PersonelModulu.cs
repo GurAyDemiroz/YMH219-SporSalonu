@@ -64,16 +64,16 @@ public class PersonelModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = LogicalToDeviceUnits(60);
+        ustSerit.Height = Olcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         pasifKutusu.Location = Konum(16, 20);
-        pasifKutusu.Width = LogicalToDeviceUnits(220);
+        pasifKutusu.Width = Olcekli(220);
         pasifKutusu.Text = "Pasif personeli de göster";
         pasifKutusu.CheckedChanged += (s, e) => Suz();
 
-        sayac.Location = Konum(252, 22);
-        Tema.IkincilYaziyaBoya(sayac);
+        sayac.Location = Konum(252, 20);
+        SayacBicimle(sayac);
 
         yeniDugmesi.Text = "+  Yeni personel";
         yeniDugmesi.Size = Boyut(136, 32);

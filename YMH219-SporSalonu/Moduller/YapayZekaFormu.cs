@@ -25,6 +25,7 @@ public partial class YapayZekaFormu : XtraForm
     public YapayZekaFormu()
     {
         InitializeComponent();
+        Pencere.Hazirla(this);
         Tema.IkincilYaziyaBoya(bilgiEtiketi);
         Vurgu.DugmeyiBoya(kaydetDugmesi);
         foreach (ApiSaglayici saglayici in YapayZekaAyari.Saglayicilar)

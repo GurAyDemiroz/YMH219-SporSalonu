@@ -31,6 +31,16 @@ public partial class AnaForm : XtraForm
     /// </summary>
     private static readonly Size EnKucukBoyut = new Size(1000, 640);
 
+    /// <summary>
+    /// Sol menünün genişliği, 96 DPI'da ve %100 yazıda.
+    /// </summary>
+    private const int MenuGenisligi = 196;
+
+    /// <summary>
+    /// Üst başlığın (ekran adı ve açıklaması) yüksekliği, 96 DPI'da ve %100 yazıda.
+    /// </summary>
+    private const int UstBaslikYuksekligi = 72;
+
     public AnaForm()
     {
         InitializeComponent();
@@ -55,6 +65,7 @@ public partial class AnaForm : XtraForm
         menu.HtmlTemplate.Template = Yetki.MenuyuSuz(menu.HtmlTemplate.Template);
         menu.DataContext = Oturum.Kullanici; // Menünün altındaki ad ve rol.
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
+        YaziBoyutu.Degisti += YaziBoyutuDegisti;
         menu.ElementMouseClick += Menu_ElementMouseClick;
         Sablon.StillerYenilendi += () =>
         {
@@ -92,7 +103,43 @@ public partial class AnaForm : XtraForm
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        CerceveyiOlcekle();
         ModulAc("pano");
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        YaziBoyutu.Degisti -= YaziBoyutuDegisti;
+        base.OnFormClosed(e);
+    }
+
+    /// <summary>
+    /// Sol menünün genişliği ve üst başlığın yüksekliği: 96 DPI'daki değer, yazı boyutu ve ekran ölçeğiyle.
+    /// </summary>
+    /// <remarks>
+    /// Tasarımcıdaki değerler form yazısına göre ölçekleniyordu (DevExpress'in varsayılan yazısı Tahoma 8,25);
+    /// %125 ekranda menü 240 px (~192 mantıksal) kalıyordu. Burada açıkça verilir ki yazı boyutu
+    /// uygulama açıkken değişince de aynı sonucu versin.
+    /// </remarks>
+    private void CerceveyiOlcekle()
+    {
+        menu.Width = LogicalToDeviceUnits(YaziBoyutu.Olcekle(MenuGenisligi));
+        ustBaslik.Height = LogicalToDeviceUnits(YaziBoyutu.Olcekle(UstBaslikYuksekligi));
+    }
+
+    /// <summary>
+    /// Yazı boyutu Ayarlar'dan değişince: çerçeve yeniden ölçülür, açılmış öbür modüller atılır
+    /// (denetimleri eski yazıyla kurulmuştu; bir sonraki açılışta yeni yazıyla kurulurlar).
+    /// Ekrandaki modül (Ayarlar) kendini yeniden çizer.
+    /// </summary>
+    private void YaziBoyutuDegisti()
+    {
+        CerceveyiOlcekle();
+        foreach (string id in acilanModuller.Keys.Where(id => id != seciliModulId).ToList())
+        {
+            acilanModuller[id].Dispose();
+            acilanModuller.Remove(id);
+        }
     }
 
     /// <summary>

@@ -27,6 +27,7 @@ public partial class PersonelFormu : XtraForm
     public PersonelFormu(PersonelBilgisi duzenlenecek)
     {
         InitializeComponent();
+        Pencere.Hazirla(this);
         Tema.IkincilYaziyaBoya(pinBilgisi);
         bilgi = duzenlenecek;
         bool yeni = bilgi.KullaniciId == null && bilgi.AntrenorId == null;

@@ -25,6 +25,8 @@ static class Program
         using (GirisFormu giris = new GirisFormu())
             if (giris.ShowDialog() != DialogResult.OK)
                 return;
+        // Yazı boyutu girişten sonra uygulanır: giriş ekranı her kullanıcıda aynı boyutta açılır.
+        YaziBoyutu.Uygula(tercihler.YaziBoyutu);
         Application.Run(new AnaForm());
     }
 
