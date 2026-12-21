@@ -50,8 +50,17 @@ public class OlcumlerModulu : ModulTemeli
         Sablon.Yukle(liste.HtmlTemplate, "OlcumListesi");
         liste.CustomizeItem += Liste_CustomizeItem;
 
+        // Grafik ile ilk kart bitişik durmasın: aralarında boş bir şerit.
+        PanelControl ara = new PanelControl
+        {
+            Dock = DockStyle.Top,
+            Height = Olcekli(16),
+            BorderStyle = BorderStyles.NoBorder,
+        };
+
         // Yerleştirme sırası: önce eklenen en altta kalır (Fill), Top olanlar sırayla üste dizilir.
         Controls.Add(grid);
+        Controls.Add(ara);
         Controls.Add(grafik);
         Controls.Add(ustSerit);
 
