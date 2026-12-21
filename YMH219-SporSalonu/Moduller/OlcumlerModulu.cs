@@ -24,6 +24,7 @@ public class OlcumlerModulu : ModulTemeli
     private readonly PanelControl ustSerit = new PanelControl();
     private readonly ComboBoxEdit uyeSecici = new ComboBoxEdit();
     private readonly LabelControl ozet = new LabelControl();
+    private readonly SimpleButton yeniDugmesi = new SimpleButton();
     private readonly ChartControl grafik = new ChartControl();
     private readonly Series kiloSerisi = new Series("Kilo (kg)", ViewType.Line);
     private readonly Series yagSerisi = new Series("Yağ oranı (%)", ViewType.Line);
@@ -97,14 +98,23 @@ public class OlcumlerModulu : ModulTemeli
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         uyeSecici.Location = new Point(16, 18);
-        uyeSecici.Width = 340;
+        uyeSecici.Width = 300;
         uyeSecici.Properties.AutoComplete = true;
         uyeSecici.Properties.CaseSensitiveSearch = false;
         uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
 
-        ozet.Location = new Point(372, 22);
+        ozet.Location = new Point(332, 22);
         ozet.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
 
+        yeniDugmesi.Text = "+  Yeni ölçüm";
+        yeniDugmesi.Size = new Size(124, 32);
+        yeniDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        yeniDugmesi.Location = new Point(ustSerit.Width - 140, 14);
+        yeniDugmesi.Enabled = false;
+        Vurgu.DugmeyiBoya(yeniDugmesi);
+        yeniDugmesi.Click += (s, e) => YeniOlcum();
+
+        ustSerit.Controls.Add(yeniDugmesi);
         ustSerit.Controls.Add(uyeSecici);
         ustSerit.Controls.Add(ozet);
     }
@@ -174,13 +184,27 @@ public class OlcumlerModulu : ModulTemeli
     {
         kartlar = seciliUyeId is int uyeId ? servis.KartlariGetir(uyeId) : new List<OlcumKarti>();
         grid.DataSource = kartlar;
+        yeniDugmesi.Enabled = seciliUyeId != null;
         // Grafik soldan sağa eskiden yeniye; kartlar en yeni üstte.
         grafik.DataSource = kartlar.OrderBy(k => k.Tarih).ToList();
         ozet.Text = OzetMetni();
     }
 
     /// <summary>
-    /// "6 ölçüm · ilk 12.03.2026 · kilo −4,2 kg" gibi kısa özet.
+    /// Seçili üye için yeni ölçüm penceresini açar; kaydedilirse üye listesi (ölçüm sayısı) ve grafik yenilenir.
+    /// </summary>
+    private void YeniOlcum()
+    {
+        if (seciliUyeId is not int uyeId || uyeSecici.SelectedItem is not Secenek<int> secim)
+            return;
+        string uyeMetni = secim.Ad[..secim.Ad.LastIndexOf(" · ")];
+        using OlcumFormu form = new OlcumFormu(uyeId, uyeMetni);
+        if (form.ShowDialog(FindForm()) == DialogResult.OK)
+            Yenile();
+    }
+
+    /// <summary>
+    /// "6 ölçüm · kilo −4,2 kg" gibi kısa özet (tarihler grafikte; dar pencerede düğmeye taşmasın diye kısa).
     /// </summary>
     private string OzetMetni()
     {
@@ -195,7 +219,7 @@ public class OlcumlerModulu : ModulTemeli
             kartlar.Count == 1 ? ""
             : fark == 0 ? " · kilo değişmedi"
             : $" · kilo {(fark > 0 ? "+" : "−")}{Math.Abs(fark):0.#} kg";
-        return $"{kartlar.Count} ölçüm · ilk {ilk.Tarih:dd.MM.yyyy}{degisim}";
+        return $"{kartlar.Count} ölçüm{degisim}";
     }
 
     /// <summary>
