@@ -25,6 +25,12 @@ public partial class AnaForm : XtraForm
 
     private string? seciliModulId;
 
+    /// <summary>
+    /// Pencerenin en küçük boyutu, ekran pikseli olarak (100% ölçekte): bu genişlikte üye kartının
+    /// bütün sütunları ve üst şeritteki denetimler üst üste binmeden sığar.
+    /// </summary>
+    private static readonly Size EnKucukBoyut = new Size(1000, 640);
+
     public AnaForm()
     {
         InitializeComponent();
@@ -87,6 +93,24 @@ public partial class AnaForm : XtraForm
     {
         base.OnLoad(e);
         ModulAc("pano");
+    }
+
+    /// <summary>
+    /// Pencere ilk gösterildiğinde en küçük boyutu gerçek piksel olarak yeniden verir.
+    /// </summary>
+    /// <remarks>
+    /// Designer'daki MinimumSize (1000) AutoScaleMode.Font yüzünden çalışırken 6/7'ye (~857 px) küçülüyordu;
+    /// o genişlikte üye kartının paket sütunu kayboluyor, üst şeritte PDF düğmesi sayacın üstüne biniyordu.
+    /// Ölçekleme bu ana kadar bittiği için değer burada verilir; ekran daha darsa çalışma alanına kırpılır.
+    /// </remarks>
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        Rectangle alan = Screen.FromControl(this).WorkingArea;
+        MinimumSize = new Size(
+            Math.Min(LogicalToDeviceUnits(EnKucukBoyut.Width), alan.Width),
+            Math.Min(LogicalToDeviceUnits(EnKucukBoyut.Height), alan.Height)
+        );
     }
 
     /// <summary>
