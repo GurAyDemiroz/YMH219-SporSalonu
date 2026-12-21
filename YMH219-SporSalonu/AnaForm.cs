@@ -28,6 +28,7 @@ public partial class AnaForm : XtraForm
     public AnaForm()
     {
         InitializeComponent();
+        EkranaSigdir();
         Logo.SimgeyiKoy(this);
         modulUreticileri = new Dictionary<string, Func<ModulTemeli>>
         {
@@ -54,6 +55,26 @@ public partial class AnaForm : XtraForm
             if (seciliModulId != null)
                 MenuSeciminiGoster(seciliModulId);
         };
+    }
+
+    /// <summary>
+    /// Pencere büyütülmüş açılır; "Geri yükle"de dönülen boyut ve en küçük boyut ekranın çalışma alanını aşmasın
+    /// (1024 px genişliğindeki ekranda 1200 px'lik pencerenin sağı ekran dışında kalıyordu).
+    /// </summary>
+    private void EkranaSigdir()
+    {
+        Rectangle alan = Screen.FromPoint(Cursor.Position).WorkingArea;
+        MinimumSize = new Size(
+            Math.Min(MinimumSize.Width, alan.Width),
+            Math.Min(MinimumSize.Height, alan.Height)
+        );
+        Size = new Size(Math.Min(Width, alan.Width), Math.Min(Height, alan.Height));
+        // Büyütülmüş açılışta CenterScreen geri yükleme konumunu ortalamıyor; konum elle verilir.
+        StartPosition = FormStartPosition.Manual;
+        Location = new Point(
+            alan.Left + (alan.Width - Width) / 2,
+            alan.Top + (alan.Height - Height) / 2
+        );
     }
 
     /// <summary>
