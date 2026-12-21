@@ -29,7 +29,7 @@ public class ProgramServisi
     private readonly IMetinUretici uretici;
 
     public ProgramServisi()
-        : this(new OllamaIstemcisi()) { }
+        : this(MetinUreticiSecici.Olustur()) { }
 
     /// <param name="uretici">Programı yazacak model; denemede sahte bir uygulama verilebilir.</param>
     public ProgramServisi(IMetinUretici uretici)

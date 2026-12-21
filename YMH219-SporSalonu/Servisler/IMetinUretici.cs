@@ -6,7 +6,7 @@ namespace YMH219_SporSalonu.Servisler;
 /// <remarks>
 /// Program servisi modeli yalnız bu arayüz üzerinden tanır. İki uygulaması var: aynı bilgisayardaki
 /// <see cref="OllamaIstemcisi"/> ve internetteki <see cref="ApiIstemcisi"/>. Hangisinin kullanılacağını
-/// kullanıcı seçer; servis yalnız arayüzü bilir (çok biçimlilik).
+/// <see cref="MetinUreticiSecici"/> kullanıcının ayarından seçer; servis yalnız arayüzü bilir (çok biçimlilik).
 /// </remarks>
 public interface IMetinUretici
 {
