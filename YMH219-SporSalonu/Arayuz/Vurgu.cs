@@ -1,4 +1,5 @@
 using System.Globalization;
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
 
 namespace YMH219_SporSalonu.Arayuz;
@@ -89,25 +90,26 @@ public static class Vurgu
     {
         dugmeler.Add(dugme);
         dugme.Disposed += (s, e) => dugmeler.Remove(dugme);
+        dugme.EnabledChanged += (s, e) => Boya(dugme);
         Boya(dugme);
     }
 
     private static void Boya(SimpleButton dugme)
     {
-        dugme.Appearance.BackColor = ColorTranslator.FromHtml(Secili.Renk);
-        dugme.Appearance.ForeColor = ColorTranslator.FromHtml(UstundekiYazi(Secili.Renk));
-        dugme.Appearance.Options.UseBackColor = true;
-        dugme.Appearance.Options.UseForeColor = true;
-
-        // Devre dışı düğme (örneğin istek sürerken "Hazırla") vurgu renginde kalırsa basılabilir sanılır:
-        // rengi griye karıştırılır, yazı soluk olur.
-        string soluk = Karistir(Secili.Renk, "#808080", 0.7);
-        dugme.AppearanceDisabled.BackColor = ColorTranslator.FromHtml(soluk);
-        dugme.AppearanceDisabled.ForeColor = ColorTranslator.FromHtml(
-            Karistir(UstundekiYazi(soluk), soluk, 0.45)
-        );
-        dugme.AppearanceDisabled.Options.UseBackColor = true;
-        dugme.AppearanceDisabled.Options.UseForeColor = true;
+        // Devre dışı düğme (örneğin istek sürerken "Hazırla") vurgu renginde kalırsa basılabilir sanılır.
+        // Deri (skin) AppearanceDisabled'ı yok sayıp Appearance rengiyle çiziyor; bu yüzden renk
+        // Enabled durumuna göre burada seçilir ve EnabledChanged'de yeniden boyanır.
+        string zemin = dugme.Enabled ? Secili.Renk : Karistir(Secili.Renk, "#808080", 0.7);
+        string yazi = dugme.Enabled
+            ? UstundekiYazi(zemin)
+            : Karistir(UstundekiYazi(zemin), zemin, 0.45);
+        foreach (AppearanceObject gorunum in new[] { dugme.Appearance, dugme.AppearanceDisabled })
+        {
+            gorunum.BackColor = ColorTranslator.FromHtml(zemin);
+            gorunum.ForeColor = ColorTranslator.FromHtml(yazi);
+            gorunum.Options.UseBackColor = true;
+            gorunum.Options.UseForeColor = true;
+        }
     }
 
     /// <summary>
