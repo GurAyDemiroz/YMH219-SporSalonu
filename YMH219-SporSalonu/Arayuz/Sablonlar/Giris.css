@@ -102,7 +102,7 @@
 
 .kart-rol, .kart-rol-secili {
     font-size: 13px;
-    color: @DisabledText;
+    color: IKINCIL_YAZI;
 }
 
 .kart-rol-secili {
@@ -212,6 +212,6 @@
 
 .ipucu {
     font-size: 11px;
-    color: #6A6F7A;
+    color: #8A909B;
     margin-top: 18px;
 }

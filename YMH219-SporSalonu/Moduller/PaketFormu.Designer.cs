@@ -164,8 +164,6 @@ partial class PaketFormu
         // bilgiEtiketi
         // 
         bilgiEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        bilgiEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        bilgiEtiketi.Appearance.Options.UseForeColor = true;
         bilgiEtiketi.Location = new Point(24, 270);
         bilgiEtiketi.Name = "bilgiEtiketi";
         bilgiEtiketi.Size = new Size(472, 30);

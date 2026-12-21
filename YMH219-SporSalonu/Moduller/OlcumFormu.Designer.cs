@@ -80,8 +80,6 @@ partial class OlcumFormu
         // sonEtiketi
         // 
         sonEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        sonEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        sonEtiketi.Appearance.Options.UseForeColor = true;
         sonEtiketi.Location = new Point(24, 46);
         sonEtiketi.Name = "sonEtiketi";
         sonEtiketi.Size = new Size(472, 17);
@@ -231,8 +229,6 @@ partial class OlcumFormu
         // ozetEtiketi
         // 
         ozetEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        ozetEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        ozetEtiketi.Appearance.Options.UseForeColor = true;
         ozetEtiketi.Location = new Point(24, 330);
         ozetEtiketi.Name = "ozetEtiketi";
         ozetEtiketi.Size = new Size(472, 34);

@@ -36,6 +36,7 @@ public partial class UyelikSatisFormu : XtraForm
     public UyelikSatisFormu(Uyelik? yenilenecek = null)
     {
         InitializeComponent();
+        Tema.IkincilYaziyaBoya(ozetEtiketi);
 
         alanDenetimleri = new Dictionary<string, Control>
         {

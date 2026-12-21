@@ -98,8 +98,6 @@ partial class UyelikSatisFormu
         // ozetEtiketi
         // 
         ozetEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        ozetEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        ozetEtiketi.Appearance.Options.UseForeColor = true;
         ozetEtiketi.Location = new Point(24, 146);
         ozetEtiketi.Name = "ozetEtiketi";
         ozetEtiketi.Size = new Size(472, 34);

@@ -73,7 +73,7 @@ public class PersonelModulu : ModulTemeli
         pasifKutusu.CheckedChanged += (s, e) => Suz();
 
         sayac.Location = new Point(252, 22);
-        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(sayac);
 
         yeniDugmesi.Text = "+  Yeni personel";
         yeniDugmesi.Size = new Size(136, 32);

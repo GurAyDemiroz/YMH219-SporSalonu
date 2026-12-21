@@ -2,6 +2,8 @@
    @ ile başlayan renkler DevExpress temasından gelir; açık ve koyu temada kendiliğinden değişir.
    Vurgu rengi elle yazılmaz: VURGU_RENGI, VURGU_USTU, VURGU_KOYU, VURGU_SOLUK ve VURGU_YAZI
    yer tutucularını Sablon.cs okurken seçili renkle değiştirir (ayrıntı Arayuz/Vurgu.cs).
+   İkincil yazı (.soluk) @DisabledText değil IKINCIL_YAZI: DisabledText devre dışı denetimin rengi,
+   koyu temada kart zemininde okunmuyordu. Gerçekten pasif olan (ad-pasif, avatar-pasif) @DisabledText kalır.
    Kenarlık ve çizgiler @Border yerine yarı saydam gri: koyu temada @Border neredeyse beyaz çiziliyor. */
 
 .kok {
@@ -10,7 +12,7 @@
 }
 
 .soluk {
-    color: @DisabledText;
+    color: IKINCIL_YAZI;
 }
 
 .simge-yazisi {

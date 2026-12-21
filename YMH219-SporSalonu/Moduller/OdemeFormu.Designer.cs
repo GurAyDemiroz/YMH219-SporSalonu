@@ -116,8 +116,6 @@ partial class OdemeFormu
         // kalanEtiketi
         // 
         kalanEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        kalanEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        kalanEtiketi.Appearance.Options.UseForeColor = true;
         kalanEtiketi.Location = new Point(24, 206);
         kalanEtiketi.Name = "kalanEtiketi";
         kalanEtiketi.Size = new Size(472, 20);

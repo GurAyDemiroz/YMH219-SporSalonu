@@ -188,7 +188,6 @@ partial class PersonelFormu
         // 
         pinBilgisi.Location = new Point(276, 291);
         pinBilgisi.Name = "pinBilgisi";
-        pinBilgisi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
         pinBilgisi.Text = "";
         // 
         // bilgiEtiketi

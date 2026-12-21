@@ -64,8 +64,6 @@ partial class DondurmaFormu
         // hakEtiketi
         // 
         hakEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        hakEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
-        hakEtiketi.Appearance.Options.UseForeColor = true;
         hakEtiketi.Location = new Point(24, 46);
         hakEtiketi.Name = "hakEtiketi";
         hakEtiketi.Size = new Size(472, 34);

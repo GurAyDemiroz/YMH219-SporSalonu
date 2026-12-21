@@ -104,7 +104,7 @@ public class OlcumlerModulu : ModulTemeli
         uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
 
         ozet.Location = new Point(332, 22);
-        ozet.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(ozet);
 
         yeniDugmesi.Text = "+  Yeni ölçüm";
         yeniDugmesi.Size = new Size(124, 32);

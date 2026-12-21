@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Servisler;
 using YMH219_SporSalonu.Varliklar;
 
@@ -25,6 +26,7 @@ public partial class PaketFormu : XtraForm
     public PaketFormu(Paket? duzenlenecek)
     {
         InitializeComponent();
+        Tema.IkincilYaziyaBoya(bilgiEtiketi);
         paket = duzenlenecek ?? new Paket { SureGun = 30 };
         Text = paket.Id == 0 ? "Yeni paket" : "Paketi düzenle · " + paket.Ad;
 

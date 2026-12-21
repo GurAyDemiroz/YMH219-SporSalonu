@@ -126,7 +126,7 @@ public class UyelerModulu : ModulTemeli
         durumSuzgeci.SelectedIndexChanged += (s, e) => Suz();
 
         sayac.Location = new Point(368, 20);
-        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(sayac);
 
         yeniUyeDugmesi.Text = "+  Yeni üye";
         yeniUyeDugmesi.Size = new Size(120, 32);

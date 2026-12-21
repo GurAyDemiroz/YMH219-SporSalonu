@@ -120,11 +120,7 @@ public class PanoModulu : ModulTemeli
         modelBilgisi.Dock = DockStyle.Bottom;
         modelBilgisi.AutoSizeMode = LabelAutoSizeMode.Vertical;
         modelBilgisi.Padding = new Padding(10, 6, 10, 10);
-        modelBilgisi.Appearance.ForeColor = DevExpress
-            .LookAndFeel
-            .DXSkinColors
-            .ForeColors
-            .DisabledText;
+        Tema.IkincilYaziyaBoya(modelBilgisi);
         modelBilgisi.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
         riskGrid.Dock = DockStyle.Fill;

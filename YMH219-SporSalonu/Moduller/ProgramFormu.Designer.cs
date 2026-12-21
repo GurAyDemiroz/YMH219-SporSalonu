@@ -127,7 +127,6 @@ partial class ProgramFormu
         bilgiEtiketi.Name = "bilgiEtiketi";
         bilgiEtiketi.Size = new Size(300, 72);
         bilgiEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        bilgiEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
         bilgiEtiketi.Text = "Kaynak ve modele giden bilgiler burada yazar.";
         // 
         // kaynakBaglantisi

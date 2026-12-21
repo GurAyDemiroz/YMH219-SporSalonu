@@ -71,7 +71,7 @@ public class ProgramlarModulu : ModulTemeli
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         ozet.Location = new Point(16, 22);
-        ozet.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(ozet);
 
         yeniDugmesi.Text = "+  Program hazırla";
         yeniDugmesi.Size = new Size(150, 32);

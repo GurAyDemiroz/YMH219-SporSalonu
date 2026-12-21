@@ -1,5 +1,6 @@
 using System.Globalization;
 using DevExpress.XtraEditors;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Servisler;
 using YMH219_SporSalonu.Varliklar;
 
@@ -30,6 +31,8 @@ public partial class OlcumFormu : XtraForm
     public OlcumFormu(int uyeId, string uyeMetni)
     {
         InitializeComponent();
+        Tema.IkincilYaziyaBoya(sonEtiketi);
+        Tema.IkincilYaziyaBoya(ozetEtiketi);
         this.uyeId = uyeId;
 
         alanDenetimleri = new Dictionary<string, BaseEdit>

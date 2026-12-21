@@ -90,7 +90,7 @@ public class OdemelerModulu : ModulTemeli
         donemSecici.SelectedIndexChanged += (s, e) => Yenile();
 
         ozet.Location = new Point(172, 22);
-        ozet.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(ozet);
 
         borc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         borc.AutoSizeMode = LabelAutoSizeMode.None;

@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Servisler;
 using YMH219_SporSalonu.Varliklar;
 
@@ -26,6 +27,7 @@ public partial class PersonelFormu : XtraForm
     public PersonelFormu(PersonelBilgisi duzenlenecek)
     {
         InitializeComponent();
+        Tema.IkincilYaziyaBoya(pinBilgisi);
         bilgi = duzenlenecek;
         bool yeni = bilgi.KullaniciId == null && bilgi.AntrenorId == null;
         Text = yeni ? "Yeni personel" : "Personeli düzenle · " + bilgi.AdSoyad;

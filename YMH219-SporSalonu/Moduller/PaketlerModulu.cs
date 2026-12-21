@@ -88,7 +88,7 @@ public class PaketlerModulu : ModulTemeli
         satisDisiKutusu.CheckedChanged += (s, e) => Suz();
 
         sayac.Location = new Point(252, 22);
-        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(sayac);
 
         yeniPaketDugmesi.Text = "+  Yeni paket";
         yeniPaketDugmesi.Size = new Size(120, 32);

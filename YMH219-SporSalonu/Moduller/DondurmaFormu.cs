@@ -28,6 +28,7 @@ public partial class DondurmaFormu : XtraForm
     public DondurmaFormu(DondurmaHakki hak)
     {
         InitializeComponent();
+        Tema.IkincilYaziyaBoya(hakEtiketi);
         this.hak = hak;
 
         alanDenetimleri = new Dictionary<string, Control>
@@ -98,14 +99,14 @@ public partial class DondurmaFormu : XtraForm
     }
 
     /// <summary>
-    /// Özet etiketine yazar; hata ise kırmızı, değilse soluk renkle.
+    /// Özet etiketine yazar; hata ise kırmızı, değilse ikincil yazı renginde.
     /// </summary>
     private void OzetiYaz(string metin, bool hata)
     {
         ozetEtiketi.Text = metin;
         ozetEtiketi.Appearance.ForeColor = hata
             ? DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical
-            : DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+            : Tema.IkincilYaziRengi;
     }
 
     private void Secim_Degisti(object? sender, EventArgs e)

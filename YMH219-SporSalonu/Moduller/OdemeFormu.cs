@@ -26,6 +26,7 @@ public partial class OdemeFormu : XtraForm
     public OdemeFormu()
     {
         InitializeComponent();
+        Tema.IkincilYaziyaBoya(kalanEtiketi);
 
         alanDenetimleri = new Dictionary<string, Control>
         {

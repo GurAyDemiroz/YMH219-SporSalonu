@@ -91,7 +91,7 @@ public class TurnikeModulu : ModulTemeli
         girisDugmesi.Click += (s, e) => GirisYap();
 
         sayac.Location = new Point(376, 22);
-        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(sayac);
 
         ustSerit.Controls.Add(uyeNoKutusu);
         ustSerit.Controls.Add(girisDugmesi);

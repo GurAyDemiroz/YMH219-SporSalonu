@@ -145,7 +145,6 @@ partial class YapayZekaFormu
         bilgiEtiketi.Name = "bilgiEtiketi";
         bilgiEtiketi.Size = new Size(430, 60);
         bilgiEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
-        bilgiEtiketi.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
         // 
         // deneDugmesi
         // 

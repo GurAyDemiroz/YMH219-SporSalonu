@@ -79,7 +79,7 @@ public class UyeliklerModulu : ModulTemeli
         bitenlerKutusu.CheckedChanged += (s, e) => Suz();
 
         sayac.Location = new Point(292, 22);
-        sayac.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
+        Tema.IkincilYaziyaBoya(sayac);
 
         yeniUyelikDugmesi.Text = "+  Yeni üyelik";
         yeniUyelikDugmesi.Size = new Size(120, 32);
