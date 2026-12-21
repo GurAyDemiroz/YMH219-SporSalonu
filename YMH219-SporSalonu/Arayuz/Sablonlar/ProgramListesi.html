@@ -1,0 +1,17 @@
+<!-- Antrenman programı listesinde tek bir kart. ${...} alanları ProgramKarti sınıfından gelir.
+     Aç düğmesi programı pencerede gösterir (ElementMouseClick); durum noktasının sınıfı
+     ProgramlarModulu'nda CustomizeItem olayında onaylı/taslak durumuna göre değiştirilir. -->
+<div class="kok kart">
+    <div class="avatar">${BasHarfler}</div>
+    <div class="bilgi">
+        <div class="ad">${UyeMetni}</div>
+        <div class="soluk alt">${AyrintiMetni}</div>
+        <div class="soluk alt">${TarihMetni}</div>
+    </div>
+    <div class="rozet-kutusu">
+        <div class="durum"><div id="rozet" class="nokta-gri"></div><div>${DurumMetni}</div></div>
+    </div>
+    <div class="islemler">
+        <div id="ac" class="kart-dugme">Aç</div>
+    </div>
+</div>

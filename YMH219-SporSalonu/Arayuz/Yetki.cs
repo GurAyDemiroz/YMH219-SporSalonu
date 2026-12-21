@@ -30,6 +30,7 @@ public static class Yetki
             "uyelikler",
             "odemeler",
             "turnike",
+            "programlar",
             "personel",
             "ayarlar",
         ],
@@ -43,7 +44,7 @@ public static class Yetki
             "turnike",
             "ayarlar",
         ],
-        [KullaniciRolu.Antrenor] = ["pano", "uyeler", "ayarlar"],
+        [KullaniciRolu.Antrenor] = ["pano", "uyeler", "programlar", "ayarlar"],
     };
 
     /// <summary>
@@ -60,6 +61,11 @@ public static class Yetki
     /// Üye kaydı, üyelik satışı, ödeme ve turnike: Yönetici ve Resepsiyon.
     /// </summary>
     public static bool UyeIsleri => Rol is KullaniciRolu.Yonetici or KullaniciRolu.Resepsiyon;
+
+    /// <summary>
+    /// Antrenman programı hazırlama ve onaylama: Yönetici ve Antrenör (antrenör yalnız kendi üyelerine).
+    /// </summary>
+    public static bool ProgramIsleri => Rol is KullaniciRolu.Yonetici or KullaniciRolu.Antrenor;
 
     /// <summary>
     /// Personel ekranı (kullanıcı ekleme, rol ve PIN verme): yalnız Yönetici.

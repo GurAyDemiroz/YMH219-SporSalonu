@@ -41,6 +41,22 @@ public static class Ayarlar
     /// </summary>
     public static string SalonAdi => ayarlar["SalonAdi"] ?? "Spor Salonu";
 
+    /// <summary>
+    /// Ollama sunucusunun adresi. Ayar yoksa aynı bilgisayardaki varsayılan adres.
+    /// </summary>
     public static string OllamaAdresi => ayarlar["OllamaAdresi"] ?? "http://localhost:11434";
-    public static string OllamaModeli => ayarlar["OllamaModeli"] ?? "gemma4:e4b";
+
+    /// <summary>
+    /// Antrenman programını üreten Ollama modeli.
+    /// </summary>
+    public static string OllamaModeli => ayarlar["OllamaModeli"] ?? "gemma4:e4b-it-qat";
+
+    /// <summary>
+    /// Ollama'nın cevabı için en çok beklenecek süre. Ayar yoksa ya da geçersizse 300 saniye
+    /// (ekran kartı olmayan bilgisayarda bir program birkaç dakika sürebiliyor).
+    /// </summary>
+    public static TimeSpan OllamaZamanAsimi =>
+        TimeSpan.FromSeconds(
+            int.TryParse(ayarlar["OllamaZamanAsimiSn"], out int sn) && sn > 0 ? sn : 300
+        );
 }

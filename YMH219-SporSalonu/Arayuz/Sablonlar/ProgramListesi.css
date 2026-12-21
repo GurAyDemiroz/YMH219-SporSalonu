@@ -1,0 +1,72 @@
+/* Program kartı: üyenin baş harfleri, üye, hedef ve seviye, üretim anı ve model, onay durumu, Aç düğmesi. */
+.kart {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background-color: @Window;
+}
+
+.kart:hover {
+    border: 1px solid VURGU_RENGI;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: @Control;
+    color: @ControlText;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+}
+
+.bilgi {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ad {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.alt {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.rozet-kutusu {
+    width: 96px;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.islemler {
+    display: flex;
+    flex-direction: row;
+    margin-left: 12px;
+    width: 56px;
+}
+
+.kart-dugme {
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    font-size: 12px;
+}
+
+.kart-dugme:hover {
+    border: 1px solid VURGU_RENGI;
+    color: VURGU_YAZI;
+}
