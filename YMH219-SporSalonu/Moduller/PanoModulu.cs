@@ -10,8 +10,8 @@ using YMH219_SporSalonu.Servisler;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), altta yenilemeyebilecek
-/// üyeler. Gelir ve tahmin iki ayrı bölümdür: her birinin kendi başlığı var, aralarında boşluk bırakılır.
+/// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), altta tahminen üyeliğini
+/// yenilemeyecek üyeler. Gelir ve tahmin iki ayrı bölümdür: her birinin kendi başlığı var, aralarında boşluk bırakılır.
 /// Sayfa bütünüyle dikey kayar (Güray, 21.12): grafik ekrana sığdırılmaz, büyük çizilir; tahmin listesinin kendi
 /// kaydırması yoktur, bütün kartlar sayfayla birlikte akar.
 /// </summary>
@@ -41,9 +41,9 @@ public class PanoModulu : ModulTemeli
     private bool hesaplaniyor;
 
     /// <summary>
-    /// Tahmin bölümünün başlığı.
+    /// Tahmin bölümünün başlığı (Güray, 21.12).
     /// </summary>
-    private const string RiskBasligiMetni = "Yenilemeyebilecek üyeler";
+    private const string RiskBasligiMetni = "Tahmini Olarak Üyelik Yenilemeyecek Üyeler";
 
     /// <summary>
     /// Bir tahmin kartının yüksekliği, 96 DPI'da ve %100 yazıda (RiskListesi.css: dış boşluk 3+3, iç boşluk 8+8,
@@ -85,8 +85,8 @@ public class PanoModulu : ModulTemeli
 
     public override string Aciklama =>
         Yetki.GelirGorebilir
-            ? "Günün özeti, aylık gelir ve yenilemeyebilecek üyeler"
-            : "Günün özeti ve yenilemeyebilecek üyeler";
+            ? "Günün özeti, aylık gelir ve üyelik yenileme tahmini"
+            : "Günün özeti ve üyelik yenileme tahmini";
 
     public override void Yenile()
     {
@@ -182,13 +182,14 @@ public class PanoModulu : ModulTemeli
 
         BolumBasligiKur(riskBasligi, RiskBasligiMetni);
 
-        // Yüzdenin ne olduğu başlığın hemen altında, listeden ayrı; önceden listenin altına bitişikti
-        // ve son kartı yarıya kadar örtüyordu.
+        // Başlığın altında tek satır: rozet renklerinin anlamı. Modelin ölçümleri (doğruluk, AUC, F1) ekranda
+        // gösterilmez, raporda anlatılır (Güray, 21.12).
         ipucu.Dock = DockStyle.Top;
         ipucu.AutoSizeMode = LabelAutoSizeMode.Vertical;
         ipucu.Padding = new Padding(Olcekli(10), 0, Olcekli(10), Olcekli(6));
         Tema.IkincilYaziyaBoya(ipucu);
         ipucu.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+        ipucu.Text = IpucuMetni;
 
         riskGrid.Dock = DockStyle.Fill;
         riskGrid.MainView = riskListesi;
@@ -211,23 +212,17 @@ public class PanoModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Son tahmine göre en riskli 30 üyeyi ve modelin ölçütlerini gösterir; liste yüksekliği kart sayısına göre
-    /// yeniden hesaplanır.
+    /// Rozetlerin anlamı; başlığın altında tek satır.
+    /// </summary>
+    private const string IpucuMetni =
+        "Yüzde, üyeliğin bitince yenilenmeme olasılığı: kırmızı %60 ve üstü, turuncu %35 ve üstü.";
+
+    /// <summary>
+    /// Son tahmine göre en riskli 30 üyeyi gösterir; liste yüksekliği kart sayısına göre yeniden hesaplanır.
     /// </summary>
     private void RiskleriGoster()
     {
         riskGrid.DataSource = tahminServisi.RiskliUyeler(30);
-        TahminOlcutleri? o = TahminServisi.SonOlcutler;
-        string olcut =
-            o == null
-                ? "Model bu oturumda henüz eğitilmedi."
-                : FormattableString.Invariant(
-                    $"Model: ML.NET lojistik regresyon, {o.OrnekSayisi} bitmiş üyelikle eğitildi. Sınama: doğruluk {o.Dogruluk:0.00}, AUC {o.Auc:0.00}, F1 {o.F1:0.00}."
-                );
-        ipucu.Text =
-            "Yüzde, süren üyeliğin bitince yenilenmeme olasılığıdır (≥%60 kırmızı, ≥%35 turuncu). "
-            + olcut
-            + " Veriler sentetik örnek veridir; sayılar gerçek bir salonu göstermez.";
         Yerlestir();
     }
 
@@ -251,6 +246,7 @@ public class PanoModulu : ModulTemeli
                     tahminServisi.RiskleriHesapla();
             });
             riskBasligi.Text = RiskBasligiMetni;
+            ipucu.Text = IpucuMetni;
             RiskleriGoster();
             if (!tahminVar)
                 serit.DataContext = servis.OzetGetir();
