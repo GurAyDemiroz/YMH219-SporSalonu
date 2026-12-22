@@ -73,14 +73,22 @@ public class AyarlarModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Yazı boyutu seçeneklerinin HTML'i: her biri kendi boyutunda bir "Aa" ve yüzdesi; seçili olan çerçeveli.
+    /// Yazı boyutu seçeneklerinin HTML'i: önce Otomatik (bu ekranda hangi yüzdeye denk geldiği yazılı), sonra
+    /// her biri kendi boyutunda bir "Aa" ve yüzdesi; seçili olan çerçeveli.
     /// </summary>
     private static string Boyutlar()
     {
         StringBuilder html = new StringBuilder();
+        html.Append(
+                $"<div id=\"yazi-oto\" class=\"{(YaziBoyutu.OtomatikMi ? "boyut-secili" : "boyut")}\">"
+            )
+            .Append($"<div class=\"boyut-ornek ornek-oto\">%{YaziBoyutu.EkranYuzdesi}</div>")
+            .Append("<div class=\"boyut-ad\">Otomatik</div>")
+            .Append("</div>");
         foreach (int yuzde in YaziBoyutu.Secenekler())
         {
-            string sinif = yuzde == YaziBoyutu.Yuzde ? "boyut-secili" : "boyut";
+            string sinif =
+                !YaziBoyutu.OtomatikMi && yuzde == YaziBoyutu.Yuzde ? "boyut-secili" : "boyut";
             html.Append($"<div id=\"yazi-{yuzde}\" class=\"{sinif}\">")
                 .Append($"<div class=\"boyut-ornek ornek-{yuzde}\">Aa</div>")
                 .Append($"<div class=\"boyut-ad\">%{yuzde}</div>")
@@ -126,6 +134,12 @@ public class AyarlarModulu : ModulTemeli
             Vurgu.Uygula(id.Substring("renk-".Length));
         else if (id == "tema-acik" || id == "tema-koyu")
             Tema.Uygula(id == "tema-koyu");
+        else if (id == "yazi-oto")
+        {
+            // Seçerken ekran yeniden ölçülür: pencere ölçümden sonra başka ekrana geçmiş olabilir.
+            YaziBoyutu.EkraniOlc(Ekran.MantiksalAlan(Screen.FromControl(this)));
+            YaziBoyutu.OtomatikSec();
+        }
         else if (id.StartsWith("yazi-") && int.TryParse(id.AsSpan("yazi-".Length), out int yuzde))
             YaziBoyutu.Uygula(yuzde);
         else if (id == "yz-degistir")

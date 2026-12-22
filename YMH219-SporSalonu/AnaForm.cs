@@ -1,6 +1,7 @@
 using System.Globalization;
 using DevExpress.Utils.Html;
 using DevExpress.XtraEditors;
+using Microsoft.Win32;
 using YMH219_SporSalonu.Arayuz;
 using YMH219_SporSalonu.Moduller;
 
@@ -24,6 +25,21 @@ public partial class AnaForm : XtraForm
         new Dictionary<string, ModulTemeli>();
 
     private string? seciliModulId;
+
+    /// <summary>
+    /// İlk modülün verisi okundu mu; okunmadan yazı boyutu değişirse yeniden kurulan modül verisiz açılır.
+    /// </summary>
+    private bool ilkVeriOkundu;
+
+    /// <summary>
+    /// Pencerenin en son ölçüldüğü ekranın adı; pencere başka monitöre geçince otomatik yazı boyutu yeniden hesaplanır.
+    /// </summary>
+    private string? olculenEkran;
+
+    /// <summary>
+    /// Açık bir iletişim penceresi varken ekran değiştiyse ölçüm o pencere kapanınca (ana pencere etkinleşince) yapılır.
+    /// </summary>
+    private bool olcumBekliyor;
 
     /// <summary>
     /// Pencerenin en küçük boyutu, ekran pikseli olarak (100% ölçekte): bu genişlikte üye kartının
@@ -68,6 +84,7 @@ public partial class AnaForm : XtraForm
         menu.DataContext = Oturum.Kullanici; // Menünün altındaki ad ve rol.
         Sablon.Yukle(ustBaslik.HtmlTemplate, "UstBaslik");
         YaziBoyutu.Degisti += YaziBoyutuDegisti;
+        SystemEvents.DisplaySettingsChanged += EkranAyariDegisti;
         menu.ElementMouseClick += Menu_ElementMouseClick;
         Sablon.StillerYenilendi += () =>
         {
@@ -112,7 +129,71 @@ public partial class AnaForm : XtraForm
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         YaziBoyutu.Degisti -= YaziBoyutuDegisti;
+        // Statik olay: bırakılmazsa kapanan pencere bellekte kalır ve olay ona gelmeye devam eder.
+        SystemEvents.DisplaySettingsChanged -= EkranAyariDegisti;
         base.OnFormClosed(e);
+    }
+
+    /// <summary>
+    /// Pencerenin bulunduğu ekranı ölçer; Otomatik yazı boyutu seçiliyse oran ekrana göre yeniden kurulur.
+    /// </summary>
+    /// <remarks>
+    /// Ölçüt pencere değil ekran: pencere sürüklenip boyutlanırken yazı zıplamasın. Açık bir iletişim
+    /// penceresi (üye formu …) varken modüller yeniden kurulmaz; ölçüm ana pencereye dönülünce yapılır.
+    /// </remarks>
+    /// <param name="zorla">Yanlışsa yalnız pencere başka bir ekrana geçtiyse ölçülür.</param>
+    private void EkraniOlc(bool zorla)
+    {
+        Screen ekran = Screen.FromControl(this);
+        if (!zorla && ekran.DeviceName == olculenEkran)
+            return;
+        if (OwnedForms.Length > 0 || Application.OpenForms.Count > 1)
+        {
+            olcumBekliyor = true;
+            return;
+        }
+        olculenEkran = ekran.DeviceName;
+        olcumBekliyor = false;
+        YaziBoyutu.EkraniOlc(Ekran.MantiksalAlan(ekran));
+    }
+
+    /// <summary>
+    /// Pencere taşınınca: başka monitöre geçtiyse yeniden ölçülür (aynı ekranda kaldıkça hiçbir şey yapılmaz).
+    /// </summary>
+    protected override void OnLocationChanged(EventArgs e)
+    {
+        base.OnLocationChanged(e);
+        if (IsHandleCreated && Visible)
+            EkraniOlc(zorla: false);
+    }
+
+    /// <summary>
+    /// Pencere farklı ölçekli bir monitöre geçince (monitör başına DPI kipinde) yeniden ölçülür.
+    /// </summary>
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        BeginInvoke(() => EkraniOlc(zorla: true));
+    }
+
+    /// <summary>
+    /// Bekleyen ölçüm (iletişim penceresi açıkken ekran değişmişti) ana pencere etkinleşince yapılır.
+    /// </summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (olcumBekliyor)
+            BeginInvoke(() => EkraniOlc(zorla: true));
+    }
+
+    /// <summary>
+    /// Windows ekran ayarı (çözünürlük, ölçek, monitör takma/çıkarma) değişince; olay başka iş parçacığından
+    /// gelebilir, ölçüm pencerenin iş parçacığında yapılır.
+    /// </summary>
+    private void EkranAyariDegisti(object? sender, EventArgs e)
+    {
+        if (IsHandleCreated && !IsDisposed)
+            BeginInvoke(() => EkraniOlc(zorla: true));
     }
 
     /// <summary>
@@ -125,14 +206,16 @@ public partial class AnaForm : XtraForm
     /// </remarks>
     private void CerceveyiOlcekle()
     {
-        menu.Width = LogicalToDeviceUnits(MenuGenisligi);
+        // %140'a kadar sabit; Otomatik daha büyükse (büyük ekran) menü de o kadar genişler ki yazı sığsın.
+        float menuOrani = Math.Max(1f, YaziBoyutu.Oran / YaziBoyutu.ElleEnBuyukOran);
+        menu.Width = LogicalToDeviceUnits((int)Math.Round(MenuGenisligi * menuOrani));
         ustBaslik.Height = LogicalToDeviceUnits(YaziBoyutu.Olcekle(UstBaslikYuksekligi));
     }
 
     /// <summary>
-    /// Yazı boyutu Ayarlar'dan değişince: çerçeve yeniden ölçülür, açılmış öbür modüller atılır
-    /// (denetimleri eski yazıyla kurulmuştu; bir sonraki açılışta yeni yazıyla kurulurlar).
-    /// Ekrandaki modül (Ayarlar) kendini yeniden çizer.
+    /// Yazı boyutu değişince: çerçeve yeniden ölçülür, açılmış öbür modüller atılır (denetimleri eski yazıyla
+    /// kurulmuştu; bir sonraki açılışta yeni yazıyla kurulurlar). Ekrandaki modül Ayarlar ise kendini yeniden
+    /// çizer; başka bir modülse (Otomatik'te pencere başka ekrana geçti) yeni yazıyla yeniden kurulur.
     /// </summary>
     private void YaziBoyutuDegisti()
     {
@@ -142,6 +225,13 @@ public partial class AnaForm : XtraForm
             acilanModuller[id].Dispose();
             acilanModuller.Remove(id);
         }
+        string? ekrandaki = seciliModulId;
+        if (ekrandaki == null || ekrandaki == "ayarlar")
+            return;
+        ModulTemeli eski = acilanModuller[ekrandaki];
+        acilanModuller.Remove(ekrandaki);
+        ModulAc(ekrandaki, veriyiOku: ilkVeriOkundu);
+        eski.Dispose();
     }
 
     /// <summary>
@@ -161,7 +251,10 @@ public partial class AnaForm : XtraForm
             Math.Min(LogicalToDeviceUnits(EnKucukBoyut.Width), alan.Width),
             Math.Min(LogicalToDeviceUnits(EnKucukBoyut.Height), alan.Height)
         );
+        // Giriş öncesi ölçüm imlecin ekranındandı; pencere başka ekranda açıldıysa oran burada düzelir.
+        EkraniOlc(zorla: true);
         await IlkVeriyiOku();
+        ilkVeriOkundu = true;
     }
 
     /// <summary>

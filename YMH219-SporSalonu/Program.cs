@@ -22,11 +22,16 @@ static class Program
         Vurgu.Uygula(tercihler.Renk);
         DevExpress.XtraEditors.Controls.Localizer.Active = new TurkceYerellestirici();
         VeritabaniniHazirla();
+        // Giriş ekranı ve (tercih yoksa) ana pencere ekranın büyüklüğüne göre otomatik yazı boyutuyla açılır;
+        // ölçü, pencerelerin açılacağı ekrandan (fare imlecinin olduğu) alınır.
+        YaziBoyutu.EkraniOlc(Ekran.MantiksalAlan(Screen.FromPoint(Cursor.Position)));
+        YaziBoyutu.OtomatikSec();
         using (GirisFormu giris = new GirisFormu())
             if (giris.ShowDialog() != DialogResult.OK)
                 return;
-        // Yazı boyutu girişten sonra uygulanır: giriş ekranı her kullanıcıda aynı boyutta açılır.
-        YaziBoyutu.Uygula(tercihler.YaziBoyutu);
+        // Kullanıcının elle seçtiği yazı boyutu girişten sonra uygulanır.
+        if (tercihler.YaziBoyutu != Tercihler.Otomatik)
+            YaziBoyutu.Uygula(tercihler.YaziBoyutu);
         Application.Run(new AnaForm());
     }
 

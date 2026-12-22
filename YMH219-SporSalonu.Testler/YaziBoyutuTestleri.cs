@@ -4,7 +4,7 @@ using YMH219_SporSalonu.Arayuz;
 namespace YMH219_SporSalonu.Testler;
 
 /// <summary>
-/// Yazı boyutu tercihi: aralık sınırı, CSS büyütme ve eski tercih dosyasıyla uyum.
+/// Yazı boyutu tercihi: aralık sınırı, otomatik oran, CSS büyütme ve eski tercih dosyasıyla uyum.
 /// </summary>
 public class YaziBoyutuTestleri
 {
@@ -108,15 +108,66 @@ public class YaziBoyutuTestleri
     }
 
     [Fact]
-    public void YaziBoyutuOlmayanEskiTercihDosyasiYuzdeYuzSayilir()
+    public void YaziBoyutuOlmayanEskiTercihDosyasiOtomatikSayilir()
     {
-        Tercihler? tercihler = JsonSerializer.Deserialize<Tercihler>(
-            "{\"Renk\":\"mavi\",\"Koyu\":true}"
+        Tercihler tercihler = Tercihler.Coz("{\"Renk\":\"mavi\",\"Koyu\":true}");
+
+        Assert.Equal(Tercihler.Otomatik, tercihler.YaziBoyutu);
+        Assert.True(tercihler.Koyu);
+    }
+
+    [Fact]
+    public void KayitliYaziBoyutuKorunur()
+    {
+        Tercihler tercihler = Tercihler.Coz(
+            "{\"Renk\":\"yesil\",\"Koyu\":true,\"YaziBoyutu\":110}"
         );
 
-        Assert.NotNull(tercihler);
-        Assert.Equal(100, tercihler.YaziBoyutu);
-        Assert.True(tercihler.Koyu);
+        Assert.Equal(110, tercihler.YaziBoyutu);
+    }
+
+    [Fact]
+    public void TercihDosyasiYoksaYaziBoyutuOtomatik()
+    {
+        Assert.Equal(Tercihler.Otomatik, new Tercihler().YaziBoyutu);
+        Assert.Equal(Tercihler.Otomatik, Tercihler.Coz("null").YaziBoyutu);
+    }
+
+    [Theory]
+    [InlineData(1366, 728, 100)] // küçük dizüstü
+    [InlineData(1536, 824, 100)] // dizüstü, Windows %125
+    [InlineData(1806, 947, 110)] // referans
+    [InlineData(1445, 710, 100)] // VM: 1806x947 fiziksel, Windows %125, görev çubuğu hariç
+    [InlineData(1920, 1032, 110)] // 24" FHD %100
+    [InlineData(2560, 1400, 150)] // 32" QHD %100 ya da 4K %150
+    [InlineData(3840, 2100, 180)] // 32" 4K %100: üst sınır
+    [InlineData(3440, 1400, 160)] // 34" 21:9: yükseklik sınırlar
+    [InlineData(1805, 947, 100)] // referansın 1 px altı: taban10 109 → 100
+    [InlineData(1806, 946, 100)]
+    [InlineData(1971, 1034, 120)] // 120 sınırı
+    [InlineData(1970, 1034, 110)] // sınırın 1 px altı
+    [InlineData(7680, 4200, 180)] // 8K: üst sınırda kalır
+    [InlineData(0, 0, 100)]
+    [InlineData(-5, 900, 100)] // bozuk ölçü: alt sınır
+    public void OtomatikYuzdeEkranaGoreHesaplanir(int genislik, int yukseklik, int beklenen)
+    {
+        Assert.Equal(beklenen, YaziBoyutu.OtomatikHesapla(genislik, yukseklik));
+    }
+
+    [Fact]
+    public void ElleSinirOtomatikDegeriKesmez()
+    {
+        Assert.Equal(140, YaziBoyutu.Sinirla(180));
+        Assert.Equal(180, YaziBoyutu.OtomatikHesapla(3840, 2100));
+    }
+
+    [Theory]
+    [InlineData(1.0f, 1.0f)]
+    [InlineData(1.4f, 0.714f)] // %140'a kadar 1 / oran: menü aynı yükseklikte kalır
+    [InlineData(1.8f, 0.918f)] // üstünde %140'taki hâlden oranla büyür: 0,714 × 1,8 / 1,4
+    public void MenuDikeyBosluguBuyukEkrandaYenidenBuyur(float oran, float beklenen)
+    {
+        Assert.Equal(beklenen, YaziBoyutu.MenuDikeyCarpani(oran), 0.001f);
     }
 
     [Fact]

@@ -44,7 +44,11 @@ public class GirisFormu : XtraForm
     {
         Text = "Spor Salonu Yönetim Sistemi";
         // Form AutoScale kullanmıyor; HTML içerik DPI ile büyüdüğü için pencere de aynı oranda büyür (%125'te kartlar kesiliyordu).
-        ClientSize = new Size(LogicalToDeviceUnits(980), LogicalToDeviceUnits(620));
+        // Şablonun px'leri otomatik yazı boyutuyla büyüdüğü için (büyük ekranda) pencere de o oranla büyür.
+        ClientSize = new Size(
+            LogicalToDeviceUnits(YaziBoyutu.Olcekle(980)),
+            LogicalToDeviceUnits(YaziBoyutu.Olcekle(620))
+        );
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;

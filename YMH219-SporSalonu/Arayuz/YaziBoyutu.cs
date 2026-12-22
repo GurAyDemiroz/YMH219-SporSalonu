@@ -8,7 +8,7 @@ using DevExpress.XtraEditors.Repository;
 namespace YMH219_SporSalonu.Arayuz;
 
 /// <summary>
-/// Kullanıcının seçtiği yazı boyutu: %100 (bugünkü görünüm) ile %140 arasında, onar onar.
+/// Yazı boyutu: kullanıcının seçtiği %100–%140 (onar onar) ya da ekranın büyüklüğüne göre Otomatik (%100–%180).
 /// </summary>
 /// <remarks>
 /// Seçilen oran üç yere birden uygulanır: DevExpress denetimlerinin varsayılan yazısı
@@ -16,7 +16,10 @@ namespace YMH219_SporSalonu.Arayuz;
 /// (yazı, kutu, boşluk aynı oranla büyür; sayfa yakınlaştırılmış gibi olur) ve modüllerin koddan verdiği
 /// konum/boyutlar (<c>ModulTemeli.Olcekli</c>). Üst sınır %140: Windows %125 ölçekte 1806x947 ekranda
 /// en büyük pencere (program formu) bu oranda bile kaydırmayla açılabiliyor, menü ve şeritler sığıyor.
-/// Giriş ekranı bu ayardan etkilenmez; tercih giriş yapıldıktan sonra uygulanır.
+/// Otomatik seçenekte oran pencereden değil EKRANDAN (pencerenin bulunduğu monitörün çalışma alanı, mantıksal
+/// piksel) hesaplanır: 32 inç ekranda her şey %100'de kalıp küçük görünmesin diye (hoca, 21.12). Elle seçimin
+/// %140 sınırı küçük ekran içindir; otomatik değer yalnız büyük ekranda 140'ı aşar, orada yer de büyüktür.
+/// Giriş ekranı kullanıcı tercihini bilmez, her zaman otomatik değerle açılır.
 /// </remarks>
 public static class YaziBoyutu
 {
@@ -26,7 +29,7 @@ public static class YaziBoyutu
     public const int EnKucuk = 100;
 
     /// <summary>
-    /// En büyük oran (yüzde).
+    /// Elle seçilebilen en büyük oran (yüzde); Otomatik bunu büyük ekranda aşabilir (<see cref="OtomatikEnBuyuk"/>).
     /// </summary>
     public const int EnBuyuk = 140;
 
@@ -36,12 +39,43 @@ public static class YaziBoyutu
     public const int Adim = 10;
 
     /// <summary>
+    /// Otomatik oranın üst sınırı (yüzde): 32 inç 4K ekranda (%100 Windows ölçeği) erişilir.
+    /// </summary>
+    public const int OtomatikEnBuyuk = 180;
+
+    /// <summary>
+    /// Otomatik formülün referans ekranı, mantıksal piksel: bu alanda %110, Full HD (%100 ölçek) ekran da %110 olur.
+    /// </summary>
+    /// <remarks>
+    /// Sayı tasarımın denendiği VM ekranından (1806x947) geliyor; o ölçü fiziksel pikseldir, Windows %125'te
+    /// VM'nin mantıksal çalışma alanı ~1445x710'dur ve orada otomatik %100 çıkar (ölçüldü, 21.12). Referans
+    /// yine de değiştirilmedi: 24" Full HD → %110, 32" QHD → %150, 32" 4K → %180 hedefleri bu sayıyla tutuyor;
+    /// VM'yi referans almak QHD'yi de %180'e çıkarırdı.
+    /// </remarks>
+    public static readonly Size ReferansEkran = new Size(1806, 947);
+
+    /// <summary>
+    /// Referans ekrandaki oran (Güray'ın VM'de elle seçtiği %110).
+    /// </summary>
+    public const int ReferansYuzde = 110;
+
+    /// <summary>
+    /// Otomatik seçili mi; doğruysa <see cref="Yuzde"/> ekrana göre hesaplanmış değerdir.
+    /// </summary>
+    public static bool OtomatikMi { get; private set; }
+
+    /// <summary>
+    /// Son ölçülen ekranın otomatik oranı (yüzde); elle seçim varken de güncellenir, Ayarlar'da gösterilir.
+    /// </summary>
+    public static int EkranYuzdesi { get; private set; } = EnKucuk;
+
+    /// <summary>
     /// Seçili oran, yüzde olarak (100 = bugünkü görünüm).
     /// </summary>
     public static int Yuzde { get; private set; } = EnKucuk;
 
     /// <summary>
-    /// Seçili oran, çarpan olarak (1,0 – 1,4).
+    /// Seçili oran, çarpan olarak (1,0 – 1,8).
     /// </summary>
     public static float Oran => Yuzde / 100f;
 
@@ -123,7 +157,42 @@ public static class YaziBoyutu
     }
 
     /// <summary>
-    /// Ayarlar ekranında gösterilecek seçenekler: %100, %110 … %140.
+    /// Ekranın mantıksal çalışma alanından otomatik oranı hesaplar.
+    /// </summary>
+    /// <remarks>
+    /// yüzde = taban10(110 × min(G / 1806, Y / 947)), %100–%180 aralığında. En küçük oran (min) alınır ki geniş
+    /// (21:9) ekranda yükseklik sınırlasın, dikeyde taşma olmasın. Tamsayı aritmetiği: sınırda (1806x947) kayan
+    /// nokta yuvarlaması 109,99'a düşürmesin.
+    /// </remarks>
+    /// <param name="genislik">Çalışma alanının genişliği, mantıksal piksel (fiziksel px / Windows ölçeği).</param>
+    /// <param name="yukseklik">Çalışma alanının yüksekliği, mantıksal piksel.</param>
+    /// <returns>100, 110 … 180.</returns>
+    public static int OtomatikHesapla(int genislik, int yukseklik)
+    {
+        long yatay = (long)ReferansYuzde * Math.Max(0, genislik) / ReferansEkran.Width;
+        long dikey = (long)ReferansYuzde * Math.Max(0, yukseklik) / ReferansEkran.Height;
+        long yuzde = Math.Min(yatay, dikey) / Adim * Adim;
+        return (int)Math.Clamp(yuzde, EnKucuk, OtomatikEnBuyuk);
+    }
+
+    /// <summary>
+    /// Ekranın ölçüsünü kaydeder; Otomatik seçiliyse oranı ona göre uygular.
+    /// </summary>
+    /// <param name="mantiksalAlan">Pencerenin bulunduğu monitörün çalışma alanı, mantıksal piksel.</param>
+    public static void EkraniOlc(Size mantiksalAlan)
+    {
+        EkranYuzdesi = OtomatikHesapla(mantiksalAlan.Width, mantiksalAlan.Height);
+        if (OtomatikMi)
+            Kur(EkranYuzdesi, otomatik: true);
+    }
+
+    /// <summary>
+    /// Otomatik'i seçer: son ölçülen ekranın oranı uygulanır, ekran değişince yeniden hesaplanır.
+    /// </summary>
+    public static void OtomatikSec() => Kur(EkranYuzdesi, otomatik: true);
+
+    /// <summary>
+    /// Ayarlar ekranında gösterilecek elle seçenekler: %100, %110 … %140.
     /// </summary>
     public static IEnumerable<int> Secenekler()
     {
@@ -132,12 +201,15 @@ public static class YaziBoyutu
     }
 
     /// <summary>
-    /// Oranı uygular: DevExpress'in varsayılan yazısını büyütür, şablon stillerini yeniden kurar.
+    /// Elle seçilen oranı uygular (Otomatik kapanır): DevExpress'in varsayılan yazısını büyütür, şablon
+    /// stillerini yeniden kurar.
     /// </summary>
     /// <param name="yuzde">Yeni oran, yüzde olarak; aralık dışıysa sınırlanır.</param>
-    public static void Uygula(int yuzde)
+    public static void Uygula(int yuzde) => Kur(Sinirla(yuzde), otomatik: false);
+
+    private static void Kur(int yuzde, bool otomatik)
     {
-        yuzde = Sinirla(yuzde);
+        OtomatikMi = otomatik;
         // İlk çağrı %100 olsa da uygulanır: denetimlerin taban yazısı 10 puntoya çıkar.
         if (taban != null && yuzde == Yuzde)
             return;
@@ -215,10 +287,29 @@ public static class YaziBoyutu
             string yeni =
                 ozellik == "font-size"
                     ? CssOlcekle(deger, oran)
-                    : DikeyBosluguOlcekle(ozellik, deger, 1f / oran);
+                    : DikeyBosluguOlcekle(ozellik, deger, MenuDikeyCarpani(oran));
             return ozellik + bildirim.Groups[2].Value + yeni;
         });
     }
+
+    /// <summary>
+    /// Menünün dikey boşluk çarpanı: %140'a kadar 1 / oran (menü aynı yükseklikte kalır); üstünde (yalnız
+    /// Otomatik, büyük ekran) %140'taki hâlinden itibaren her şey birlikte büyür.
+    /// </summary>
+    /// <remarks>
+    /// Otomatik %180'e ancak mantıksal yüksekliği ≥ 1549 px olan ekranda çıkar; %140'taki menü 947 px'e
+    /// sığıyor, 180/140 kat büyüyünce ~1220 px olur, sığar. 1 / oran sürseydi büyük ekranda satırlar
+    /// sıkışıp altta boşluk kalırdı.
+    /// </remarks>
+    /// <param name="oran">Yazı boyutu çarpanı.</param>
+    public static float MenuDikeyCarpani(float oran) =>
+        oran <= ElleEnBuyukOran ? 1f / oran : oran / (ElleEnBuyukOran * ElleEnBuyukOran);
+
+    /// <summary>
+    /// Elle seçilebilen en büyük oran, çarpan olarak (1,4); menü genişliği ve dikey boşluklar bu orana göre
+    /// tasarlandı, otomatik değer bunu aşınca onlar da oranla büyür.
+    /// </summary>
+    public const float ElleEnBuyukOran = EnBuyuk / 100f;
 
     /// <summary>
     /// Bir padding/margin bildiriminde yalnız üst ve alt değerleri çarpar; sol ve sağ değerler kalır.

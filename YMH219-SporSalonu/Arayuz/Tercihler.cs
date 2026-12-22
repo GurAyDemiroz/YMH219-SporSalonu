@@ -8,8 +8,8 @@ namespace YMH219_SporSalonu.Arayuz;
 /// <remarks>
 /// Windows kullanıcısının yerel uygulama verisi klasöründe (%LOCALAPPDATA%\SporSalonu\tercihler.json)
 /// saklanır: program klasörüne yazma izni olmayabilir, tercih de bilgisayarı kullanan kişiye aittir.
-/// Dosya yoksa ya da bozuksa varsayılanlar (neon yeşil, açık tema, %100 yazı) kullanılır; yazı boyutu
-/// alanı eklenmeden önce kaydedilmiş dosyada bu alan yoktur ve %100 sayılır.
+/// Dosya yoksa ya da bozuksa varsayılanlar (neon yeşil, açık tema, Otomatik yazı boyutu) kullanılır; yazı
+/// boyutu alanı olmayan eski dosyada da yazı boyutu Otomatik sayılır. Kayıtlı yüzde (ör. 110) korunur.
 /// </remarks>
 public class Tercihler
 {
@@ -24,9 +24,15 @@ public class Tercihler
     public bool Koyu { get; set; }
 
     /// <summary>
-    /// Yazı boyutu, yüzde olarak (100 = bugünkü görünüm). Okunurken <see cref="YaziBoyutu.Sinirla"/> ile sınırlanır.
+    /// <see cref="YaziBoyutu"/> alanında "Otomatik" (ekrana göre) anlamına gelen değer.
     /// </summary>
-    public int YaziBoyutu { get; set; } = Arayuz.YaziBoyutu.EnKucuk;
+    public const int Otomatik = 0;
+
+    /// <summary>
+    /// Yazı boyutu, yüzde olarak (100 = bugünkü görünüm) ya da <see cref="Otomatik"/>. Elle değer uygulanırken
+    /// <see cref="YaziBoyutu.Sinirla"/> ile sınırlanır.
+    /// </summary>
+    public int YaziBoyutu { get; set; } = Otomatik;
 
     private static readonly string dosyaYolu = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -42,8 +48,7 @@ public class Tercihler
         try
         {
             if (File.Exists(dosyaYolu))
-                return JsonSerializer.Deserialize<Tercihler>(File.ReadAllText(dosyaYolu))
-                    ?? new Tercihler();
+                return Coz(File.ReadAllText(dosyaYolu));
         }
         catch (Exception ex)
             when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -54,6 +59,13 @@ public class Tercihler
     }
 
     /// <summary>
+    /// Tercih dosyasının metnini çözer; boş ("null") metinde varsayılanları döndürür. Bozuk JSON'da
+    /// <see cref="JsonException"/> fırlatır.
+    /// </summary>
+    public static Tercihler Coz(string json) =>
+        JsonSerializer.Deserialize<Tercihler>(json) ?? new Tercihler();
+
+    /// <summary>
     /// Şu anki vurgu rengini, temayı ve yazı boyutunu dosyaya yazar.
     /// </summary>
     public static void Kaydet()
@@ -62,7 +74,7 @@ public class Tercihler
         {
             Renk = Vurgu.Secili.Kod,
             Koyu = Tema.Koyu,
-            YaziBoyutu = Arayuz.YaziBoyutu.Yuzde,
+            YaziBoyutu = Arayuz.YaziBoyutu.OtomatikMi ? Otomatik : Arayuz.YaziBoyutu.Yuzde,
         };
         try
         {
