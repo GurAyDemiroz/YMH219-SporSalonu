@@ -32,6 +32,22 @@ public partial class AnaForm : XtraForm
     private bool ilkVeriOkundu;
 
     /// <summary>
+    /// Pencere ilk kez gösterildi mi (<see cref="OnShown"/>); ilk okuma bundan önce başlatılmaz.
+    /// </summary>
+    private bool gosterildi;
+
+    /// <summary>
+    /// İlk okuma sürüyor mu; pencere bu sırada yeniden etkinleşirse okuma ikinci kez başlatılmaz.
+    /// </summary>
+    private bool ilkOkumaSuruyor;
+
+    /// <summary>
+    /// İlk veri okunurken başka bir pencere öndeydi (ör. açılışta çıkan bir bildirim penceresi); ana pencereye
+    /// dönülünce ekrandaki modül bir kez daha okunur.
+    /// </summary>
+    private bool ilkOkumaTekrarlanacak;
+
+    /// <summary>
     /// Pencerenin en son ölçüldüğü ekranın adı; pencere başka monitöre geçince otomatik yazı boyutu yeniden hesaplanır.
     /// </summary>
     private string? olculenEkran;
@@ -178,12 +194,28 @@ public partial class AnaForm : XtraForm
 
     /// <summary>
     /// Bekleyen ölçüm (iletişim penceresi açıkken ekran değişmişti) ana pencere etkinleşince yapılır.
+    /// İlk veri okunamadıysa ya da okunurken başka bir pencere öndeyse ekrandaki modül burada okunur.
     /// </summary>
+    /// <remarks>
+    /// Açılışta başka bir pencere öne geldiğinde Pano verisiz kalıyordu; menüden Pano'ya basınca
+    /// doluyordu (VM ve Güray'ın makinesi, 21.12). Bu pencere kapanınca ana pencere etkinleşir.
+    /// </remarks>
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
         if (olcumBekliyor)
             BeginInvoke(() => EkraniOlc(zorla: true));
+        if (gosterildi && !ilkVeriOkundu && !ilkOkumaSuruyor)
+            BeginInvoke(async () => await IlkVeriyiOku());
+        else if (ilkOkumaTekrarlanacak)
+        {
+            ilkOkumaTekrarlanacak = false;
+            BeginInvoke(() =>
+            {
+                if (seciliModulId != null)
+                    acilanModuller[seciliModulId].Yenile();
+            });
+        }
     }
 
     /// <summary>
@@ -253,8 +285,8 @@ public partial class AnaForm : XtraForm
         );
         // Giriş öncesi ölçüm imlecin ekranındandı; pencere başka ekranda açıldıysa oran burada düzelir.
         EkraniOlc(zorla: true);
+        gosterildi = true;
         await IlkVeriyiOku();
-        ilkVeriOkundu = true;
     }
 
     /// <summary>
@@ -272,19 +304,33 @@ public partial class AnaForm : XtraForm
     /// </remarks>
     private async Task IlkVeriyiOku()
     {
-        if (seciliModulId == null)
+        // Modül henüz yerleşmediyse okunmuş sayılmaz; pencere yeniden etkinleşince okunur (OnActivated).
+        if (seciliModulId == null || ilkOkumaSuruyor)
             return;
-        YuklemeEkrani katman = YuklemeEkrani.Ac(sagAlan, Oturum.Kullanici?.AdSoyad ?? "");
-        Refresh();
+        ilkOkumaSuruyor = true;
+        YuklemeEkrani katman;
         try
         {
-            acilanModuller[seciliModulId].Yenile();
+            katman = YuklemeEkrani.Ac(sagAlan, Oturum.Kullanici?.AdSoyad ?? "");
+            Refresh();
+            try
+            {
+                acilanModuller[seciliModulId].Yenile();
+            }
+            catch
+            {
+                katman.HemenKapat();
+                throw;
+            }
         }
-        catch
+        finally
         {
-            katman.HemenKapat();
-            throw;
+            ilkOkumaSuruyor = false;
         }
+        ilkVeriOkundu = true;
+        // Okurken başka bir pencere öndeydiyse ana pencereye dönülünce bir kez daha okunur.
+        if (ActiveForm != this)
+            ilkOkumaTekrarlanacak = true;
         await katman.KapatAsync();
     }
 
