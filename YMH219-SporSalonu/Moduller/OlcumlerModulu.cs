@@ -17,7 +17,8 @@ namespace YMH219_SporSalonu.Moduller;
 /// </summary>
 /// <remarks>
 /// Yönetici bütün aktif üyeleri, antrenör yalnız kendine bağlı üyeleri seçebilir (OlcumServisi süzer).
-/// Kilo ve yağ oranının birimleri farklı olduğu için yağ oranı ikinci (sağ) Y ekseninde çizilir.
+/// Kilo ve yağ oranı yan yana iki ayrı grafikte: birimleri farklı; önceden tek grafikte iki Y ekseniyle
+/// çiziliyordu, iki çizgi birbirini kesince hangisinin hangi eksene ait olduğu karışıyordu.
 /// </remarks>
 public class OlcumlerModulu : ModulTemeli
 {
@@ -26,10 +27,12 @@ public class OlcumlerModulu : ModulTemeli
     private readonly ComboBoxEdit uyeSecici = new ComboBoxEdit();
     private readonly LabelControl ozet = new LabelControl();
     private readonly SimpleButton yeniDugmesi = new SimpleButton();
-    private readonly ChartControl grafik = new ChartControl();
+    private readonly PanelControl grafikler = new PanelControl();
+    private readonly LabelControl gelisimBasligi = new LabelControl();
+    private readonly ChartControl kiloGrafigi = new ChartControl();
+    private readonly ChartControl yagGrafigi = new ChartControl();
     private readonly Series kiloSerisi = new Series("Kilo (kg)", ViewType.Line);
     private readonly Series yagSerisi = new Series("Yağ oranı (%)", ViewType.Line);
-    private readonly SecondaryAxisY yagEkseni = new SecondaryAxisY("Yağ oranı");
     private readonly GridControl grid = new GridControl();
     private readonly ItemsView liste = new ItemsView();
     private readonly PanelControl icerik = new PanelControl();
@@ -57,7 +60,7 @@ public class OlcumlerModulu : ModulTemeli
     public OlcumlerModulu()
     {
         UstSeridiKur();
-        GrafigiKur();
+        GrafikleriKur();
 
         grid.Dock = DockStyle.Top;
         grid.MainView = liste;
@@ -82,7 +85,8 @@ public class OlcumlerModulu : ModulTemeli
         icerik.Controls.Add(grid);
         icerik.Controls.Add(gecmisBasligi);
         icerik.Controls.Add(ara);
-        icerik.Controls.Add(grafik);
+        icerik.Controls.Add(grafikler);
+        icerik.Controls.Add(gelisimBasligi);
         icerik.Controls.Add(ozetKutulari);
         icerik.Controls.Add(ozetBasligi);
         sayfa = KaydirilanSayfaKur(icerik, Yerlestir);
@@ -160,68 +164,85 @@ public class OlcumlerModulu : ModulTemeli
     /// <summary>
     /// Kilo çizgisi vurgu renginde, yağ oranı turuncu (panodaki orta risk rengi).
     /// Vurgu turuncu ya da kırmızıysa iki çizgi karışmasın diye yağ oranı mavi çizilir.
+    /// Her grafiğin başlığı ve eksen yazısı kendi çizgisinin renginde.
     /// </summary>
     private void SeriRenkleriniVer()
     {
         kiloSerisi.View.Color = ColorTranslator.FromHtml(Vurgu.Secili.Renk);
         bool karisir = Vurgu.Secili.Kod is "turuncu" or "kirmizi";
         yagSerisi.View.Color = ColorTranslator.FromHtml(karisir ? "#1C7ED6" : "#F08C00");
-        // İki eksen iki ayrı ölçek: her eksenin yazısı kendi çizgisinin renginde, hangisinin hangisi olduğu okunur.
-        if (grafik.Diagram is XYDiagram diyagram)
+        foreach (
+            (ChartControl g, Series seri) in new[]
+            {
+                (kiloGrafigi, kiloSerisi),
+                (yagGrafigi, yagSerisi),
+            }
+        )
         {
-            diyagram.AxisY.Label.TextColor = kiloSerisi.View.Color;
-            diyagram.AxisY.Title.TextColor = kiloSerisi.View.Color;
+            if (g.Diagram is XYDiagram diyagram)
+                diyagram.AxisY.Label.TextColor = seri.View.Color;
+            foreach (ChartTitle baslik in g.Titles)
+                baslik.TextColor = seri.View.Color;
         }
-        yagEkseni.Label.TextColor = yagSerisi.View.Color;
-        yagEkseni.Title.TextColor = yagSerisi.View.Color;
     }
 
     /// <summary>
-    /// Kilo (sol eksen, vurgu renginde) ve yağ oranı (sağ eksen, turuncu) çizgileri; tarih ekseni gün gün, gruplamasız.
+    /// "Gelişim" bölümü: solda kilo, sağda yağ oranı; ikisi aynı yükseklikte, panelin yarısı genişliğinde.
     /// </summary>
-    private void GrafigiKur()
+    private void GrafikleriKur()
     {
-        grafik.Dock = DockStyle.Top;
-        grafik.Height = Olcekli(240);
-        grafik.BorderOptions.Visibility = DefaultBoolean.False;
-        grafik.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
-        grafik.Legend.AlignmentVertical = LegendAlignmentVertical.Top;
-        grafik.Legend.Direction = LegendDirection.LeftToRight;
-
-        foreach (Series seri in new[] { kiloSerisi, yagSerisi })
-        {
-            seri.ArgumentDataMember = nameof(OlcumKarti.Tarih);
-            seri.ArgumentScaleType = ScaleType.DateTime;
-            seri.LabelsVisibility = DefaultBoolean.False;
-            if (seri.View is LineSeriesView cizgi)
-                cizgi.MarkerVisibility = DefaultBoolean.True;
-        }
-        kiloSerisi.ValueDataMembers.AddRange(nameof(OlcumKarti.KiloKg));
-        yagSerisi.ValueDataMembers.AddRange(nameof(OlcumKarti.YagOrani));
-        SeriRenkleriniVer();
+        BolumBasligiKur(gelisimBasligi, "Gelişim · soldan sağa eskiden yeniye");
+        grafikler.Dock = DockStyle.Top;
+        grafikler.Height = Olcekli(260);
+        grafikler.BorderStyle = BorderStyles.NoBorder;
+        GrafikKur(kiloGrafigi, kiloSerisi, nameof(OlcumKarti.KiloKg), "Kilo (kg)", "{V:0.#} kg");
         kiloSerisi.CrosshairLabelPattern = "{A:dd.MM.yyyy}: {V:0.#} kg";
-        yagSerisi.CrosshairLabelPattern = "Yağ %{V:0.#}";
-        grafik.Series.AddRange(new[] { kiloSerisi, yagSerisi });
+        GrafikKur(yagGrafigi, yagSerisi, nameof(OlcumKarti.YagOrani), "Yağ oranı (%)", "%{V:0.#}");
+        yagSerisi.CrosshairLabelPattern = "{A:dd.MM.yyyy}: %{V:0.#}";
+        kiloGrafigi.Dock = DockStyle.Left;
+        yagGrafigi.Dock = DockStyle.Fill;
+        grafikler.Controls.Add(yagGrafigi);
+        grafikler.Controls.Add(kiloGrafigi);
+        grafikler.Resize += (s, e) => kiloGrafigi.Width = grafikler.ClientSize.Width / 2;
+        SeriRenkleriniVer();
+    }
 
+    /// <summary>
+    /// Tek ölçünün çizgi grafiği: başlık solda üstte, gösterge yok; tarih ekseni gün gün, gruplamasız.
+    /// </summary>
+    private static void GrafikKur(
+        ChartControl grafik,
+        Series seri,
+        string deger,
+        string baslik,
+        string eksenDeseni
+    )
+    {
+        grafik.BorderOptions.Visibility = DefaultBoolean.False;
+        grafik.Legend.Visibility = DefaultBoolean.False;
+        grafik.Titles.Add(
+            new ChartTitle
+            {
+                Text = baslik,
+                Alignment = StringAlignment.Near,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            }
+        );
+        seri.ArgumentDataMember = nameof(OlcumKarti.Tarih);
+        seri.ArgumentScaleType = ScaleType.DateTime;
+        seri.ValueDataMembers.AddRange(deger);
+        seri.LabelsVisibility = DefaultBoolean.False;
+        if (seri.View is LineSeriesView cizgi)
+            cizgi.MarkerVisibility = DefaultBoolean.True;
+        grafik.Series.Add(seri);
         if (grafik.Diagram is XYDiagram diyagram)
         {
             // Ölçümler düzensiz aralıklı; gruplama (ay ay ortalama) kapalı, her ölçüm kendi gününde.
             diyagram.AxisX.DateTimeScaleOptions.ScaleMode = ScaleMode.Continuous;
             diyagram.AxisX.Label.TextPattern = "{A:dd.MM.yy}";
-            diyagram.AxisY.Label.TextPattern = "{V:0.#} kg";
+            diyagram.AxisY.Label.TextPattern = eksenDeseni;
             diyagram.AxisY.WholeRange.AlwaysShowZeroLevel = false;
             diyagram.AxisY.GridLines.Visible = true;
-
-            diyagram.AxisY.Title.Text = "Kilo (kg)";
-            diyagram.AxisY.Title.Visibility = DefaultBoolean.True;
-            yagEkseni.Title.Text = "Yağ oranı (%)";
-            yagEkseni.Title.Visibility = DefaultBoolean.True;
-            yagEkseni.Label.TextPattern = "%{V:0.#}";
-            yagEkseni.WholeRange.AlwaysShowZeroLevel = false;
-            diyagram.SecondaryAxesY.Add(yagEkseni);
-            if (yagSerisi.View is LineSeriesView yagCizgisi)
-                yagCizgisi.AxisY = yagEkseni;
-            SeriRenkleriniVer();
         }
         grafik.CrosshairOptions.ShowArgumentLine = false;
         YaziBoyutu.GrafigiOlcekle(grafik);
@@ -243,8 +264,13 @@ public class OlcumlerModulu : ModulTemeli
         yeniDugmesi.Enabled = seciliUyeId != null;
         // Grafik soldan sağa eskiden yeniye; kartlar en yeni üstte.
         List<OlcumKarti> sirali = kartlar.OrderBy(k => k.Tarih).ToList();
-        grafik.DataSource = sirali;
-        TarihEkseniniSinirla(sirali);
+        kiloGrafigi.DataSource = sirali;
+        yagGrafigi.DataSource = sirali;
+        TarihEkseniniSinirla(kiloGrafigi, sirali);
+        TarihEkseniniSinirla(yagGrafigi, sirali.Where(k => k.YagOrani != null).ToList());
+        yagGrafigi.Titles[0].Text = sirali.Any(k => k.YagOrani != null)
+            ? "Yağ oranı (%)"
+            : "Yağ oranı (%) · ölçülmedi";
         ozet.Text = OzetMetni();
         OlcumOzeti ozeti = seciliUyeId is int secili
             ? servis.OzetGetir(secili)
@@ -266,7 +292,8 @@ public class OlcumlerModulu : ModulTemeli
         icerik.Height =
             ozetBasligi.Height
             + (ozetKutulari.Visible ? ozetKutulari.Height : 0)
-            + grafik.Height
+            + gelisimBasligi.Height
+            + grafikler.Height
             + ara.Height
             + gecmisBasligi.Height
             + grid.Height
@@ -277,7 +304,7 @@ public class OlcumlerModulu : ModulTemeli
     /// Tarih ekseni ilk ölçümle başlar, son ölçümde biter; otomatik aralık ay başına yuvarlayıp veriden
     /// aylarca ileri gidiyordu (01.01.27). Tek ölçümde aralık otomatik kalır.
     /// </summary>
-    private void TarihEkseniniSinirla(List<OlcumKarti> sirali)
+    private static void TarihEkseniniSinirla(ChartControl grafik, List<OlcumKarti> sirali)
     {
         if (grafik.Diagram is not XYDiagram diyagram)
             return;
