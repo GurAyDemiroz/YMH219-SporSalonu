@@ -70,11 +70,11 @@ public class UyeliklerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         bitenlerKutusu.Location = Konum(16, 20);
-        bitenlerKutusu.Width = Olcekli(260);
+        bitenlerKutusu.Width = YatayOlcekli(260);
         bitenlerKutusu.Text = "Biten ve iptal edilenleri de göster";
         bitenlerKutusu.CheckedChanged += (s, e) => Suz();
 
@@ -85,6 +85,7 @@ public class UyeliklerModulu : ModulTemeli
         yeniUyelikDugmesi.Size = Boyut(120, 32);
         yeniUyelikDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniUyelikDugmesi.Location = SagKonum(ustSerit, 136, 14);
+        SayaciSigdir(sayac, yeniUyelikDugmesi);
         Vurgu.DugmeyiBoya(yeniUyelikDugmesi);
         yeniUyelikDugmesi.Click += (s, e) => SatisFormunuAc(null);
 

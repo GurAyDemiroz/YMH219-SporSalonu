@@ -104,11 +104,11 @@ public class OlcumlerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         uyeSecici.Location = Konum(16, 18);
-        uyeSecici.Width = Olcekli(300);
+        uyeSecici.Width = YatayOlcekli(300);
         uyeSecici.Properties.AutoComplete = true;
         uyeSecici.Properties.CaseSensitiveSearch = false;
         uyeSecici.Properties.NullValuePrompt = "Üye seçin ya da adını yazın";
@@ -120,6 +120,7 @@ public class OlcumlerModulu : ModulTemeli
         yeniDugmesi.Size = Boyut(124, 32);
         yeniDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniDugmesi.Location = SagKonum(ustSerit, 140, 14);
+        SayaciSigdir(ozet, yeniDugmesi);
         yeniDugmesi.Enabled = false;
         Vurgu.DugmeyiBoya(yeniDugmesi);
         yeniDugmesi.Click += (s, e) => YeniOlcum();

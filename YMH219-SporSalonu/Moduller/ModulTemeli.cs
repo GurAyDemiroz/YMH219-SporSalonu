@@ -45,25 +45,43 @@ public abstract class ModulTemeli : XtraUserControl
     protected int Olcekli(int deger) => LogicalToDeviceUnits(YaziBoyutu.Olcekle(deger));
 
     /// <summary>
-    /// 96 DPI'ya göre verilen konumu yazı boyutu ve ekran ölçeğine göre büyütür (%100'de aynı, %125'te 1,25 katı).
+    /// 96 DPI'ya göre verilen bir uzunluğu denetim oranıyla (taban 10 punto × yazı boyutu), sonra ekran ölçeğiyle
+    /// büyütür: şerit yüksekliği, kutu ve düğme konum/boyutları için.
+    /// </summary>
+    /// <remarks>
+    /// Düğme ve kutu yazısı %100'de de 8,25'ten 10 puntoya büyüdüğü için (<see cref="YaziBoyutu.TemelPunto"/>)
+    /// onları taşıyan kutular da aynı oranla büyür, yazı kesilmez. HTML alanları <see cref="Olcekli"/> ile kalır.
+    /// </remarks>
+    protected int DenetimOlcekli(int deger) =>
+        LogicalToDeviceUnits(YaziBoyutu.DenetimOlcekle(deger));
+
+    /// <summary>
+    /// 96 DPI'ya göre verilen genişliği ya da yatay konumu genişlik oranıyla (<see cref="YaziBoyutu.GenislikOrani"/>),
+    /// sonra ekran ölçeğiyle büyütür: kutu/düğme genişlikleri ve şeritteki x konumları için.
+    /// </summary>
+    protected int YatayOlcekli(int deger) =>
+        LogicalToDeviceUnits(YaziBoyutu.GenislikOlcekle(deger));
+
+    /// <summary>
+    /// 96 DPI'ya göre verilen konumu büyütür: x genişlik oranıyla, y denetim oranıyla, sonra ekran ölçeğiyle.
     /// </summary>
     /// <remarks>
     /// Kodda yerleştirilen denetimlerin yazısı ve HTML içerik ölçekle büyüyor, piksel konumları büyümüyor;
     /// şeritteki kutular bu yüzden yan yana dizilirken birbirinin üstüne biniyordu.
     /// </remarks>
-    protected Point Konum(int x, int y) => new Point(Olcekli(x), Olcekli(y));
+    protected Point Konum(int x, int y) => new Point(YatayOlcekli(x), DenetimOlcekli(y));
 
     /// <summary>
-    /// 96 DPI'ya göre verilen boyutu yazı boyutu ve ekran ölçeğine göre büyütür.
+    /// 96 DPI'ya göre verilen boyutu büyütür: genişlik genişlik oranıyla, yükseklik denetim oranıyla.
     /// </summary>
     protected Size Boyut(int genislik, int yukseklik) =>
-        new Size(Olcekli(genislik), Olcekli(yukseklik));
+        new Size(YatayOlcekli(genislik), DenetimOlcekli(yukseklik));
 
     /// <summary>
     /// Sağa yaslı denetimin konumu: şeridin sağ kenarından <paramref name="sagdan"/> birim içeride.
     /// </summary>
     protected Point SagKonum(Control serit, int sagdan, int y) =>
-        new Point(serit.Width - Olcekli(sagdan), Olcekli(y));
+        new Point(serit.Width - YatayOlcekli(sagdan), DenetimOlcekli(y));
 
     /// <summary>
     /// Renk, tema ya da yazı boyutu değişip şablon stilleri yenilenince çalışacak işi kaydeder.
@@ -80,16 +98,39 @@ public abstract class ModulTemeli : XtraUserControl
 
     /// <summary>
     /// Şeritteki sayaç/özet yazısını ('301 / 301 üye · 96 aktif' gibi) bütün ekranlarda aynı biçime getirir:
-    /// ikincil renk ve varsayılan yazıdan iki punto büyük.
+    /// ikincil renk ve varsayılan yazıdan bir punto büyük.
     /// </summary>
     /// <remarks>
     /// Varsayılan yazı seçili yazı boyutuyla büyüdüğü için sayaç da onunla birlikte büyür.
     /// Önceden yalnız Turnike'nin sayacı büyüktü; öbür ekranlarınki düğme yazısıyla aynı boydaydı.
+    /// Fark 21.12'de iki puntodan bire indi: düğme yazısı 8,25 → 10 punto oldu, sayaç yine ondan büyük
+    /// (%100'de 10,25 → 11 punto) ama dar ekranda sağdaki düğmelere yer kalır.
     /// </remarks>
     protected static void SayacBicimle(LabelControl sayac)
     {
         Tema.IkincilYaziyaBoya(sayac);
-        sayac.Appearance.FontSizeDelta = 2;
+        sayac.Appearance.FontSizeDelta = 1;
         sayac.Appearance.Options.UseFont = true;
+    }
+
+    /// <summary>
+    /// Şeritteki sayacın genişliğini sağındaki denetime kadar sınırlar; yer yetmezse yazı "…" ile kısalır.
+    /// </summary>
+    /// <remarks>
+    /// Büyük yazıda dar ekranda (ör. 1024 px ya da %140) sayaç sağdaki düğmelerin altına giriyordu.
+    /// Sağdaki denetim sağa yaslı olduğu için pencere boyutu değişince yer değiştirir; genişlik o an yeniden hesaplanır.
+    /// </remarks>
+    /// <param name="sayac">Şeritteki sayaç ya da özet yazısı.</param>
+    /// <param name="sagdaki">Sayacın sağındaki ilk denetim (düğme ya da etiket).</param>
+    protected void SayaciSigdir(LabelControl sayac, Control sagdaki)
+    {
+        sayac.AutoSizeMode = LabelAutoSizeMode.None;
+        sayac.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.NoWrap;
+        sayac.Appearance.TextOptions.Trimming = DevExpress.Utils.Trimming.EllipsisCharacter;
+        sayac.Height = DenetimOlcekli(26); // Bir satır sayaç yazısı (varsayılan + 1 punto) rahat sığar.
+        void Sigdir() => sayac.Width = Math.Max(0, sagdaki.Left - YatayOlcekli(12) - sayac.Left);
+        sagdaki.LocationChanged += (s, e) => Sigdir();
+        sayac.LocationChanged += (s, e) => Sigdir();
+        Sigdir();
     }
 }

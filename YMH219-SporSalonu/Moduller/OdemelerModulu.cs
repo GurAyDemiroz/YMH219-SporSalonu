@@ -70,11 +70,11 @@ public class OdemelerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         donemSecici.Location = Konum(16, 18);
-        donemSecici.Width = Olcekli(140);
+        donemSecici.Width = YatayOlcekli(140);
         donemSecici.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         donemSecici.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Combo));
         donemSecici.Properties.Items.AddRange(
@@ -101,6 +101,7 @@ public class OdemelerModulu : ModulTemeli
         borc.Appearance.Options.UseFont = true;
         borc.Size = Boyut(300, 24);
         borc.Location = SagKonum(ustSerit, 452, 18);
+        SayaciSigdir(ozet, borc);
 
         odemeAlDugmesi.Text = "+  Ödeme al";
         odemeAlDugmesi.Size = Boyut(120, 32);

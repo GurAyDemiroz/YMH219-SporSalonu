@@ -78,6 +78,35 @@ public class YaziBoyutuTestleri
         Assert.Equal(beklenen, YaziBoyutu.DikeyBosluguOlcekle(ozellik, deger, 0.5f));
     }
 
+    [Theory]
+    [InlineData(100, 1.212f)]
+    [InlineData(120, 1.455f)]
+    [InlineData(140, 1.697f)]
+    public void DenetimYazisiYuzdeYuzdeOnPuntoOlurAyarOnunUstuneBiner(int yuzde, float beklenen)
+    {
+        float oran = YaziBoyutu.DenetimOraniHesapla(8.25f, yuzde);
+
+        Assert.Equal(beklenen, oran, 0.001f);
+        Assert.Equal(10f * yuzde / 100f, 8.25f * oran, 0.01f);
+    }
+
+    [Theory]
+    [InlineData(100, 1.101f)]
+    [InlineData(140, 1.541f)]
+    public void GenisliklerYazidanYavasBuyur(int yuzde, float beklenen)
+    {
+        float genislik = YaziBoyutu.GenislikOraniHesapla(8.25f, yuzde);
+
+        Assert.Equal(beklenen, genislik, 0.001f);
+        Assert.True(genislik < YaziBoyutu.DenetimOraniHesapla(8.25f, yuzde));
+    }
+
+    [Fact]
+    public void TabanZatenBuyukseDenetimYazisiKuculmez()
+    {
+        Assert.Equal(1.2f, YaziBoyutu.DenetimOraniHesapla(12f, 120), 0.001f);
+    }
+
     [Fact]
     public void YaziBoyutuOlmayanEskiTercihDosyasiYuzdeYuzSayilir()
     {

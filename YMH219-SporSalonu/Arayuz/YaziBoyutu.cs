@@ -46,6 +46,60 @@ public static class YaziBoyutu
     public static float Oran => Yuzde / 100f;
 
     /// <summary>
+    /// DevExpress denetimlerinin (düğme, kutu, açılır liste, etiket, grafik yazısı) %100'deki yazı boyutu, punto.
+    /// </summary>
+    /// <remarks>
+    /// DevExpress'in varsayılan yazısı 8,25 punto; HTML kartların gövde yazısı (13–14 px) ~10 punto. Güray
+    /// %100'de bile düğme ve kutu yazılarını küçük buldu (21.12, P2); taban 10 puntoya çıkarıldı, yazı boyutu
+    /// ayarı bunun üstüne oranla uygulanır.
+    /// </remarks>
+    public const float TemelPunto = 10f;
+
+    /// <summary>
+    /// DevExpress denetimlerinin yazı ve kutu oranı: taban büyütmesi (8,25 → 10 punto) çarpı seçili oran.
+    /// </summary>
+    /// <remarks>
+    /// Şeritteki kutu/düğme konumları ve boyutları bununla verilir ki büyüyen yazı kesilmesin.
+    /// HTML şablonları (kartlar, menü, başlık) yalnız <see cref="Oran"/> ile büyür; onların yazısı zaten iri.
+    /// </remarks>
+    public static float DenetimOrani => DenetimOraniHesapla(TabanPunto, Yuzde);
+
+    /// <summary>
+    /// Denetim oranı: <see cref="TemelPunto"/> / taban punto × yüzde. Taban zaten büyükse küçültmez.
+    /// </summary>
+    /// <param name="tabanPunto">DevExpress'in değiştirilmemiş varsayılan yazı boyutu.</param>
+    /// <param name="yuzde">Seçili yazı boyutu, yüzde olarak.</param>
+    /// <returns>Çarpan; 8,25 punto tabanda %100 için ~1,21, %140 için ~1,70.</returns>
+    public static float DenetimOraniHesapla(float tabanPunto, int yuzde) =>
+        Math.Max(1f, TemelPunto / tabanPunto) * yuzde / 100f;
+
+    /// <summary>
+    /// Şeritteki kutu ve düğmelerin GENİŞLİK ve yatay konum oranı: taban büyütmesinin karekökü × seçili oran.
+    /// </summary>
+    /// <remarks>
+    /// Tasarımdaki genişliklerde yazıya göre pay var (ör. arama kutusunun yazısı kutunun ~%85'i); genişlikler de
+    /// yazıyla aynı oranda (%140'ta 1,70 kat) büyüyünce %125 ekranda (1806 px) Üyeler şeridinde sayaca yer
+    /// kalmıyordu (VM, 21.12: "301 / 301 ü…"). Bu oranla %100'de ~1,10, %140'ta ~1,54 kat; yazılar yine sığar.
+    /// </remarks>
+    public static float GenislikOrani => GenislikOraniHesapla(TabanPunto, Yuzde);
+
+    /// <summary>
+    /// Genişlik oranı: √(<see cref="TemelPunto"/> / taban punto) × yüzde.
+    /// </summary>
+    /// <param name="tabanPunto">DevExpress'in değiştirilmemiş varsayılan yazı boyutu.</param>
+    /// <param name="yuzde">Seçili yazı boyutu, yüzde olarak.</param>
+    /// <returns>Çarpan; 8,25 punto tabanda %100 için ~1,10, %140 için ~1,54.</returns>
+    public static float GenislikOraniHesapla(float tabanPunto, int yuzde) =>
+        MathF.Sqrt(Math.Max(1f, TemelPunto / tabanPunto)) * yuzde / 100f;
+
+    /// <summary>
+    /// Bir genişliği (96 DPI'daki px) genişlik oranıyla büyütür.
+    /// </summary>
+    public static int GenislikOlcekle(int deger) => (int)Math.Round(deger * GenislikOrani);
+
+    private static float TabanPunto => (taban ?? AppearanceObject.DefaultFont).Size;
+
+    /// <summary>
     /// Oran değiştikten sonra tetiklenir; ana pencere menü genişliğini ve açık ekranları yeniler.
     /// </summary>
     public static event Action? Degisti;
@@ -84,14 +138,15 @@ public static class YaziBoyutu
     public static void Uygula(int yuzde)
     {
         yuzde = Sinirla(yuzde);
-        if (yuzde == Yuzde)
+        // İlk çağrı %100 olsa da uygulanır: denetimlerin taban yazısı 10 puntoya çıkar.
+        if (taban != null && yuzde == Yuzde)
             return;
-        // İlk değişiklikte bugünkü varsayılan yazı saklanır; oranlar hep ona göre hesaplanır.
+        // İlk çağrıda DevExpress'in değiştirilmemiş varsayılan yazısı saklanır; oranlar hep ona göre hesaplanır.
         taban ??= (Font)AppearanceObject.DefaultFont.Clone();
         Yuzde = yuzde;
         WindowsFormsSettings.DefaultFont = new Font(
             taban.FontFamily,
-            taban.Size * Oran,
+            taban.Size * DenetimOrani,
             taban.Style
         );
         Sablon.StilleriYenile();
@@ -102,6 +157,11 @@ public static class YaziBoyutu
     /// Bir sayıyı (96 DPI'daki px) seçili oranla büyütür.
     /// </summary>
     public static int Olcekle(int deger) => (int)Math.Round(deger * Oran);
+
+    /// <summary>
+    /// Bir sayıyı (96 DPI'daki px) denetim oranıyla büyütür: şeritteki kutu ve düğmelerin konum ve boyutu için.
+    /// </summary>
+    public static int DenetimOlcekle(int deger) => (int)Math.Round(deger * DenetimOrani);
 
     /// <summary>
     /// Koddan verilen bir yazı tipini seçili oranla büyütür; %100'de aynısını döndürür.
@@ -205,12 +265,12 @@ public static class YaziBoyutu
     /// WXI teması düğme (SimpleButton) ve kutu (TextEdit, ComboBoxEdit …) yazısını kendisi veriyor,
     /// <see cref="WindowsFormsSettings.DefaultFont"/>'u izlemiyor (VM'de %140'ta etiketler büyüdü, düğmeler
     /// ve kutular aynı kaldı). Bu yüzden onlara varsayılan yazı açıkça verilir. Koddan kendi yazısı
-    /// verilmiş denetime dokunulmaz. %100'de hiçbir şey değişmez.
+    /// verilmiş denetime dokunulmaz. %100'de de uygulanır (taban 10 punto).
     /// </remarks>
     /// <param name="kok">Modül ya da form; bütün alt denetimleri gezilir.</param>
     public static void DenetimlereUygula(Control kok)
     {
-        if (Yuzde == EnKucuk)
+        if (taban == null)
             return;
         Font yazi = AppearanceObject.DefaultFont;
         foreach (Control denetim in kok.Controls)
@@ -235,7 +295,7 @@ public static class YaziBoyutu
     }
 
     /// <summary>
-    /// Grafiğin başlık, gösterge ve eksen yazılarını seçili oranla büyütür.
+    /// Grafiğin başlık, gösterge ve eksen yazılarını denetim oranıyla büyütür (öbür DevExpress yazılarıyla aynı boy).
     /// </summary>
     /// <remarks>
     /// ChartControl kendi yazı tiplerini kullanır, DevExpress'in varsayılan yazısını izlemez.
@@ -243,19 +303,21 @@ public static class YaziBoyutu
     /// </remarks>
     public static void GrafigiOlcekle(ChartControl grafik)
     {
-        if (Yuzde == EnKucuk)
+        float oran = DenetimOrani;
+        if (taban == null || oran == 1f)
             return;
+        Font Buyut(Font yazi) => new Font(yazi.FontFamily, yazi.Size * oran, yazi.Style);
         foreach (ChartTitle baslik in grafik.Titles)
-            baslik.Font = Olcekle(baslik.Font);
-        grafik.Legend.Font = Olcekle(grafik.Legend.Font);
+            baslik.Font = Buyut(baslik.Font);
+        grafik.Legend.Font = Buyut(grafik.Legend.Font);
         if (grafik.Diagram is not XYDiagram diyagram)
             return;
         List<Axis2D> eksenler = new List<Axis2D> { diyagram.AxisX, diyagram.AxisY };
         eksenler.AddRange(diyagram.SecondaryAxesY.Cast<Axis2D>());
         foreach (Axis2D eksen in eksenler)
         {
-            eksen.Label.Font = Olcekle(eksen.Label.Font);
-            eksen.Title.Font = Olcekle(eksen.Title.Font);
+            eksen.Label.Font = Buyut(eksen.Label.Font);
+            eksen.Title.Font = Buyut(eksen.Title.Font);
         }
     }
 }

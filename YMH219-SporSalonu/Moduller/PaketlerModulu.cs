@@ -79,11 +79,11 @@ public class PaketlerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         satisDisiKutusu.Location = Konum(16, 20);
-        satisDisiKutusu.Width = Olcekli(220);
+        satisDisiKutusu.Width = YatayOlcekli(220);
         satisDisiKutusu.Text = "Satış dışı paketleri de göster";
         satisDisiKutusu.CheckedChanged += (s, e) => Suz();
 
@@ -94,6 +94,7 @@ public class PaketlerModulu : ModulTemeli
         yeniPaketDugmesi.Size = Boyut(120, 32);
         yeniPaketDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniPaketDugmesi.Location = SagKonum(ustSerit, 136, 14);
+        SayaciSigdir(sayac, yeniPaketDugmesi);
         Vurgu.DugmeyiBoya(yeniPaketDugmesi);
         yeniPaketDugmesi.Click += (s, e) => PaketFormunuAc(null);
 

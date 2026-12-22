@@ -69,7 +69,7 @@ public class TurnikeModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
 
         // Kutu düğmeyle aynı yükseklikte: kendi yüksekliğini yazıya göre seçerse ikisi ayrı boyda kalıyordu.

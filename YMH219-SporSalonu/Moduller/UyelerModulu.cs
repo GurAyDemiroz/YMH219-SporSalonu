@@ -94,11 +94,11 @@ public class UyelerModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         aramaKutusu.Location = Konum(16, 16);
-        aramaKutusu.Width = Olcekli(200);
+        aramaKutusu.Width = YatayOlcekli(210);
         aramaKutusu.Properties.NullValuePrompt = "Ad, soyad, üye no ya da telefon ara";
         aramaKutusu.EditValueChanged += (s, e) =>
         {
@@ -107,8 +107,8 @@ public class UyelerModulu : ModulTemeli
             aramaZamanlayicisi.Start();
         };
 
-        durumSuzgeci.Location = Konum(226, 16);
-        durumSuzgeci.Width = Olcekli(130);
+        durumSuzgeci.Location = Konum(236, 16);
+        durumSuzgeci.Width = YatayOlcekli(130);
         durumSuzgeci.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         durumSuzgeci.Properties.Items.AddRange(
             new[]
@@ -125,7 +125,7 @@ public class UyelerModulu : ModulTemeli
         durumSuzgeci.SelectedIndex = 0;
         durumSuzgeci.SelectedIndexChanged += (s, e) => Suz();
 
-        sayac.Location = Konum(368, 20);
+        sayac.Location = Konum(378, 20);
         SayacBicimle(sayac);
 
         yeniUyeDugmesi.Text = "+  Yeni üye";
@@ -141,6 +141,7 @@ public class UyelerModulu : ModulTemeli
         pdfDugmesi.Size = Boyut(72, 32);
         pdfDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         pdfDugmesi.Location = SagKonum(ustSerit, Yetki.UyeIsleri ? 136 + 82 : 88, 14);
+        SayaciSigdir(sayac, pdfDugmesi);
         pdfDugmesi.Click += (s, e) => PdfKaydet();
 
         ustSerit.Controls.Add(pdfDugmesi);

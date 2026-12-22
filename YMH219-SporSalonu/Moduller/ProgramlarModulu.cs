@@ -67,7 +67,7 @@ public class ProgramlarModulu : ModulTemeli
     private void UstSeridiKur()
     {
         ustSerit.Dock = DockStyle.Top;
-        ustSerit.Height = Olcekli(60);
+        ustSerit.Height = DenetimOlcekli(60);
         ustSerit.BorderStyle = BorderStyles.NoBorder;
 
         ozet.Location = Konum(16, 20);
@@ -77,6 +77,7 @@ public class ProgramlarModulu : ModulTemeli
         yeniDugmesi.Size = Boyut(150, 32);
         yeniDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         yeniDugmesi.Location = SagKonum(ustSerit, 166, 14);
+        SayaciSigdir(ozet, yeniDugmesi);
         Vurgu.DugmeyiBoya(yeniDugmesi);
         yeniDugmesi.Click += (s, e) => ProgramiAc(null);
 
