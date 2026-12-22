@@ -86,7 +86,7 @@ dotnet publish YMH219-SporSalonu -c Release -r win-x64 --self-contained -p:Publi
 
 Kurulum dosyası `kurulum\cikti\SporSalonu-Kurulum-1.0.0.exe` olarak oluşur. .NET çalışma ortamı içindedir, hedef bilgisayara ayrıca bir şey kurmak gerekmez. Kurulum kullanıcı başınadır (`%LOCALAPPDATA%\Programs`, yönetici izni istemez), çünkü veritabanı programın yanında tutulur. Kaldırınca program dosyaları ve kısayollar silinir, veritabanı kullanıcı verisi olarak kalır.
 
-Hazır setup.exe bu depoda ve GitHub Releases'ta yoktur: içindeki DevExpress bileşenleri deneme sürümüdür ve deneme lisansı dağıtıma izin vermez.
+Hazır setup.exe, boyutu (120,6 MB) nedeniyle depoda değil, [GitHub Releases v1.0.0](https://github.com/GurAyDemiroz/YMH219-SporSalonu/releases/tag/v1.0.0) sayfasındadır. İçindeki DevExpress bileşenleri deneme sürümü olduğu için yalnız dönem projesi sunumu için yayımlandı, sunumdan sonra kaldırılacaktır.
 
 ## Proje yapısı
 
