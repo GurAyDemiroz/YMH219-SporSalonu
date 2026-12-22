@@ -10,8 +10,10 @@ using YMH219_SporSalonu.Servisler;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), altta yenilemeyebilecek üyeler.
-/// Gelir ve tahmin iki ayrı bölümdür: her birinin kendi başlığı var, aralarında boşluk bırakılır.
+/// Pano: üstte dört sayı kutusu (HTML), ortada aylık gelir grafiği (ChartControl), altta yenilemeyebilecek
+/// üyeler. Gelir ve tahmin iki ayrı bölümdür: her birinin kendi başlığı var, aralarında boşluk bırakılır.
+/// Sayfa bütünüyle dikey kayar (Güray, 21.12): grafik ekrana sığdırılmaz, büyük çizilir; tahmin listesinin kendi
+/// kaydırması yoktur, bütün kartlar sayfayla birlikte akar.
 /// </summary>
 /// <remarks>
 /// Riskli üyeler ML.NET tahmininden gelir (TahminServisi). Bugün tahmin yapılmadıysa model arka planda
@@ -31,10 +33,24 @@ public class PanoModulu : ModulTemeli
     private readonly Series gelirSerisi = new Series("Net tahsilat", ViewType.Bar);
     private readonly PanelControl riskPaneli = new PanelControl();
     private readonly LabelControl riskBasligi = new LabelControl();
-    private readonly LabelControl modelBilgisi = new LabelControl();
+    private readonly LabelControl ipucu = new LabelControl();
+    private readonly PanelControl icerik = new PanelControl();
+    private readonly XtraScrollableControl sayfa;
     private readonly GridControl riskGrid = new GridControl();
     private readonly ItemsView riskListesi = new ItemsView();
     private bool hesaplaniyor;
+
+    /// <summary>
+    /// Tahmin bölümünün başlığı.
+    /// </summary>
+    private const string RiskBasligiMetni = "Yenilemeyebilecek üyeler";
+
+    /// <summary>
+    /// Bir tahmin kartının yüksekliği, 96 DPI'da ve %100 yazıda (RiskListesi.css: dış boşluk 3+3, iç boşluk 8+8,
+    /// çerçeve 1+1, içerik 32; VM'de %125 ekranda 70 px ölçüldü). Liste kendi içinde kaymadığı için yüksekliği
+    /// kart sayısı × bu değerle verilir.
+    /// </summary>
+    private const int KartYuksekligi = 56;
 
     public PanoModulu()
     {
@@ -46,18 +62,21 @@ public class PanoModulu : ModulTemeli
 
         bool gelirGorunur = Yetki.GelirGorebilir;
         // Yerleştirme sırası: önce eklenen Fill en altta kalır, Top olanlar sonradan eklenen en üstte olacak biçimde dizilir.
-        Controls.Add(riskPaneli);
+        // Hepsi Dock = Top; kaydırılan sayfanın içindeki panelde alt alta dizilir.
+        icerik.BorderStyle = BorderStyles.NoBorder;
+        icerik.Controls.Add(riskPaneli);
         if (gelirGorunur)
         {
             GrafigiKur();
             bolumArasi.Dock = DockStyle.Top;
             bolumArasi.Height = Olcekli(14);
             bolumArasi.BorderStyle = BorderStyles.NoBorder;
-            Controls.Add(bolumArasi);
-            Controls.Add(gelirPaneli);
-            Resize += (s, e) => GelirYuksekliginiAyarla();
+            icerik.Controls.Add(bolumArasi);
+            icerik.Controls.Add(gelirPaneli);
         }
-        Controls.Add(serit);
+        icerik.Controls.Add(serit);
+        sayfa = KaydirilanSayfaKur(icerik, Yerlestir);
+        Controls.Add(sayfa);
 
         StilDegisince(() => gelirSerisi.View.Color = SeciliRenk());
     }
@@ -116,13 +135,31 @@ public class PanoModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Sayı kutularının altında kalan yüksekliğin %60'ını gelir bölümüne (başlık + grafik) verir; kalanını
-    /// yenilemeyebilecek üyeler doldurur. Önceden grafik %45 alıyordu, Güray büyük ve uzun görünmesini istedi.
+    /// Bölüm yüksekliklerini verir: gelir bölümü (başlık + grafik) en az 360 birim ya da görünen sayfanın %55'i;
+    /// tahmin listesi bütün kartları gösterecek kadar; içerik paneli bunların toplamı (sayfa buna göre kayar).
     /// </summary>
-    private void GelirYuksekliginiAyarla()
+    /// <remarks>
+    /// Önceden her şey ekrana sığdırılıyordu: grafik sayı kutularının altındaki alanın %60'ını alıyor (~240 birim),
+    /// tahmin listesi kalan yerde kendi içinde kayıyordu; %140 yazıda listeye bir kart yer kalıyordu.
+    /// </remarks>
+    private void Yerlestir()
     {
-        int kalan = ClientSize.Height - serit.Height - bolumArasi.Height;
-        gelirPaneli.Height = Math.Max(0, kalan * 60 / 100);
+        int yukseklik = serit.Height;
+        if (Yetki.GelirGorebilir)
+        {
+            gelirPaneli.Height = Math.Max(Olcekli(360), sayfa.ClientSize.Height * 55 / 100);
+            yukseklik += gelirPaneli.Height + bolumArasi.Height;
+        }
+        int kartSayisi = Math.Max(
+            1,
+            (riskGrid.DataSource as System.Collections.ICollection)?.Count ?? 0
+        );
+        // Liste paneli doldurur (Dock = Fill); yüksekliği listeye değil panele verilir. Listeye verilen değer
+        // yerleşimde hemen panelin kalanına dönüyordu, geri okununca liste ~300 px kalıyordu (VM, 21.12).
+        int listeYuksekligi = kartSayisi * Olcekli(KartYuksekligi) + Olcekli(8);
+        riskPaneli.Height = riskBasligi.Height + ipucu.Height + listeYuksekligi;
+        yukseklik += riskPaneli.Height + Olcekli(12);
+        icerik.Height = yukseklik;
     }
 
     /// <summary>
@@ -140,18 +177,18 @@ public class PanoModulu : ModulTemeli
 
     private void RiskPaneliniKur()
     {
-        riskPaneli.Dock = DockStyle.Fill;
+        riskPaneli.Dock = DockStyle.Top;
         riskPaneli.BorderStyle = BorderStyles.NoBorder;
 
-        BolumBasligiKur(riskBasligi, "Yenilemeyebilecek üyeler");
+        BolumBasligiKur(riskBasligi, RiskBasligiMetni);
 
         // Yüzdenin ne olduğu başlığın hemen altında, listeden ayrı; önceden listenin altına bitişikti
         // ve son kartı yarıya kadar örtüyordu.
-        modelBilgisi.Dock = DockStyle.Top;
-        modelBilgisi.AutoSizeMode = LabelAutoSizeMode.Vertical;
-        modelBilgisi.Padding = new Padding(Olcekli(10), 0, Olcekli(10), Olcekli(6));
-        Tema.IkincilYaziyaBoya(modelBilgisi);
-        modelBilgisi.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+        ipucu.Dock = DockStyle.Top;
+        ipucu.AutoSizeMode = LabelAutoSizeMode.Vertical;
+        ipucu.Padding = new Padding(Olcekli(10), 0, Olcekli(10), Olcekli(6));
+        Tema.IkincilYaziyaBoya(ipucu);
+        ipucu.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
         riskGrid.Dock = DockStyle.Fill;
         riskGrid.MainView = riskListesi;
@@ -169,12 +206,13 @@ public class PanoModulu : ModulTemeli
         };
 
         riskPaneli.Controls.Add(riskGrid);
-        riskPaneli.Controls.Add(modelBilgisi);
+        riskPaneli.Controls.Add(ipucu);
         riskPaneli.Controls.Add(riskBasligi);
     }
 
     /// <summary>
-    /// Son tahmine göre en riskli 30 üyeyi ve modelin ölçütlerini gösterir.
+    /// Son tahmine göre en riskli 30 üyeyi ve modelin ölçütlerini gösterir; liste yüksekliği kart sayısına göre
+    /// yeniden hesaplanır.
     /// </summary>
     private void RiskleriGoster()
     {
@@ -186,10 +224,11 @@ public class PanoModulu : ModulTemeli
                 : FormattableString.Invariant(
                     $"Model: ML.NET lojistik regresyon, {o.OrnekSayisi} bitmiş üyelikle eğitildi. Sınama: doğruluk {o.Dogruluk:0.00}, AUC {o.Auc:0.00}, F1 {o.F1:0.00}."
                 );
-        modelBilgisi.Text =
+        ipucu.Text =
             "Yüzde, süren üyeliğin bitince yenilenmeme olasılığıdır (≥%60 kırmızı, ≥%35 turuncu). "
             + olcut
             + " Veriler sentetik örnek veridir; sayılar gerçek bir salonu göstermez.";
+        Yerlestir();
     }
 
     /// <summary>
@@ -201,7 +240,7 @@ public class PanoModulu : ModulTemeli
         if (hesaplaniyor || (tahminVar && TahminServisi.SonOlcutler != null))
             return;
         hesaplaniyor = true;
-        riskBasligi.Text = "Yenilemeyebilecek üyeler · hesaplanıyor…";
+        riskBasligi.Text = RiskBasligiMetni + " · hesaplanıyor…";
         try
         {
             await Task.Run(() =>
@@ -211,7 +250,7 @@ public class PanoModulu : ModulTemeli
                 else
                     tahminServisi.RiskleriHesapla();
             });
-            riskBasligi.Text = "Yenilemeyebilecek üyeler";
+            riskBasligi.Text = RiskBasligiMetni;
             RiskleriGoster();
             if (!tahminVar)
                 serit.DataContext = servis.OzetGetir();
@@ -224,8 +263,8 @@ public class PanoModulu : ModulTemeli
                         or DllNotFoundException
             )
         {
-            riskBasligi.Text = "Yenilemeyebilecek üyeler";
-            modelBilgisi.Text = "Tahmin hesaplanamadı: " + hata.Message;
+            riskBasligi.Text = RiskBasligiMetni;
+            ipucu.Text = "Tahmin hesaplanamadı: " + hata.Message;
         }
         finally
         {

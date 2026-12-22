@@ -1,3 +1,4 @@
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using YMH219_SporSalonu.Arayuz;
 
@@ -132,5 +133,69 @@ public abstract class ModulTemeli : XtraUserControl
         sagdaki.LocationChanged += (s, e) => Sigdir();
         sayac.LocationChanged += (s, e) => Sigdir();
         Sigdir();
+    }
+
+    /// <summary>
+    /// Bütünüyle dikey kaydırılan bir sayfa kurar: <paramref name="icerik"/> sayfanın genişliğinde, yüksekliği
+    /// modülün verdiği kadar; fare tekeri sayfanın her yerinde (liste, grafik, kartlar üstünde de) sayfayı kaydırır.
+    /// </summary>
+    /// <remarks>
+    /// Pano ve Ölçümler bölümleri alt alta dizer; ekrana sığdırmak yerine sayfa kayar (Güray, 21.12).
+    /// Listeler, grafikler ve HTML kartlar tekeri kendileri tüketiyor (liste kendi içinde kaymaya çalışıyor),
+    /// bu yüzden teker olayı bütün alt denetimlerden sayfaya yönlendirilir.
+    /// </remarks>
+    /// <param name="icerik">Bölümleri (Dock = Top) taşıyan panel; yüksekliğini modül verir.</param>
+    /// <param name="yerlestir">Sayfanın boyutu değişince çağrılır: modül bölüm yüksekliklerini ve içeriğin
+    /// yüksekliğini burada hesaplar.</param>
+    /// <returns>Modüle Dock = Fill eklenecek sayfa.</returns>
+    protected static XtraScrollableControl KaydirilanSayfaKur(Control icerik, Action yerlestir)
+    {
+        XtraScrollableControl sayfa = new XtraScrollableControl
+        {
+            Dock = DockStyle.Fill,
+            AutoScroll = true,
+            // Listedeki bir karta tıklanınca sayfa o denetimi göstermek için kendi kendine kaymasın.
+            AlwaysScrollActiveControlIntoView = false,
+        };
+        icerik.Location = Point.Empty;
+        sayfa.Controls.Add(icerik);
+        bool yerlesiyor = false;
+        void Yerlestir()
+        {
+            if (yerlesiyor)
+                return;
+            yerlesiyor = true;
+            try
+            {
+                yerlestir();
+                icerik.Width = sayfa.ClientSize.Width;
+            }
+            finally
+            {
+                yerlesiyor = false;
+            }
+        }
+        sayfa.Resize += (s, e) => Yerlestir();
+        sayfa.ClientSizeChanged += (s, e) => Yerlestir();
+
+        void Tekerlek(object? gonderen, MouseEventArgs e)
+        {
+            DXMouseEventArgs.GetMouseArgs(e).Handled = true;
+            int y = -sayfa.AutoScrollPosition.Y - e.Delta;
+            sayfa.AutoScrollPosition = new Point(0, Math.Max(0, y));
+        }
+        void Bagla(Control denetim)
+        {
+            denetim.MouseWheel += Tekerlek;
+            denetim.ControlAdded += (s, e) =>
+            {
+                if (e.Control != null)
+                    Bagla(e.Control);
+            };
+            foreach (Control alt in denetim.Controls)
+                Bagla(alt);
+        }
+        Bagla(icerik);
+        return sayfa;
     }
 }
