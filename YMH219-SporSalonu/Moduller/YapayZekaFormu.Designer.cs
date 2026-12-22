@@ -36,7 +36,8 @@ partial class YapayZekaFormu
         adresEtiketi = new DevExpress.XtraEditors.LabelControl();
         adresKutusu = new DevExpress.XtraEditors.TextEdit();
         modelEtiketi = new DevExpress.XtraEditors.LabelControl();
-        modelKutusu = new DevExpress.XtraEditors.TextEdit();
+        modelKutusu = new DevExpress.XtraEditors.ComboBoxEdit();
+        maliyetEtiketi = new DevExpress.XtraEditors.LabelControl();
         anahtarEtiketi = new DevExpress.XtraEditors.LabelControl();
         anahtarKutusu = new DevExpress.XtraEditors.TextEdit();
         anahtarSilDugmesi = new DevExpress.XtraEditors.SimpleButton();
@@ -105,7 +106,7 @@ partial class YapayZekaFormu
         // 
         modelEtiketi.Location = new Point(24, 228);
         modelEtiketi.Name = "modelEtiketi";
-        modelEtiketi.Text = "Model";
+        modelEtiketi.Text = "Model (listeden seçin ya da adını yazın)";
         // 
         // modelKutusu
         // 
@@ -114,16 +115,29 @@ partial class YapayZekaFormu
         modelKutusu.Size = new Size(430, 22);
         modelKutusu.TabIndex = 3;
         modelKutusu.Properties.MaxLength = 100;
+        modelKutusu.Properties.AutoComplete = false;
+        modelKutusu.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+        modelKutusu.Properties.DrawItem += ModelKutusu_DrawItem;
+        modelKutusu.QueryPopUp += ModelKutusu_QueryPopUp;
+        modelKutusu.EditValueChanged += ModelKutusu_EditValueChanged;
+        // 
+        // maliyetEtiketi
+        // 
+        maliyetEtiketi.Location = new Point(24, 279);
+        maliyetEtiketi.Name = "maliyetEtiketi";
+        maliyetEtiketi.Size = new Size(430, 32);
+        maliyetEtiketi.AllowHtmlString = true;
+        maliyetEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
         // 
         // anahtarEtiketi
         // 
-        anahtarEtiketi.Location = new Point(24, 284);
+        anahtarEtiketi.Location = new Point(24, 318);
         anahtarEtiketi.Name = "anahtarEtiketi";
         anahtarEtiketi.Text = "API anahtarı";
         // 
         // anahtarKutusu
         // 
-        anahtarKutusu.Location = new Point(24, 304);
+        anahtarKutusu.Location = new Point(24, 338);
         anahtarKutusu.Name = "anahtarKutusu";
         anahtarKutusu.Size = new Size(300, 22);
         anahtarKutusu.TabIndex = 4;
@@ -132,7 +146,7 @@ partial class YapayZekaFormu
         // 
         // anahtarSilDugmesi
         // 
-        anahtarSilDugmesi.Location = new Point(334, 302);
+        anahtarSilDugmesi.Location = new Point(334, 336);
         anahtarSilDugmesi.Name = "anahtarSilDugmesi";
         anahtarSilDugmesi.Size = new Size(120, 26);
         anahtarSilDugmesi.TabIndex = 5;
@@ -141,14 +155,14 @@ partial class YapayZekaFormu
         // 
         // bilgiEtiketi
         // 
-        bilgiEtiketi.Location = new Point(24, 342);
+        bilgiEtiketi.Location = new Point(24, 371);
         bilgiEtiketi.Name = "bilgiEtiketi";
-        bilgiEtiketi.Size = new Size(430, 60);
+        bilgiEtiketi.Size = new Size(430, 48);
         bilgiEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
         // 
         // deneDugmesi
         // 
-        deneDugmesi.Location = new Point(24, 414);
+        deneDugmesi.Location = new Point(24, 426);
         deneDugmesi.Name = "deneDugmesi";
         deneDugmesi.Size = new Size(160, 32);
         deneDugmesi.TabIndex = 6;
@@ -157,14 +171,14 @@ partial class YapayZekaFormu
         // 
         // ilerleme
         // 
-        ilerleme.Location = new Point(194, 424);
+        ilerleme.Location = new Point(194, 436);
         ilerleme.Name = "ilerleme";
         ilerleme.Size = new Size(260, 12);
         ilerleme.Visible = false;
         // 
         // durumEtiketi
         // 
-        durumEtiketi.Location = new Point(24, 456);
+        durumEtiketi.Location = new Point(24, 465);
         durumEtiketi.Name = "durumEtiketi";
         durumEtiketi.Size = new Size(430, 52);
         durumEtiketi.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.Vertical;
@@ -209,6 +223,7 @@ partial class YapayZekaFormu
         Controls.Add(adresKutusu);
         Controls.Add(modelEtiketi);
         Controls.Add(modelKutusu);
+        Controls.Add(maliyetEtiketi);
         Controls.Add(anahtarEtiketi);
         Controls.Add(anahtarKutusu);
         Controls.Add(anahtarSilDugmesi);
@@ -237,7 +252,8 @@ partial class YapayZekaFormu
     private DevExpress.XtraEditors.LabelControl adresEtiketi;
     private DevExpress.XtraEditors.TextEdit adresKutusu;
     private DevExpress.XtraEditors.LabelControl modelEtiketi;
-    private DevExpress.XtraEditors.TextEdit modelKutusu;
+    private DevExpress.XtraEditors.ComboBoxEdit modelKutusu;
+    private DevExpress.XtraEditors.LabelControl maliyetEtiketi;
     private DevExpress.XtraEditors.LabelControl anahtarEtiketi;
     private DevExpress.XtraEditors.TextEdit anahtarKutusu;
     private DevExpress.XtraEditors.SimpleButton anahtarSilDugmesi;

@@ -57,10 +57,26 @@ public class ApiIstemcisi : IMetinUretici
         sure.CancelAfter(zamanAsimi);
         try
         {
-            (HttpStatusCode durum, string metin) = await GonderAsync(istem, jsonSemasi, sure.Token);
-            // Şemayı tanımayan sağlayıcı 400 döner; bir kez şemasız denenir, cevap düz metin kalır.
-            if (durum == HttpStatusCode.BadRequest && jsonSemasi != null)
-                (durum, metin) = await GonderAsync(istem, null, sure.Token);
+            object? sema = jsonSemasi;
+            bool sicaklik = true;
+            (HttpStatusCode durum, string metin) = await GonderAsync(
+                istem,
+                sema,
+                sicaklik,
+                sure.Token
+            );
+            while (durum == HttpStatusCode.BadRequest)
+            {
+                // Bazı düşünen modeller (OpenAI) temperature'ı kabul etmez: onsuz yinelenir.
+                if (sicaklik && metin.Contains("temperature", StringComparison.OrdinalIgnoreCase))
+                    sicaklik = false;
+                // Şemayı tanımayan sağlayıcı: şemasız yinelenir, cevap düz metin kalır.
+                else if (sema != null)
+                    sema = null;
+                else
+                    break;
+                (durum, metin) = await GonderAsync(istem, sema, sicaklik, sure.Token);
+            }
             if (durum != HttpStatusCode.OK)
                 throw new MetinUretilemediException(HataMesaji(durum, metin));
 
@@ -134,6 +150,7 @@ public class ApiIstemcisi : IMetinUretici
     private async Task<(HttpStatusCode, string)> GonderAsync(
         string istem,
         object? jsonSemasi,
+        bool sicaklik,
         CancellationToken iptal
     )
     {
@@ -141,8 +158,9 @@ public class ApiIstemcisi : IMetinUretici
         {
             ["model"] = ModelAdi,
             ["messages"] = new[] { new { role = "user", content = istem } },
-            ["temperature"] = 0.4,
         };
+        if (sicaklik)
+            govde["temperature"] = 0.4;
         if (jsonSemasi != null)
             govde["response_format"] = new
             {

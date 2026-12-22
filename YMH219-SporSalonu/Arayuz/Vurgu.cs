@@ -134,10 +134,15 @@ public static class Vurgu
             .Replace("VURGU_USTU", UstundekiYazi(renk))
             .Replace("VURGU_KOYU", Karistir(renk, Siyah, 0.15))
             .Replace("VURGU_SOLUK", $"rgba({r}, {g}, {b}, 0.14)")
-            .Replace("VURGU_YAZI", OkunanTon(renk, Tema.Koyu ? KoyuZemin : AcikZemin))
+            .Replace("VURGU_YAZI", YaziTonu)
             .Replace("VURGU_KAROLARI", KaroSiniflari())
             .Replace("IKINCIL_YAZI", Tema.IkincilYazi);
     }
+
+    /// <summary>
+    /// Seçili rengin, temanın zemininde yazı olarak okunan tonu (#RRGGBB).
+    /// </summary>
+    public static string YaziTonu => OkunanTon(Secili.Renk, Tema.Koyu ? KoyuZemin : AcikZemin);
 
     /// <summary>
     /// Her renk için ".renk-kod { zemin; yazı }" sınıfını üretir; Ayarlar ekranının karoları kullanır.

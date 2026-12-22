@@ -61,7 +61,7 @@ Visual Studio ile `YMH219-SporSalonu.slnx` dosyasını açıp çalıştırmak da
 **Antrenman programı (Ollama ya da API).** Antrenör üyeyi, seviyeyi ve haftalık gün sayısını seçer; program üyenin yaşı, hedefi ve son ölçümüyle istenir, kaydedilir ve satırlara ayrıştırılır (ayrıştırılamazsa düz metin kalır). Program taslaktır, antrenör denetler. Kaynak Ayarlar > Yapay zekâ bölümünden seçilir:
 
 - **Ollama (varsayılan):** bilgi bilgisayardan çıkmaz. Ollama kurulu olmalı ve model indirilmiş olmalı: `ollama pull gemma4:e4b-it-qat`. Sanal makinede ekran kartsız (CPU) 3 günlük bir program yaklaşık 3 dakika sürdü. Sunucu kapalıysa uygulama çökmez, Türkçe hata gösterir.
-- **API:** OpenAI uyumlu `/chat/completions` uç noktası (Google Gemini, OpenAI ya da özel adres). Anahtar Windows DPAPI ile şifrelenip kullanıcının klasöründe saklanır. API'ye üyenin adı, telefonu ve sağlık notu gönderilmez.
+- **API:** OpenAI uyumlu `/chat/completions` uç noktası (Google Gemini, OpenAI ya da özel adres). Anahtar Windows DPAPI ile şifrelenip kullanıcının klasöründe saklanır. API'ye üyenin adı, telefonu ve sağlık notu gönderilmez. Model listeden seçilir ya da elle yazılır; listedeki her modelin yanında program başına tahmini maliyeti görünür (22.12.2026 fiyatlarıyla).
 
 Uygulamada sessiz geçiş yoktur: seçilen kaynak çalışmazsa öbürüne kendiliğinden geçilmez.
 

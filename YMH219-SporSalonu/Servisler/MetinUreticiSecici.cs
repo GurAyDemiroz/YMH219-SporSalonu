@@ -30,7 +30,11 @@ public static class MetinUreticiSecici
     {
         if (ayar.Kaynak == MetinKaynagi.Api)
             return new ApiIstemcisi(ayar.ApiAdresi, ayar.ApiModeli, anahtar, ApiZamanAsimi);
-        return new OllamaIstemcisi();
+        return new OllamaIstemcisi(
+            Ayarlar.OllamaAdresi,
+            ayar.GecerliOllamaModeli(),
+            Ayarlar.OllamaZamanAsimi
+        );
     }
 
     /// <summary>
@@ -40,7 +44,7 @@ public static class MetinUreticiSecici
     {
         if (ayar.Kaynak == MetinKaynagi.Api)
             return $"API (internet) · {YapayZekaAyari.SaglayiciBul(ayar.Saglayici).Ad} · {ayar.ApiModeli}";
-        return $"Ollama (bu bilgisayar) · {Ayarlar.OllamaModeli}";
+        return $"Ollama (bu bilgisayar) · {ayar.GecerliOllamaModeli()}";
     }
 
     /// <summary>

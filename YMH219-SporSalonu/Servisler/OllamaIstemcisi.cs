@@ -8,7 +8,7 @@ namespace YMH219_SporSalonu.Servisler;
 /// Yerel Ollama sunucusuna (varsayılan http://localhost:11434) istem gönderir.
 /// </summary>
 /// <remarks>
-/// Adres, model ve zaman aşımı appsettings.json'dan okunur. İstek /api/generate uç noktasına
+/// Adres ve zaman aşımı appsettings.json'dan, model kullanıcının seçiminden gelir. İstek /api/generate uç noktasına
 /// stream kapalı gönderilir; cevap tek parça gelir. Sunucu kapalıysa, model yüklü değilse ya da
 /// süre dolarsa <see cref="MetinUretilemediException"/> atılır, uygulama çökmez.
 /// </remarks>
@@ -22,9 +22,6 @@ public class OllamaIstemcisi : IMetinUretici
 
     private readonly string adres;
     private readonly TimeSpan zamanAsimi;
-
-    public OllamaIstemcisi()
-        : this(Ayarlar.OllamaAdresi, Ayarlar.OllamaModeli, Ayarlar.OllamaZamanAsimi) { }
 
     /// <param name="adres">Ollama sunucusunun adresi, örneğin http://localhost:11434.</param>
     /// <param name="model">Kullanılacak model, örneğin gemma4:e4b-it-qat.</param>
@@ -83,11 +80,7 @@ public class OllamaIstemcisi : IMetinUretici
         }
         catch (HttpRequestException hata)
         {
-            throw new MetinUretilemediException(
-                $"Ollama'ya bağlanılamadı ({adres}). Ollama açık mı? "
-                    + "Başlat menüsünden Ollama'yı açıp yeniden deneyin.",
-                hata
-            );
+            throw new MetinUretilemediException(BulunamadiMesaji(adres), hata);
         }
         catch (Exception hata) when (hata is JsonException or KeyNotFoundException)
         {
@@ -96,6 +89,51 @@ public class OllamaIstemcisi : IMetinUretici
                 hata
             );
         }
+    }
+
+    /// <summary>
+    /// Ollama'da yüklü modelleri (ad ve bayt cinsinden boyut) /api/tags ucundan okur.
+    /// </summary>
+    /// <exception cref="MetinUretilemediException">Ollama kurulu ya da açık değilse; mesajı Türkçe.</exception>
+    public static async Task<List<(string Ad, long Boyut)>> YukluModellerAsync(
+        string adres,
+        CancellationToken iptal
+    )
+    {
+        using CancellationTokenSource sure = CancellationTokenSource.CreateLinkedTokenSource(iptal);
+        sure.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            string metin = await http.GetStringAsync(adres.TrimEnd('/') + "/api/tags", sure.Token);
+            using JsonDocument belge = JsonDocument.Parse(metin);
+            return belge
+                .RootElement.GetProperty("models")
+                .EnumerateArray()
+                .Select(m =>
+                    (m.GetProperty("name").GetString() ?? "", m.GetProperty("size").GetInt64())
+                )
+                .ToList();
+        }
+        catch (OperationCanceledException) when (!iptal.IsCancellationRequested)
+        {
+            throw new MetinUretilemediException(BulunamadiMesaji(adres));
+        }
+        catch (Exception hata)
+            when (hata
+                    is HttpRequestException
+                        or JsonException
+                        or KeyNotFoundException
+                        or InvalidOperationException
+            )
+        {
+            throw new MetinUretilemediException(BulunamadiMesaji(adres), hata);
+        }
+    }
+
+    private static string BulunamadiMesaji(string adres)
+    {
+        return $"Ollama bulunamadı ({adres}). Kurulu değilse ollama.com'dan indirip kurun; "
+            + "kuruluysa Başlat menüsünden açıp yeniden deneyin.";
     }
 
     /// <summary>
@@ -114,7 +152,7 @@ public class OllamaIstemcisi : IMetinUretici
 
         if (durum == HttpStatusCode.NotFound)
             return $"{ModelAdi} modeli Ollama'da yüklü değil. Komut isteminde "
-                + $"\"ollama pull {ModelAdi}\" yazıp indirin ya da appsettings.json'da OllamaModeli'ni değiştirin.";
+                + $"\"ollama pull {ModelAdi}\" yazıp indirin ya da Ayarlar > Yapay zekâ bölümünde yüklü bir model seçin.";
         return $"Ollama hata verdi ({(int)durum}): {ayrinti}";
     }
 }
