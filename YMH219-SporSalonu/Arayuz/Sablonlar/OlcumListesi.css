@@ -1,10 +1,12 @@
 /* Ölçüm kartı: simge; solda kilo-BMI-değişim, tarih ve ölçen, varsa antrenörün notu; sağda öbür değerlerin
-   ızgarası (yağ, kas, bel, kalça, göğüs, kol). Geniş kartta altı hücre bir satırda, darda ızgara kendi içinde sarar. */
+   3 x 2 ızgarası (yağ, kas, bel / kalça, göğüs, kol). Izgara hep iki satır (21.12): önceden flex-wrap ile
+   genişliğe göre 6, 5+1 ya da 3+3 diziliyordu, kart yüksekliği değişiyor, VM'de geniş kartta bile 5+1 sarıyordu.
+   Sabit yükseklik, listenin sayfa içinde kaydırmasız gösterilmesi için de gerekli (OlcumlerModulu.KartYuksekligi). */
 .kart {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin: 4px 16px;
+    margin: 6px 16px;
     padding: 12px 16px;
     border-radius: 12px;
     border: 1px solid rgba(128, 128, 128, 0.28);
@@ -39,31 +41,31 @@
     align-items: center;
 }
 
-/* İki sütun hep yan yana, 1'e 2 oranında büyür. Kartın kendisi sarmaz: DevExpress sarılan satırın
-   yüksekliğini alt alta dizilmiş gibi ölçüp kartı boşuna uzatıyordu (VM). Dar kartta ızgaranın
-   hücreleri kendi içinde alt satıra iner (6 → 3 x 2 → 2 x 3). */
+/* İki sütun hep yan yana: solda metin (kalan genişlik), sağda sabit genişlikte ızgara. Hiçbir şey sarmaz. */
 .sol {
     flex-grow: 1;
     width: 0;
-    min-width: 280px;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     margin-right: 16px;
 }
 
 .degerler {
-    flex-grow: 2;
-    width: 0;
-    min-width: 192px;
+    width: 336px;
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
 }
 
-/* Izgaranın bir hücresi: üstte soluk ad, altında değer. Geniş kartta altısı bir satırda, darda 3 x 2.
-   96 px: %125 ekranda 6 x 120 px; 112 px'te altıncı hücre (Kol) alt satıra iniyordu (VM). */
+.deger-satiri {
+    display: flex;
+    flex-direction: row;
+}
+
+/* Izgaranın bir hücresi: üstte soluk ad, altında değer. 112 px: "102,8 cm" 15 px kalın yazıyla rahat sığar. */
 .deger {
-    width: 96px;
+    width: 112px;
     display: flex;
     flex-direction: column;
     padding: 4px 0px;

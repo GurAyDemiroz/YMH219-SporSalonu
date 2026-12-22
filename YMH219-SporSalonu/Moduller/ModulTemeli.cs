@@ -198,4 +198,17 @@ public abstract class ModulTemeli : XtraUserControl
         Bagla(icerik);
         return sayfa;
     }
+
+    /// <summary>
+    /// Bölüm başlığı: kalın, bölümün en üstünde, solda biraz boşlukla. Pano'nun ve Ölçümler'in bölümleri aynı biçimde.
+    /// </summary>
+    protected void BolumBasligiKur(LabelControl baslik, string metin)
+    {
+        baslik.Dock = DockStyle.Top;
+        baslik.AutoSizeMode = LabelAutoSizeMode.None;
+        baslik.Height = Olcekli(34);
+        baslik.Padding = new Padding(Olcekli(10), Olcekli(8), 0, 0);
+        baslik.Appearance.Font = YaziBoyutu.Olcekle(new Font("Segoe UI", 11F, FontStyle.Bold));
+        baslik.Text = metin;
+    }
 }

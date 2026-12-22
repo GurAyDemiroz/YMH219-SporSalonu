@@ -162,19 +162,6 @@ public class PanoModulu : ModulTemeli
         icerik.Height = yukseklik;
     }
 
-    /// <summary>
-    /// Bölüm başlığı: kalın, bölümün en üstünde, solda biraz boşlukla. Gelir ve tahmin bölümleri aynı biçimde.
-    /// </summary>
-    private void BolumBasligiKur(LabelControl baslik, string metin)
-    {
-        baslik.Dock = DockStyle.Top;
-        baslik.AutoSizeMode = LabelAutoSizeMode.None;
-        baslik.Height = Olcekli(34);
-        baslik.Padding = new Padding(Olcekli(10), Olcekli(8), 0, 0);
-        baslik.Appearance.Font = YaziBoyutu.Olcekle(new Font("Segoe UI", 11F, FontStyle.Bold));
-        baslik.Text = metin;
-    }
-
     private void RiskPaneliniKur()
     {
         riskPaneli.Dock = DockStyle.Top;

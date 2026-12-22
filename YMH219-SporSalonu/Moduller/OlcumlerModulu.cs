@@ -11,8 +11,8 @@ using YMH219_SporSalonu.Varliklar;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Vücut ölçümleri: üst şeritte üye seçimi, altında kilo ve yağ oranı gelişim grafiği (ChartControl),
-/// en altta ölçüm kartları (HTML).
+/// Vücut ölçümleri: üst şeritte üye seçimi; altında bütünüyle kayan sayfada gelişim grafiği (ChartControl) ve
+/// "Geçmiş ölçümler" başlıklı ölçüm kartları (HTML, en yeni üstte).
 /// </summary>
 /// <remarks>
 /// Yönetici bütün aktif üyeleri, antrenör yalnız kendine bağlı üyeleri seçebilir (OlcumServisi süzer).
@@ -31,6 +31,18 @@ public class OlcumlerModulu : ModulTemeli
     private readonly SecondaryAxisY yagEkseni = new SecondaryAxisY("Yağ oranı");
     private readonly GridControl grid = new GridControl();
     private readonly ItemsView liste = new ItemsView();
+    private readonly PanelControl icerik = new PanelControl();
+    private readonly PanelControl ara = new PanelControl();
+    private readonly LabelControl gecmisBasligi = new LabelControl();
+    private readonly XtraScrollableControl sayfa;
+
+    /// <summary>
+    /// Bir ölçüm kartının yüksekliği, 96 DPI'da ve %100 yazıda, kartlar arası boşluk dahil. Liste kendi içinde
+    /// kaymadığı için yüksekliği kart sayısı × bu değerle verilir. Hesap 124 (ızgara 86, iç boşluk 12+12, çerçeve,
+    /// kartlar arası 6+6); VM'de %140'ta kart başına 127 birim ölçüldü (yazı satırları orandan biraz fazla büyüyor),
+    /// 126 ile liste yine az kayıyordu. 132: her oranda pay kalır, sonda en çok birkaç birim boşluk.
+    /// </summary>
+    private const int KartYuksekligi = 132;
 
     private List<OlcumKarti> kartlar = new List<OlcumKarti>();
 
@@ -44,24 +56,30 @@ public class OlcumlerModulu : ModulTemeli
         UstSeridiKur();
         GrafigiKur();
 
-        grid.Dock = DockStyle.Fill;
+        grid.Dock = DockStyle.Top;
         grid.MainView = liste;
         liste.GridControl = grid;
+        // Liste çerçevesiz ve kendi içinde kaymaz: kartlar sayfayla birlikte akar.
+        liste.BorderStyle = BorderStyles.NoBorder;
         Sablon.Yukle(liste.HtmlTemplate, "OlcumListesi");
         liste.CustomizeItem += Liste_CustomizeItem;
 
-        // Grafik ile ilk kart bitişik durmasın: aralarında boş bir şerit.
-        PanelControl ara = new PanelControl
-        {
-            Dock = DockStyle.Top,
-            Height = Olcekli(16),
-            BorderStyle = BorderStyles.NoBorder,
-        };
+        // Grafik ile geçmiş ölçümler bitişik durmasın: aralarında boş bir şerit, sonra bölüm başlığı.
+        ara.Dock = DockStyle.Top;
+        ara.Height = Olcekli(16);
+        ara.BorderStyle = BorderStyles.NoBorder;
+        BolumBasligiKur(gecmisBasligi, "Geçmiş ölçümler");
 
-        // Yerleştirme sırası: önce eklenen en altta kalır (Fill), Top olanlar sırayla üste dizilir.
-        Controls.Add(grid);
-        Controls.Add(ara);
-        Controls.Add(grafik);
+        // Sayfanın bölümleri (hepsi Dock = Top): önce eklenen en altta kalır.
+        icerik.BorderStyle = BorderStyles.NoBorder;
+        icerik.Controls.Add(grid);
+        icerik.Controls.Add(gecmisBasligi);
+        icerik.Controls.Add(ara);
+        icerik.Controls.Add(grafik);
+        sayfa = KaydirilanSayfaKur(icerik, Yerlestir);
+
+        // Üye seçimi şeridi sayfanın dışında: aşağı kayınca da görünür.
+        Controls.Add(sayfa);
         Controls.Add(ustSerit);
 
         StilDegisince(SeriRenkleriniVer);
@@ -219,6 +237,19 @@ public class OlcumlerModulu : ModulTemeli
         grafik.DataSource = sirali;
         TarihEkseniniSinirla(sirali);
         ozet.Text = OzetMetni();
+        gecmisBasligi.Text =
+            kartlar.Count == 0 ? "Geçmiş ölçümler" : "Geçmiş ölçümler · en yeni üstte";
+        Yerlestir();
+    }
+
+    /// <summary>
+    /// Sayfanın bölüm yüksekliklerini verir: liste bütün kartları gösterecek kadar, içerik paneli bunların toplamı.
+    /// </summary>
+    private void Yerlestir()
+    {
+        grid.Height = Math.Max(1, kartlar.Count) * Olcekli(KartYuksekligi) + Olcekli(8);
+        icerik.Height =
+            grafik.Height + ara.Height + gecmisBasligi.Height + grid.Height + Olcekli(12);
     }
 
     /// <summary>
