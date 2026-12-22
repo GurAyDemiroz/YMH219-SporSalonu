@@ -97,7 +97,7 @@ public partial class AnaForm : XtraForm
     }
 
     /// <summary>
-    /// Pencere yüklenince ilk modülü açar.
+    /// Pencere yüklenince ilk modülü verisiz açar; verisi pencere ekrana gelince okunur (<see cref="OnShown"/>).
     /// </summary>
     /// <remarks>
     /// Kurucuda açılırsa menü şablonu henüz çizilmediği için seçili öğe vurgulanamıyor.
@@ -106,7 +106,7 @@ public partial class AnaForm : XtraForm
     {
         base.OnLoad(e);
         CerceveyiOlcekle();
-        ModulAc("pano");
+        ModulAc("pano", veriyiOku: false);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -151,8 +151,9 @@ public partial class AnaForm : XtraForm
     /// Designer'daki MinimumSize (1000) AutoScaleMode.Font yüzünden çalışırken 6/7'ye (~857 px) küçülüyordu;
     /// o genişlikte üye kartının paket sütunu kayboluyor, üst şeritte PDF düğmesi sayacın üstüne biniyordu.
     /// Ölçekleme bu ana kadar bittiği için değer burada verilir; ekran daha darsa çalışma alanına kırpılır.
+    /// Ardından ilk modülün verisi yükleme katmanının altında okunur.
     /// </remarks>
-    protected override void OnShown(EventArgs e)
+    protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
         Rectangle alan = Screen.FromControl(this).WorkingArea;
@@ -160,6 +161,38 @@ public partial class AnaForm : XtraForm
             Math.Min(LogicalToDeviceUnits(EnKucukBoyut.Width), alan.Width),
             Math.Min(LogicalToDeviceUnits(EnKucukBoyut.Height), alan.Height)
         );
+        await IlkVeriyiOku();
+    }
+
+    /// <summary>
+    /// Girişten sonraki ilk veriyi okur; okunurken menünün sağındaki alanın tamamında (üst başlık + içerik)
+    /// dönen halkalı katman görünür.
+    /// </summary>
+    /// <remarks>
+    /// Veri ana iş parçacığında okunduğu için okuma sürerken pencere boyanamaz; bu yüzden veri okunmadan önce
+    /// pencere elle çizdirilir (Refresh). Katman çizimden önce açılır: pencerenin ilk çizimi ~0,7 sn sürüyor,
+    /// yarı saydam katman altındaki çizimi canlı gösterdiği için halka bu sürede de dönüyor (VM ölçümü, 21.12).
+    /// Okuma hata verirse katman hemen kapanır ki hata iletisi katmanın arkasında kalmasın.
+    /// Katman üst başlık ile içerik panelini birlikte taşıyan <c>sagAlan</c>'ın üstüne açılır: başlık da
+    /// kararır, menü net kalır (Güray, 21.12: "pano kısmı da örtülsün"). Sekme değiştirirken katman açılmaz
+    /// (veri anında geliyor).
+    /// </remarks>
+    private async Task IlkVeriyiOku()
+    {
+        if (seciliModulId == null)
+            return;
+        YuklemeEkrani katman = YuklemeEkrani.Ac(sagAlan, Oturum.Kullanici?.AdSoyad ?? "");
+        Refresh();
+        try
+        {
+            acilanModuller[seciliModulId].Yenile();
+        }
+        catch
+        {
+            katman.HemenKapat();
+            throw;
+        }
+        await katman.KapatAsync();
     }
 
     /// <summary>
@@ -179,8 +212,9 @@ public partial class AnaForm : XtraForm
     /// Verilen id'deki modülü içerik alanına yerleştirir, menüde seçili gösterir ve başlığı günceller.
     /// </summary>
     /// <param name="id">Menü öğesinin id'si, örneğin uyeler.</param>
+    /// <param name="veriyiOku">Yanlışsa modül verisiz yerleştirilir; ilk açılışta veri sonra okunur.</param>
     /// <remarks>Yetkisiz modül açılmaz; menüde zaten görünmez, bu denetim başka yoldan çağrılırsa diye.</remarks>
-    public void ModulAc(string id)
+    public void ModulAc(string id, bool veriyiOku = true)
     {
         if (!Yetki.ModulAcabilir(id))
             return;
@@ -198,7 +232,8 @@ public partial class AnaForm : XtraForm
 
         MenuSeciminiGoster(id);
         BasligiGuncelle();
-        modul.Yenile();
+        if (veriyiOku)
+            modul.Yenile();
     }
 
     /// <summary>
