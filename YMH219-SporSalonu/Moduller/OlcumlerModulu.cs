@@ -11,8 +11,9 @@ using YMH219_SporSalonu.Varliklar;
 namespace YMH219_SporSalonu.Moduller;
 
 /// <summary>
-/// Vücut ölçümleri: üst şeritte üye seçimi; altında bütünüyle kayan sayfada gelişim grafiği (ChartControl) ve
-/// "Geçmiş ölçümler" başlıklı ölçüm kartları (HTML, en yeni üstte).
+/// Vücut ölçümleri: üst şeritte üye seçimi; altında bütünüyle kayan sayfada seçili üyenin özeti (HTML kutular:
+/// son değerler, ilk ölçüme göre değişim ve anlamı), gelişim grafiği (ChartControl) ve "Geçmiş ölçümler"
+/// başlıklı ölçüm kartları (HTML, en yeni üstte).
 /// </summary>
 /// <remarks>
 /// Yönetici bütün aktif üyeleri, antrenör yalnız kendine bağlı üyeleri seçebilir (OlcumServisi süzer).
@@ -34,6 +35,8 @@ public class OlcumlerModulu : ModulTemeli
     private readonly PanelControl icerik = new PanelControl();
     private readonly PanelControl ara = new PanelControl();
     private readonly LabelControl gecmisBasligi = new LabelControl();
+    private readonly LabelControl ozetBasligi = new LabelControl();
+    private readonly HtmlContentControl ozetKutulari = new HtmlContentControl();
     private readonly XtraScrollableControl sayfa;
 
     /// <summary>
@@ -69,6 +72,10 @@ public class OlcumlerModulu : ModulTemeli
         ara.Height = Olcekli(16);
         ara.BorderStyle = BorderStyles.NoBorder;
         BolumBasligiKur(gecmisBasligi, "Geçmiş ölçümler");
+        BolumBasligiKur(ozetBasligi, "Özet");
+        ozetKutulari.Dock = DockStyle.Top;
+        ozetKutulari.Height = Olcekli(120);
+        Sablon.Yukle(ozetKutulari.HtmlTemplate, "OlcumOzeti");
 
         // Sayfanın bölümleri (hepsi Dock = Top): önce eklenen en altta kalır.
         icerik.BorderStyle = BorderStyles.NoBorder;
@@ -76,6 +83,8 @@ public class OlcumlerModulu : ModulTemeli
         icerik.Controls.Add(gecmisBasligi);
         icerik.Controls.Add(ara);
         icerik.Controls.Add(grafik);
+        icerik.Controls.Add(ozetKutulari);
+        icerik.Controls.Add(ozetBasligi);
         sayfa = KaydirilanSayfaKur(icerik, Yerlestir);
 
         // Üye seçimi şeridi sayfanın dışında: aşağı kayınca da görünür.
@@ -237,6 +246,12 @@ public class OlcumlerModulu : ModulTemeli
         grafik.DataSource = sirali;
         TarihEkseniniSinirla(sirali);
         ozet.Text = OzetMetni();
+        OlcumOzeti ozeti = seciliUyeId is int secili
+            ? servis.OzetGetir(secili)
+            : OlcumOzeti.Olustur(Array.Empty<Varliklar.VucutOlcumu>());
+        ozetBasligi.Text = seciliUyeId == null ? "Özet · üye seçilmedi" : ozeti.Baslik;
+        ozetKutulari.DataContext = ozeti;
+        ozetKutulari.Visible = !ozeti.Bos;
         gecmisBasligi.Text =
             kartlar.Count == 0 ? "Geçmiş ölçümler" : "Geçmiş ölçümler · en yeni üstte";
         Yerlestir();
@@ -249,7 +264,13 @@ public class OlcumlerModulu : ModulTemeli
     {
         grid.Height = Math.Max(1, kartlar.Count) * Olcekli(KartYuksekligi) + Olcekli(8);
         icerik.Height =
-            grafik.Height + ara.Height + gecmisBasligi.Height + grid.Height + Olcekli(12);
+            ozetBasligi.Height
+            + (ozetKutulari.Visible ? ozetKutulari.Height : 0)
+            + grafik.Height
+            + ara.Height
+            + gecmisBasligi.Height
+            + grid.Height
+            + Olcekli(12);
     }
 
     /// <summary>

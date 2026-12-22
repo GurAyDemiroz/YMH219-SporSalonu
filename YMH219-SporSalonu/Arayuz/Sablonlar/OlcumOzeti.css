@@ -1,0 +1,56 @@
+/* Ölçüm özeti: eşit genişlikte beş kutu (Pano'nun sayı kutularıyla aynı biçim, simgesiz ve biraz alçak).
+   Kökte dolgu yok (motor kökteki dolguyu taşırıyor); boşluk kutularda. */
+.kutular {
+    display: flex;
+    flex-direction: row;
+}
+
+.kutu {
+    flex-grow: 1;
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    flex-basis: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 6px 6px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    background-color: @Window;
+}
+
+.kutu-baslik {
+    font-size: 12px;
+}
+
+.kutu-deger {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 2px;
+}
+
+/* Değişim satırı yan yana dört yer: boş olanların genişliği sıfır, satır tek satır yüksekliğinde kalır. */
+.degisim {
+    display: flex;
+    flex-direction: row;
+    margin-top: 2px;
+}
+
+.iyi, .dikkat, .kotu, .notr {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Renkli satırlar kalın değil: %140 yazıda kalın yazı kutuya sığmıyordu; renk anlamı zaten taşıyor. */
+.iyi {
+    color: #17A35B;
+}
+
+.dikkat {
+    color: #F08C00;
+}
+
+.kotu {
+    color: #E03C3C;
+}

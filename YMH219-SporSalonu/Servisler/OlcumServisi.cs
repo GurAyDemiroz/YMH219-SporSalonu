@@ -65,6 +65,24 @@ public class OlcumServisi
     }
 
     /// <summary>
+    /// Ölçümler ekranının üstündeki özet: son değerler, ilk ölçüme göre değişim ve anlamı (<see cref="OlcumOzeti"/>).
+    /// </summary>
+    /// <exception cref="UnauthorizedAccessException">Antrenör başka antrenörün üyesine bakarsa.</exception>
+    public OlcumOzeti OzetGetir(int uyeId)
+    {
+        using SporSalonuContext db = new SporSalonuContext();
+        UyeyiDenetle(db, uyeId, "Ölçümleri görmek");
+        List<VucutOlcumu> olcumler = db
+            .VucutOlcumleri.AsNoTracking()
+            .Include(o => o.OlcenAntrenor)
+            .Where(o => o.UyeId == uyeId)
+            .OrderBy(o => o.Tarih)
+            .ThenBy(o => o.Id)
+            .ToList();
+        return OlcumOzeti.Olustur(olcumler);
+    }
+
+    /// <summary>
     /// Üyenin son ölçümü; yeni ölçüm formunda boyu ve öbür değerleri önceden doldurmak için.
     /// </summary>
     public VucutOlcumu? SonOlcum(int uyeId)
