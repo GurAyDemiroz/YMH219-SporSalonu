@@ -1,19 +1,20 @@
-/* Giriş satırı: saat, üye ve ayrıntı (paket ya da ret nedeni), kabul/ret rozeti. */
+/* Giriş satırı: saat, üye ve ayrıntı (paket ya da ret nedeni), kabul/ret rozeti.
+   21.12 (Güray): kart bir-iki adım büyüdü; saat ve ad belirgin (saat 15 → 20 px, ad 14 → 17 px, satır 56 → ~74 px). */
 
 .kart {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin: 3px 16px;
-    padding: 8px 16px;
-    border-radius: 10px;
+    margin: 4px 16px;
+    padding: 14px 20px;
+    border-radius: 12px;
     border: 1px solid rgba(128, 128, 128, 0.28);
     background-color: @Window;
 }
 
 .saat {
-    width: 56px;
-    font-size: 15px;
+    width: 76px;
+    font-size: 20px;
     font-weight: bold;
 }
 
@@ -28,17 +29,22 @@
 }
 
 .ad {
-    font-size: 14px;
+    font-size: 17px;
     font-weight: bold;
 }
 
 .alt {
-    font-size: 12px;
-    margin-top: 2px;
+    font-size: 14px;
+    margin-top: 3px;
 }
 
 .rozet-kutusu {
-    width: 72px;
+    width: 96px;
     display: flex;
     justify-content: flex-end;
+}
+
+/* Kabul/Ret yazısı da bir adım büyük (Ortak.css'teki .durum 13 px; bu dosya ondan sonra eklendiği için bu geçerli). */
+.durum-buyuk {
+    font-size: 15px;
 }
