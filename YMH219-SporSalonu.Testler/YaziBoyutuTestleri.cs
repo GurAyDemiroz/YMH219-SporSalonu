@@ -53,7 +53,7 @@ public class YaziBoyutuTestleri
     }
 
     [Fact]
-    public void MenudeYaziBuyurBosluklarDaralirGenislikKalir()
+    public void MenudeYaziBuyurDikeyBosluklarDaralirYatayVeGenislikKalir()
     {
         string css =
             ".oge { padding: 12px 14px; margin-bottom: 5px; font-size: 14px; width: 24px; }";
@@ -61,9 +61,21 @@ public class YaziBoyutuTestleri
         string sonuc = YaziBoyutu.MenuCssOlcekle(css, 1.4f);
 
         Assert.Equal(
-            ".oge { padding: 9px 10px; margin-bottom: 4px; font-size: 20px; width: 24px; }",
+            ".oge { padding: 9px 14px; margin-bottom: 4px; font-size: 20px; width: 24px; }",
             sonuc
         );
+    }
+
+    [Theory]
+    [InlineData("padding", "10px", "5px 10px")]
+    [InlineData("padding", "0px 12px", "0px 12px")]
+    [InlineData("padding", "10px 14px 12px", "5px 14px 6px")]
+    [InlineData("padding", "10px 14px 12px 8px", "5px 14px 6px 8px")]
+    [InlineData("margin-right", "12px", "12px")]
+    [InlineData("margin-top", "20px", "10px")]
+    public void MenudeYalnizUstVeAltBosluklarDaralir(string ozellik, string deger, string beklenen)
+    {
+        Assert.Equal(beklenen, YaziBoyutu.DikeyBosluguOlcekle(ozellik, deger, 0.5f));
     }
 
     [Fact]

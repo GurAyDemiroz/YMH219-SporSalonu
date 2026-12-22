@@ -130,30 +130,67 @@ public static class YaziBoyutu
     }
 
     /// <summary>
-    /// Menü için CSS büyütme: yazı boyutları oranla büyür, iç ve dış boşluklar aynı oranla küçülür.
+    /// Menü için CSS büyütme: yazı boyutları (simgeler dahil) oranla büyür, dikey boşluklar aynı oranla
+    /// küçülür, yatay boşluklar ve genişlikler değişmez.
     /// </summary>
     /// <remarks>
     /// Menü pencerenin bütün yüksekliğini kullanıyor (%125 ekranda 947 px'te %100 yazıyla bile ~%96'sı dolu);
     /// her şey oranla büyüseydi %110'da Personel ve Ayarlar pencerenin altında kalırdı. Satır yazıları büyür,
-    /// satır araları daralır; %140'ta da menü aynı yüksekliğe sığar. Boşluklar oranın karesiyle daraltıldığında
-    /// (ilk deneme) yatay boşluklar da çok sıkışıyordu, menünün altında ~150 px boş kalıyordu. Genişlik ve
-    /// logo gibi öbür px değerleri değişmez (menünün genişliği koddan, oranla verilir).
+    /// satır araları daralır; %140'ta da menü aynı yüksekliğe sığar. Menünün genişliği sabittir (ana pencere,
+    /// en büyük yazıya göre); önceden genişlik ve yatay boşluklar da oranla değiştiği için yazının panele oranı
+    /// aynı kalıyor, menü yalnız genişliyormuş gibi görünüyordu (Güray, 21.12; %100→%110'da "Üyeler" 49→54 px
+    /// büyümüştü, panel de 270→298 px).
     /// </remarks>
     /// <param name="css">Menü şablonunun stil metni.</param>
     /// <param name="oran">Çarpan; 1 ise metin değişmez.</param>
-    /// <returns>Yazıları büyütülmüş, boşlukları daraltılmış stil metni.</returns>
+    /// <returns>Yazıları büyütülmüş, dikey boşlukları daraltılmış stil metni.</returns>
     public static string MenuCssOlcekle(string css, float oran)
     {
         if (oran == 1f)
             return css;
         return bildirimDeseni.Replace(css, bildirim =>
         {
-            bool yazi = bildirim.Groups[1].Value == "font-size";
-            float carpan = yazi ? oran : 1f / oran;
-            return bildirim.Groups[1].Value
-                + bildirim.Groups[2].Value
-                + CssOlcekle(bildirim.Groups[3].Value, carpan);
+            string ozellik = bildirim.Groups[1].Value;
+            string deger = bildirim.Groups[3].Value;
+            string yeni =
+                ozellik == "font-size"
+                    ? CssOlcekle(deger, oran)
+                    : DikeyBosluguOlcekle(ozellik, deger, 1f / oran);
+            return ozellik + bildirim.Groups[2].Value + yeni;
         });
+    }
+
+    /// <summary>
+    /// Bir padding/margin bildiriminde yalnız üst ve alt değerleri çarpar; sol ve sağ değerler kalır.
+    /// </summary>
+    /// <param name="ozellik">padding, margin ya da padding-top gibi tek kenarlı hâli.</param>
+    /// <param name="deger">Bildirimin değeri, örneğin "12px 14px".</param>
+    /// <param name="carpan">Dikey değerlere uygulanacak çarpan.</param>
+    /// <returns>Yeni değer metni.</returns>
+    public static string DikeyBosluguOlcekle(string ozellik, string deger, float carpan)
+    {
+        if (ozellik.EndsWith("-left") || ozellik.EndsWith("-right"))
+            return deger;
+        if (ozellik.EndsWith("-top") || ozellik.EndsWith("-bottom"))
+            return CssOlcekle(deger, carpan);
+        string[] parcalar = deger.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string Dikey(string parca) => CssOlcekle(parca, carpan);
+        string sonuc = parcalar.Length switch
+        {
+            1 => Dikey(parcalar[0]) + " " + parcalar[0],
+            2 => Dikey(parcalar[0]) + " " + parcalar[1],
+            3 => Dikey(parcalar[0]) + " " + parcalar[1] + " " + Dikey(parcalar[2]),
+            4 => Dikey(parcalar[0])
+                + " "
+                + parcalar[1]
+                + " "
+                + Dikey(parcalar[2])
+                + " "
+                + parcalar[3],
+            _ => deger.Trim(),
+        };
+        // Bildirimin sonundaki boşluk (";" ya da "}" öncesi) korunur.
+        return sonuc + deger.Substring(deger.TrimEnd().Length);
     }
 
     private static readonly Regex bildirimDeseni = new Regex(

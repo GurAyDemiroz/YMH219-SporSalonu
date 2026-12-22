@@ -32,10 +32,11 @@ public partial class AnaForm : XtraForm
     private static readonly Size EnKucukBoyut = new Size(1000, 640);
 
     /// <summary>
-    /// Sol menünün genişliği, 96 DPI'da ve %100 yazıda. %125 ekranda 280 px; önceden 240 px (~196 birim)
-    /// idi ve menü dar görünüyordu.
+    /// Sol menünün genişliği, 96 DPI'da; yazı boyutuyla DEĞİŞMEZ (%125 ekranda 310 px). En büyük yazıda (%140)
+    /// "Spor Salonu" ve "Programlar" satırları sığacak kadar, %100'de de aynı genişlik (Güray: "baştan geniş, sabit").
+    /// Önceden 224 birimdi ve yazı boyutuyla genişliyordu; 248 = Güray'ın %110'da gördüğü genişlik.
     /// </summary>
-    private const int MenuGenisligi = 224;
+    private const int MenuGenisligi = 248;
 
     /// <summary>
     /// Üst başlığın (ekran adı ve açıklaması) yüksekliği, 96 DPI'da ve %100 yazıda.
@@ -115,7 +116,7 @@ public partial class AnaForm : XtraForm
     }
 
     /// <summary>
-    /// Sol menünün genişliği ve üst başlığın yüksekliği: 96 DPI'daki değer, yazı boyutu ve ekran ölçeğiyle.
+    /// Sol menünün genişliği (yalnız ekran ölçeğiyle) ve üst başlığın yüksekliği (yazı boyutu ve ekran ölçeğiyle).
     /// </summary>
     /// <remarks>
     /// Tasarımcıdaki değerler form yazısına göre ölçekleniyordu (DevExpress'in varsayılan yazısı Tahoma 8,25);
@@ -124,7 +125,7 @@ public partial class AnaForm : XtraForm
     /// </remarks>
     private void CerceveyiOlcekle()
     {
-        menu.Width = LogicalToDeviceUnits(YaziBoyutu.Olcekle(MenuGenisligi));
+        menu.Width = LogicalToDeviceUnits(MenuGenisligi);
         ustBaslik.Height = LogicalToDeviceUnits(YaziBoyutu.Olcekle(UstBaslikYuksekligi));
     }
 
