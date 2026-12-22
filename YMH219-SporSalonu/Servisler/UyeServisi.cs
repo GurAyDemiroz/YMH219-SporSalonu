@@ -105,6 +105,7 @@ public class UyeServisi
                 int toplam = (aktif.Bitis.Date - aktif.Baslangic.Date).Days + 1;
                 kart.PaketAdi = aktif.PaketAdi;
                 kart.BitisBilgisi = $"Bitiş {aktif.Bitis:dd.MM.yyyy}";
+                kart.Bitis = aktif.Bitis.Date;
                 kart.Durum = "Aktif";
                 kart.DurumSinifi = "rozet-yesil";
                 kart.KalanYazisi = kalan == 0 ? "Bugün bitiyor" : $"{kalan} gün kaldı";
@@ -114,6 +115,7 @@ public class UyeServisi
             {
                 kart.PaketAdi = donmus.PaketAdi;
                 kart.BitisBilgisi = $"Bitiş {donmus.Bitis:dd.MM.yyyy}";
+                kart.Bitis = donmus.Bitis.Date;
                 kart.Durum = "Donduruldu";
                 kart.DurumSinifi = "rozet-mavi";
                 kart.KalanYazisi = "Dondurma sürüyor";
@@ -123,6 +125,7 @@ public class UyeServisi
             {
                 kart.PaketAdi = bekleyen.PaketAdi;
                 kart.BitisBilgisi = $"Başlangıç {bekleyen.Baslangic:dd.MM.yyyy}";
+                kart.Bitis = bekleyen.Bitis.Date;
                 kart.Durum = "Bekliyor";
                 kart.DurumSinifi = "rozet-mavi";
                 kart.KalanYazisi = "Henüz başlamadı";
@@ -132,6 +135,7 @@ public class UyeServisi
             {
                 kart.PaketAdi = son.PaketAdi;
                 kart.BitisBilgisi = $"Bitti {son.Bitis:dd.MM.yyyy}";
+                kart.Bitis = son.Bitis.Date;
                 kart.Durum = "Süresi doldu";
                 kart.DurumSinifi = "rozet-kirmizi";
                 kart.KalanYazisi = "Süresi doldu";

@@ -26,6 +26,12 @@ public class UyeKarti
     public string BitisBilgisi { get; set; } = "";
 
     /// <summary>
+    /// Gösterilen üyeliğin bitiş tarihi; üyelik hiç satılmadıysa boş. Dışa aktarılan listenin "Bitiş" sütunu
+    /// (Excel'de tarih hücresi).
+    /// </summary>
+    public DateTime? Bitis { get; set; }
+
+    /// <summary>
     /// Rozet yazısı: Aktif, Donduruldu, Bekliyor, Süresi doldu, Üyeliksiz ya da Pasif.
     /// </summary>
     public string Durum { get; set; } = "";

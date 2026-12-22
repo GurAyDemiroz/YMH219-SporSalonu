@@ -1,4 +1,6 @@
 using System.Globalization;
+using DevExpress.Utils;
+using DevExpress.Utils.Menu;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
@@ -28,7 +30,8 @@ public class UyelerModulu : ModulTemeli
     private readonly ComboBoxEdit durumSuzgeci = new ComboBoxEdit();
     private readonly LabelControl sayac = new LabelControl();
     private readonly SimpleButton yeniUyeDugmesi = new SimpleButton();
-    private readonly SimpleButton pdfDugmesi = new SimpleButton();
+    private readonly DropDownButton disaAktarDugmesi = new DropDownButton();
+    private readonly DXPopupMenu disaAktarMenusu = new DXPopupMenu();
     private readonly System.Windows.Forms.Timer aramaZamanlayicisi =
         new System.Windows.Forms.Timer();
 
@@ -135,16 +138,23 @@ public class UyelerModulu : ModulTemeli
         Vurgu.DugmeyiBoya(yeniUyeDugmesi);
         yeniUyeDugmesi.Click += (s, e) => UyeFormunuAc(null);
 
-        // PDF düğmesi "Yeni üye"nin soluna; Antrenör'de o düğme gizli olduğu için onun yerine geçer.
-        pdfDugmesi.Text = "PDF";
-        pdfDugmesi.ToolTip = "Listede görünen üyeleri PDF olarak kaydet ve aç";
-        pdfDugmesi.Size = Boyut(72, 32);
-        pdfDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        pdfDugmesi.Location = SagKonum(ustSerit, Yetki.UyeIsleri ? 136 + 82 : 88, 14);
-        SayaciSigdir(sayac, pdfDugmesi);
-        pdfDugmesi.Click += (s, e) => PdfKaydet();
+        // "Dışa aktar" düğmesi "Yeni üye"nin soluna; Antrenör'de o düğme gizli olduğu için onun yerine geçer.
+        // Tıklanınca biçim menüsü açılır (PDF / Excel / CSV); üçü de listede görünen üyeleri yazar.
+        disaAktarDugmesi.Text = "Dışa aktar";
+        disaAktarDugmesi.ToolTip = "Listede görünen üyeleri dışa aktar";
+        disaAktarDugmesi.Size = Boyut(116, 32);
+        disaAktarDugmesi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        disaAktarDugmesi.Location = SagKonum(ustSerit, Yetki.UyeIsleri ? 136 + 126 : 132, 14);
+        // ActAsDropDown DXPopupMenu'yle gövdeye tıkta menüyü açmadı (VM, 21.12: yalnız ok açıyordu); gövde
+        // tıkı menüyü kendisi açar, ok kısmı zaten açıyor.
+        disaAktarDugmesi.DropDownControl = disaAktarMenusu;
+        disaAktarDugmesi.Click += (s, e) => disaAktarDugmesi.ShowDropDown();
+        disaAktarMenusu.Items.Add(MenuOgesi("PDF", DisaAktarmaBicimi.Pdf));
+        disaAktarMenusu.Items.Add(MenuOgesi("Excel (.xlsx)", DisaAktarmaBicimi.Excel));
+        disaAktarMenusu.Items.Add(MenuOgesi("CSV (.csv)", DisaAktarmaBicimi.Csv));
+        SayaciSigdir(sayac, disaAktarDugmesi);
 
-        ustSerit.Controls.Add(pdfDugmesi);
+        ustSerit.Controls.Add(disaAktarDugmesi);
         ustSerit.Controls.Add(yeniUyeDugmesi);
         ustSerit.Controls.Add(aramaKutusu);
         ustSerit.Controls.Add(durumSuzgeci);
@@ -170,28 +180,53 @@ public class UyelerModulu : ModulTemeli
     }
 
     /// <summary>
-    /// Listede o an görünen üyeleri (arama ve durum süzgeci uygulanmış) PDF'e yazar ve açar.
+    /// Dışa aktarma menüsünün bir satırı: tıklanınca listeyi o biçimde kaydeder.
     /// </summary>
     /// <remarks>
-    /// Makbuzdaki gibi: dosya yazılamazsa, PDF yazıcısı ya da görüntüleyici yoksa program çökmez, hata gösterilir.
+    /// Menü, düğmeler gibi temanın yazısını alıyor, yazı boyutu ayarını izlemiyordu (VM'de %120'de menü düğmeden
+    /// küçük kaldı); varsayılan yazı açıkça verilir.
     /// </remarks>
-    private void PdfKaydet()
+    private DXMenuItem MenuOgesi(string metin, DisaAktarmaBicimi bicim)
+    {
+        DXMenuItem oge = new DXMenuItem(metin, (s, e) => DisaAktar(bicim));
+        foreach (AppearanceObject gorunum in new[] { oge.Appearance, oge.AppearanceHovered })
+        {
+            gorunum.Font = AppearanceObject.DefaultFont;
+            gorunum.Options.UseFont = true;
+        }
+        return oge;
+    }
+
+    /// <summary>
+    /// Listede o an görünen üyeleri (arama ve durum süzgeci uygulanmış) istenen biçimde kaydeder ve açar.
+    /// </summary>
+    /// <remarks>
+    /// Makbuzdaki gibi: dosya yazılamazsa (aynı adlı dosya açık, klasör izni), PDF yazıcısı ya da dosyayı açacak
+    /// program yoksa (ör. Excel kurulu değil) program çökmez, ileti gösterilir; açılamayan dosyanın yeri söylenir.
+    /// </remarks>
+    private void DisaAktar(DisaAktarmaBicimi bicim)
     {
         try
         {
             Cursor = Cursors.WaitCursor;
-            UyeListesiPdf.OlusturVeAc(gorunen, SuzgecAciklamasi());
+            UyeListesiDisaAktarim.KaydetVeAc(bicim, gorunen, SuzgecAciklamasi());
         }
-        catch (Exception ex)
-            when (ex
-                    is IOException
-                        or UnauthorizedAccessException
-                        or System.ComponentModel.Win32Exception
-            )
+        catch (DosyaAcilamadiException ex)
         {
             XtraMessageBox.Show(
                 FindForm(),
-                "Üye listesi PDF'i oluşturulamadı: " + ex.Message,
+                $"Üye listesi kaydedildi ama bu bilgisayarda .{UyeListesiDisaAktarim.Uzanti(bicim)} "
+                    + $"dosyasını açacak program yok.\n\n{ex.Yol}",
+                "Üye listesi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            XtraMessageBox.Show(
+                FindForm(),
+                "Üye listesi kaydedilemedi: " + ex.Message,
                 "Üye listesi",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning

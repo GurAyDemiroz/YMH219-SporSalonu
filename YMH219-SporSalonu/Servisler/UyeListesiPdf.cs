@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Drawing.Printing;
 using System.Globalization;
 using Parca = YMH219_SporSalonu.Servisler.BaskiBelgesi.Parca;
@@ -6,13 +5,14 @@ using Parca = YMH219_SporSalonu.Servisler.BaskiBelgesi.Parca;
 namespace YMH219_SporSalonu.Servisler;
 
 /// <summary>
-/// Üye listesini A4 yatay sayfalara tablo olarak çizer ve Belgelerim\SporSalonu\Listeler klasörüne PDF kaydeder.
+/// Üye listesini A4 yatay sayfalara tablo olarak çizer ve PDF kaydeder (dışa aktarmanın PDF yazıcısı).
 /// </summary>
 /// <remarks>
 /// Makbuzdaki yol kullanılır (<see cref="MakbuzOlusturucu"/>): PrintDocument + "Microsoft Print to PDF", ek paket
 /// yok. Belge parçalardan kurulur: başlık bir kez, sütun adları, her üye için bir satır. Satırlar sayfaya sığmayınca
 /// <see cref="BaskiBelgesi"/> sonraki sayfaya geçirir, sütun adlarını o sayfanın başında yineler ve her sayfanın
-/// altına "Sayfa 2 / 5" yazar.
+/// altına "Sayfa 2 / 5" yazar. Sütunlar ve değerler Excel/CSV ile ortaktır (<see cref="UyeListesiDisaAktarim"/>);
+/// burada yalnız her sütunun sayfa genişliğindeki payı verilir.
 /// </remarks>
 public static class UyeListesiPdf
 {
@@ -25,42 +25,26 @@ public static class UyeListesiPdf
     private const float satirBoyu = 22;
 
     /// <summary>
-    /// Tablonun sütunları: başlık, sayfa genişliğindeki payı ve karttan okunan değer.
+    /// Sütunların sayfa genişliğindeki payları; sıra <see cref="UyeListesiDisaAktarim.Sutunlar"/> ile aynı
+    /// (Üye no, Ad soyad, Telefon, Paket, Bitiş, Kalan, Durum).
     /// </summary>
-    private static readonly (string Baslik, float Pay, Func<UyeKarti, string> Deger)[] sutunlar =
-    {
-        ("Üye no", 0.08f, k => k.UyeNo),
-        ("Ad soyad", 0.21f, k => k.AdSoyad),
-        ("Telefon", 0.13f, k => k.Telefon),
-        ("Paket", 0.19f, k => k.PaketAdi),
-        ("Bitiş", 0.15f, k => k.BitisBilgisi),
-        ("Kalan", 0.13f, k => k.KalanYazisi),
-        ("Durum", 0.11f, k => k.Durum),
-    };
+    private static readonly float[] paylar = { 0.09f, 0.22f, 0.14f, 0.20f, 0.10f, 0.14f, 0.11f };
 
     /// <summary>
-    /// Listelerin kaydedildiği klasör: Belgelerim\SporSalonu\Listeler.
+    /// Verilen kartları PDF olarak kaydeder.
     /// </summary>
-    public static string Klasor =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "SporSalonu",
-            "Listeler"
-        );
-
-    /// <summary>
-    /// Verilen kartları PDF olarak kaydeder. Dosya adı oluşturma saatini taşır, eski listelerin üzerine yazılmaz.
-    /// </summary>
+    /// <param name="yol">Kaydedilecek dosya.</param>
     /// <param name="kartlar">Listede o an görünen kartlar (arama ve süzgeç uygulanmış).</param>
     /// <param name="suzgec">Başlığın altında yazacak süzgeç açıklaması, örneğin "Durum: Aktif".</param>
-    /// <returns>Kaydedilen dosyanın tam yolu.</returns>
+    /// <param name="simdi">Başlıkta yazan oluşturma zamanı.</param>
     /// <exception cref="IOException">PDF yazıcısı yok ya da dosya yazılamadı.</exception>
-    public static string Olustur(IReadOnlyList<UyeKarti> kartlar, string suzgec)
+    public static void Kaydet(
+        string yol,
+        IReadOnlyList<UyeKarti> kartlar,
+        string suzgec,
+        DateTime simdi
+    )
     {
-        Directory.CreateDirectory(Klasor);
-        DateTime simdi = DateTime.Now;
-        string yol = Path.Combine(Klasor, $"uye-listesi-{simdi:yyyy-MM-dd-HHmmss}.pdf");
-
         using BaskiBelgesi belge = new BaskiBelgesi(
             "Üye listesi",
             PaperKind.A4,
@@ -70,18 +54,6 @@ public static class UyeListesiPdf
             (olcer, genislik) => Parcalar(kartlar, suzgec, simdi, genislik)
         );
         belge.PdfKaydet(yol);
-        return yol;
-    }
-
-    /// <summary>
-    /// Listeyi oluşturur ve Windows'un varsayılan PDF görüntüleyicisiyle açar.
-    /// </summary>
-    /// <returns>Kaydedilen dosyanın tam yolu.</returns>
-    public static string OlusturVeAc(IReadOnlyList<UyeKarti> kartlar, string suzgec)
-    {
-        string yol = Olustur(kartlar, suzgec);
-        Process.Start(new ProcessStartInfo(yol) { UseShellExecute = true });
-        return yol;
     }
 
     /// <summary>
@@ -105,12 +77,13 @@ public static class UyeListesiPdf
             SonrakiyleKalsin: true
         );
         parcalar.Add(sutunAdlari);
-        for (int i = 0; i < kartlar.Count; i++)
+        List<object?[]> satirlar = UyeListesiDisaAktarim.Satirlar(kartlar);
+        for (int i = 0; i < satirlar.Count; i++)
         {
-            UyeKarti kart = kartlar[i];
+            object?[] satir = satirlar[i];
             bool cift = i % 2 == 1;
             parcalar.Add(
-                new Parca(satirBoyu, (g, y) => SatiriCiz(g, kart, cift, y, genislik), sutunAdlari)
+                new Parca(satirBoyu, (g, y) => SatiriCiz(g, satir, cift, y, genislik), sutunAdlari)
             );
         }
         if (kartlar.Count == 0)
@@ -201,10 +174,11 @@ public static class UyeListesiPdf
     {
         BaskiBelgesi.Kutu(g, new RectangleF(0, y, genislik, satirBoyu), baslikZemini, cizgiRengi);
         float x = 0;
-        foreach (var sutun in sutunlar)
+        for (int i = 0; i < paylar.Length; i++)
         {
-            float en = genislik * sutun.Pay;
-            Yaz(g, sutun.Baslik, x + 6, y, en - 6, satirBoyu, 9, FontStyle.Bold, solukRenk);
+            float en = genislik * paylar[i];
+            string baslik = UyeListesiDisaAktarim.Sutunlar[i].Baslik;
+            Yaz(g, baslik, x + 6, y, en - 6, satirBoyu, 9, FontStyle.Bold, solukRenk);
             x += en;
         }
     }
@@ -212,7 +186,7 @@ public static class UyeListesiPdf
     /// <summary>
     /// Bir kartın satırı; okunması kolay olsun diye çift satırların zemini hafif gri.
     /// </summary>
-    private static void SatiriCiz(Graphics g, UyeKarti kart, bool cift, float y, float genislik)
+    private static void SatiriCiz(Graphics g, object?[] satir, bool cift, float y, float genislik)
     {
         BaskiBelgesi.Kutu(
             g,
@@ -221,10 +195,11 @@ public static class UyeListesiPdf
             cizgiRengi
         );
         float x = 0;
-        foreach (var sutun in sutunlar)
+        for (int i = 0; i < paylar.Length; i++)
         {
-            float en = genislik * sutun.Pay;
-            Yaz(g, sutun.Deger(kart), x + 6, y, en - 6, satirBoyu, 9, FontStyle.Regular, yaziRengi);
+            float en = genislik * paylar[i];
+            string metin = UyeListesiDisaAktarim.Metin(satir[i]);
+            Yaz(g, metin, x + 6, y, en - 6, satirBoyu, 9, FontStyle.Regular, yaziRengi);
             x += en;
         }
     }
