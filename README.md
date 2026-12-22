@@ -100,4 +100,4 @@ Hazır setup.exe, boyutu (120,6 MB) nedeniyle depoda değil, [GitHub Releases v1
 
 ## Yapay zekâ beyanı
 
-Bu projenin kodu, testleri ve belgeleri (bu README dahil) Anthropic'in Claude yapay zekâ asistanıyla birlikte yazıldı. Özellik, tasarım ve kapsam kararlarını Güray Demiröz verdi; kodun büyük bölümünü Claude yazdı. Her parça derlendi ve Windows sanal makinesinde denendi. Uygulamanın kendi yapay zekâ özellikleri ise ML.NET (yenilememe tahmini) ve Ollama ya da kullanıcının seçtiği OpenAI uyumlu API'dir (antrenman programı).
+Bu projenin kodu, testleri ve belgeleri (bu README dahil) Anthropic'in Claude yapay zekâ asistanıyla birlikte yazıldı. Özellik, tasarım ve kapsam kararlarını Güray Demiröz verdi; kodun büyük bölümünü Claude yazdı. Raporun ve bazı diyagramların güncellenmesinde, ayrıca logonun ilk çiziminde Google Gemini kullanıldı. Her parça derlendi ve Windows sanal makinesinde denendi. Uygulamanın kendi yapay zekâ özellikleri ise ML.NET (yenilememe tahmini) ve Ollama ya da kullanıcının seçtiği OpenAI uyumlu API'dir (antrenman programı).
