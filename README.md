@@ -7,16 +7,16 @@ Nesne Tabanlı Programlama (YMH219) dersi dönem projesi. Bir spor salonunun üy
 ## Özellikler
 
 - **Giriş ve roller:** açılışta kişi kartları ve tuş takımı; PIN düz saklanmaz (tuzlu özet), dört yanlış denemede kısa bekletme. Yönetici her şeyi görür; Resepsiyon üye, üyelik satışı, ödeme ve turnikeyle çalışır, paketleri yalnız görür; Antrenör yalnız kendi üyelerini, ölçümlerini ve programlarını görür. Yetki menüde ve servislerde ayrı ayrı denetlenir.
-- **Pano:** aktif üye, bu hafta bitecek üyelikler, salonda şu an bulunan kişi sayısı, açık borç; son 12 ayın gelir grafiği (yalnız Yönetici) ve yenilememe olasılığı yüksek üyeler.
+- **Pano:** kaydırılabilir tek sayfa: aktif üye, bu hafta bitecek üyelikler, salonda şu an bulunan kişi sayısı, açık borç; son 12 ayın gelir grafiği (yalnız Yönetici) ve altında "Tahmini Olarak Üyelik Yenilemeyecek Üyeler" listesi.
 - **Üyeler:** ekle, düzenle, ara, süz, pasife al; kalan gün çubuğu; listeyi A4 yatay PDF olarak kaydetme.
 - **Paketler:** süre, fiyat, dondurma hakkı; satıştan kaldırma.
 - **Üyelikler:** satış, yenileme zinciri (önceki üyelik bağlantısı), dondurma ve dondurmayı erken bitirme.
-- **Ödemeler:** ödeme ve iade kaydı, makbuz PDF'i.
-- **Turnike:** üye numarasıyla giriş; süresi dolmuş ya da dondurulmuş üyeye ret, içerideki üye numarasını yeniden okutunca çıkış.
-- **Ölçümler:** kilo, boy, yağ oranı ve çevre ölçüleri; kilo ve yağ oranı grafiği.
-- **Antrenman programı:** yapay zekâ ile taslak program (aşağıda).
+- **Ödemeler:** ödeme ve iade kaydı, A5 makbuz PDF'i.
+- **Turnike:** üye numarasıyla giriş; süresi dolmuş ya da dondurulmuş üyeye ret, içerideki üye numarasını yeniden okutunca çıkış. Günün girişleri saatli büyük kartlarda listelenir.
+- **Ölçümler:** kilo, boy, yağ oranı ve çevre ölçüleri. Seçili üyenin özeti: son ölçüm ve ilk ölçüme göre değişim; değişimin iyi mi kötü mü olduğu renkle, BMI Dünya Sağlık Örgütü sınıfıyla gösterilir. Kilo ve yağ oranı için ayrı iki grafik, altında geçmiş ölçümler.
+- **Antrenman programı:** yapay zekâ ile taslak program (aşağıda); program baskı önizlemesiyle yazdırılır.
 - **Personel:** kullanıcı ekleme, rol verme, PIN sıfırlama; son aktif yönetici pasife alınamaz.
-- **Ayarlar:** dokuz vurgu rengi, açık ve koyu tema; seçim kalıcı saklanır.
+- **Ayarlar:** dokuz vurgu rengi, açık ve koyu tema, yazı boyutu (%100–%140, onar onar). Seçim hemen uygulanır ve kalıcı saklanır; giriş ekranı herkes için aynı boyutta kalır.
 
 ## Ekran görüntüleri
 
@@ -51,11 +51,12 @@ Visual Studio ile `YMH219-SporSalonu.slnx` dosyasını açıp çalıştırmak da
 
 - İlk açılışta `sporsalonu.db` programın yanında oluşur ve örnek veriyle (300 üye, üyelikler, ödemeler, girişler) dolar. Örnek veri gerçek kişilere ait değildir.
 - Örnek kullanıcılar: Güray Demiröz (Yönetici), Elif Yıldız (Resepsiyon), Deniz Acar (Antrenör). Depoda PIN yoktur: her kullanıcı ilk girişte 6 haneli PIN'ini iki kez yazıp kendisi belirler.
+- Uygulama Windows ekran ölçeğine (%100, %125…) göre çizilir; yazılar bulanıklaşmaz, şeritlerdeki kutu ve düğmeler ölçekle büyür. Makbuz ve üye listesi PDF'i Windows'la gelen "Microsoft Print to PDF" yazıcısıyla yazılır (`PrintDocument`); bu yazıcı kaldırılmışsa uygulama Türkçe uyarı verir.
 - Ayarlar `YMH219-SporSalonu/appsettings.ornek.json` dosyasından okunur. Değiştirmek için aynı klasöre `appsettings.json` adıyla kopyalayın (veritabanı yolu, örnek veri, salon adı, Ollama adresi ve modeli). `appsettings.json` depoya eklenmez.
 
 ## Yapay zekâ özellikleri
 
-**Yenilememe tahmini (ML.NET).** Bitmiş üyeliklerin yenilenip yenilenmediği, yenileme zincirinden (`OncekiUyelikId`) çıkarılır ve bitiş gününe kadar bilinen bilgilerle ikili sınıflandırma modeli (`LbfgsLogisticRegression`) eğitilir. Model uygulama açılınca arka planda eğitilir; panoda süren üyeliklerin bitince yenilenmeme olasılığı gösterilir (%60 ve üstü kırmızı, %35 ve üstü turuncu). Sınama değerleri, verinin %20'si ayrılarak ölçülür ve panonun altında yazar; kurulum denemesindeki taze örnek veride 475 bitmiş üyelikle doğruluk 0,74, AUC 0,86, F1 0,57 çıktı. Veri sentetik olduğu için bu sayılar gerçek bir salonu göstermez.
+**Yenilememe tahmini (ML.NET).** Bitmiş üyeliklerin yenilenip yenilenmediği, yenileme zincirinden (`OncekiUyelikId`) çıkarılır ve bitiş gününe kadar bilinen bilgilerle ikili sınıflandırma modeli (`LbfgsLogisticRegression`) eğitilir. Model uygulama açılınca arka planda eğitilir; panodaki tahmin listesinde süren üyeliklerin bitince yenilenmeme olasılığı gösterilir (%60 ve üstü kırmızı, %35 ve üstü turuncu). Sınama değerleri, verinin %20'si ayrılarak ölçülür (ekranda gösterilmez); kurulum denemesindeki taze örnek veride 475 bitmiş üyelikle doğruluk 0,74, AUC 0,86, F1 0,57 çıktı. Veri sentetik olduğu için bu sayılar gerçek bir salonu göstermez.
 
 **Antrenman programı (Ollama ya da API).** Antrenör üyeyi, seviyeyi ve haftalık gün sayısını seçer; program üyenin yaşı, hedefi ve son ölçümüyle istenir, kaydedilir ve satırlara ayrıştırılır (ayrıştırılamazsa düz metin kalır). Program taslaktır, antrenör denetler. Kaynak Ayarlar > Yapay zekâ bölümünden seçilir:
 
@@ -66,7 +67,7 @@ Uygulamada sessiz geçiş yoktur: seçilen kaynak çalışmazsa öbürüne kendi
 
 ## Testleri çalıştırma
 
-`YMH219-SporSalonu.Testler` ayrı bir xUnit projesidir: giriş kuralları, dondurma denetimi, doğrulayıcılar, yapay zekâ cevabını ayrıştırma, yetki ve veritabanıyla servis testleri (29 test). Windows'ta depo kökünde:
+`YMH219-SporSalonu.Testler` ayrı bir xUnit projesidir: giriş kuralları, dondurma denetimi, doğrulayıcılar, yapay zekâ cevabını ayrıştırma, yetki, yazı boyutu, ölçüm özeti ve veritabanıyla servis testleri (65 test). Windows'ta depo kökünde:
 
 ```
 dotnet test
