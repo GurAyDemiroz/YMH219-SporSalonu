@@ -67,7 +67,7 @@ Uygulamada sessiz geçiş yoktur: seçilen kaynak çalışmazsa öbürüne kendi
 
 ## Testleri çalıştırma
 
-`YMH219-SporSalonu.Testler` ayrı bir xUnit projesidir: giriş kuralları, dondurma denetimi, doğrulayıcılar, yapay zekâ cevabını ayrıştırma, yetki, yazı boyutu, ölçüm özeti ve veritabanıyla servis testleri (65 test). Windows'ta depo kökünde:
+`YMH219-SporSalonu.Testler` ayrı bir xUnit projesidir: giriş kuralları, dondurma denetimi, doğrulayıcılar, yapay zekâ cevabını ayrıştırma, yetki, yazı boyutu, ölçüm özeti ve veritabanıyla servis testleri (112 test). Windows'ta depo kökünde:
 
 ```
 dotnet test
