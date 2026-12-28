@@ -12,6 +12,54 @@ namespace YMH219_SporSalonu.Testler;
 public class ServisTestleri
 {
     [Fact]
+    public void AyniTelefonlaIkinciUyeKaydedilmez()
+    {
+        Uye kayitli = TestVeritabani.UyelikEkle().Uye;
+
+        // Boşluksuz yazılsa da aynı numaradır.
+        Dictionary<string, string> hatalar = new UyeServisi().Kaydet(
+            YeniUye(kayitli.Telefon.Replace(" ", ""))
+        );
+
+        Assert.Contains(kayitli.UyeNo, hatalar[nameof(Uye.Telefon)]);
+    }
+
+    [Fact]
+    public void PasifUyeninTelefonuylaDaYeniUyeKaydedilmez()
+    {
+        Uye kayitli = TestVeritabani.UyelikEkle().Uye;
+        UyeServisi servis = new UyeServisi();
+        servis.AktifligiDegistir(kayitli.Id, false);
+
+        Dictionary<string, string> hatalar = servis.Kaydet(YeniUye(kayitli.Telefon));
+
+        Assert.Contains("pasif", hatalar[nameof(Uye.Telefon)]);
+    }
+
+    [Fact]
+    public void VeritabaniAyniTelefonuKabulEtmez()
+    {
+        Uye kayitli = TestVeritabani.UyelikEkle().Uye;
+        using SporSalonuContext db = new SporSalonuContext();
+        Uye ikinci = YeniUye(kayitli.Telefon);
+        ikinci.UyeNo = "TS-TEKRAR";
+        db.Uyeler.Add(ikinci);
+
+        Assert.Throws<DbUpdateException>(() => db.SaveChanges());
+    }
+
+    private static Uye YeniUye(string telefon)
+    {
+        return new Uye
+        {
+            Ad = "Yeni",
+            Soyad = "Üye",
+            Telefon = telefon,
+            DogumTarihi = new DateTime(2000, 1, 1),
+        };
+    }
+
+    [Fact]
     public void IcerdekiUyeYenidenOkutuluncaCikisYaparGirisHakkiIkinciKezDusmez()
     {
         Uyelik kart = TestVeritabani.UyelikEkle(girisHakki: 10);

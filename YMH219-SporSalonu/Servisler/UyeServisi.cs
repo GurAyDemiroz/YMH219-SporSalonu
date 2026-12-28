@@ -202,7 +202,7 @@ public class UyeServisi
     /// </summary>
     /// <remarks>
     /// Önce telefonlar "05xx xxx xx xx" biçimine getirilir, sonra UyeDogrulayici kuralları
-    /// ve aynı telefonla başka bir aktif üye olup olmadığı denetlenir. Yeni üyeye sıradaki üye numarası verilir.
+    /// ve telefonun başka bir üyede (pasif olsa bile) olup olmadığı denetlenir. Yeni üyeye sıradaki üye numarası verilir.
     /// </remarks>
     /// <returns>Hatalı alan → mesaj. Boşsa kayıt yapılmıştır ve <paramref name="uye"/>.Id doludur.</returns>
     public Dictionary<string, string> Kaydet(Uye uye)
@@ -225,11 +225,12 @@ public class UyeServisi
         using SporSalonuContext db = new SporSalonuContext();
         Uye? ayniTelefon = db
             .Uyeler.AsNoTracking()
-            .FirstOrDefault(u => u.Telefon == uye.Telefon && u.Aktif && u.Id != uye.Id);
+            .FirstOrDefault(u => u.Telefon == uye.Telefon && u.Id != uye.Id);
         if (ayniTelefon != null)
         {
             hatalar[nameof(Uye.Telefon)] =
-                $"Bu telefon {ayniTelefon.UyeNo} numaralı {ayniTelefon.AdSoyad} adına kayıtlı.";
+                $"Bu telefon {ayniTelefon.UyeNo} numaralı {ayniTelefon.AdSoyad} adına kayıtlı."
+                + (ayniTelefon.Aktif ? "" : " Üye pasif; yeni kayıt açmak yerine onu aktif yapın.");
             return hatalar;
         }
 

@@ -38,7 +38,7 @@ internal static class TestVeritabani
 
     /// <summary>
     /// Yeni bir üye ve ona bugünden <paramref name="basGun"/> gün önce başlamış, <paramref name="bitGun"/> gün
-    /// sonra bitecek bir üyelik ekler. Her çağrıda üye numarası farklıdır, testler birbirini etkilemez.
+    /// sonra bitecek bir üyelik ekler. Her çağrıda üye numarası ve telefon farklıdır, testler birbirini etkilemez.
     /// </summary>
     public static Uyelik UyelikEkle(
         int basGun = 10,
@@ -61,8 +61,8 @@ internal static class TestVeritabani
         {
             Ad = "Test",
             Soyad = "Üye",
-            Telefon = "05550000000",
-            UyeNo = $"TS-{++sayac:0000}",
+            Telefon = $"0555 000 {++sayac / 100:00} {sayac % 100:00}",
+            UyeNo = $"TS-{sayac:0000}",
             DogumTarihi = new DateTime(2000, 1, 1),
         };
         Uyelik uyelik = new Uyelik

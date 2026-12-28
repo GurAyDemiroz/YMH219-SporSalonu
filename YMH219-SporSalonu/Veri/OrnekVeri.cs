@@ -106,11 +106,15 @@ public static class OrnekVeri
     };
 
     private static Random rnd = new Random();
+
+    // Telefon benzersizdir; aynı numara ikinci kez üretilirse yenisi denenir.
+    private static readonly HashSet<string> uretilenTelefonlar = new HashSet<string>();
     private static DateTime bugun;
 
     public static void Olustur(SporSalonuContext db, int uyeSayisi = 300, int tohum = 2026)
     {
         rnd = new Random(tohum);
+        uretilenTelefonlar.Clear();
         bugun = DateTime.Today;
 
         List<Paket> paketler = PaketleriOlustur();
@@ -739,14 +743,20 @@ public static class OrnekVeri
 
     private static string TelefonUret()
     {
-        return "05"
-            + rnd.Next(30, 56)
-            + " "
-            + rnd.Next(100, 1000)
-            + " "
-            + rnd.Next(10, 100)
-            + " "
-            + rnd.Next(10, 100);
+        string telefon;
+        do
+        {
+            telefon =
+                "05"
+                + rnd.Next(30, 56)
+                + " "
+                + rnd.Next(100, 1000)
+                + " "
+                + rnd.Next(10, 100)
+                + " "
+                + rnd.Next(10, 100);
+        } while (!uretilenTelefonlar.Add(telefon));
+        return telefon;
     }
 
     /// <summary>

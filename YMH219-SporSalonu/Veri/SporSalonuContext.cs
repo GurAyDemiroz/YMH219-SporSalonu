@@ -33,6 +33,7 @@ public class SporSalonuContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Uye>().HasIndex(u => u.UyeNo).IsUnique();
+        modelBuilder.Entity<Uye>().HasIndex(u => u.Telefon).IsUnique();
 
         modelBuilder
             .Entity<Uye>()

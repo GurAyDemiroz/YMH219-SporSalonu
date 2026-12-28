@@ -519,6 +519,9 @@ namespace YMH219_SporSalonu.Migrations
 
                     b.HasIndex("AntrenorId");
 
+                    b.HasIndex("Telefon")
+                        .IsUnique();
+
                     b.HasIndex("UyeNo")
                         .IsUnique();
 
