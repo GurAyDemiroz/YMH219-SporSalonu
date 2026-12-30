@@ -2,6 +2,8 @@
 
 Nesne Tabanlı Programlama (YMH219) dersi dönem projesi. Bir spor salonunun üye, paket, üyelik, ödeme, dondurma, turnike girişi, vücut ölçümü ve antrenman programı kayıtlarını tutan Windows Forms masaüstü uygulaması. Yönetici, resepsiyon ve antrenör olmak üzere üç rolle çalışır; her personel kendi 6 haneli PIN'iyle girer.
 
+**Proje raporu:** [PDF](belgeler/rapor/NTP-Rapor-SporSalonu.pdf) · [Word](belgeler/rapor/NTP-Rapor-SporSalonu.docx)
+
 ![Pano](belgeler/ekran/02-pano.png)
 
 ## Özellikler
